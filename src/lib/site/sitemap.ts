@@ -27,6 +27,102 @@ export interface SitemapOptions {
 	staticRoutes?: (string | SitemapRoute)[];
 }
 
+declare const __YAXA_VITE_ROUTES__: string[] | undefined;
+
+function getAutoDiscoveredRoutes(): string[] {
+	const runtimeRoutes = (globalThis as { __YAXA_STATIC_ROUTES__?: string[] })
+		.__YAXA_STATIC_ROUTES__;
+	if (Array.isArray(runtimeRoutes)) {
+		return runtimeRoutes;
+	}
+	if (typeof __YAXA_VITE_ROUTES__ !== 'undefined' && Array.isArray(__YAXA_VITE_ROUTES__)) {
+		return __YAXA_VITE_ROUTES__;
+	}
+	return [];
+}
+
+function matchesExcludePattern(path: string, patterns: string[]): boolean {
+	return patterns.some((pattern) => {
+		if (pattern.endsWith('*')) {
+			return path.startsWith(pattern.slice(0, -1));
+		}
+		return path === pattern;
+	});
+}
+
+/**
+ * Normalizes SvelteKit `+page.svelte` file paths into clean public URL paths
+ * for automatic sitemap generation, stripping route groups `(group)` and ignoring
+ * private (`_`) or parameterized (`[param]`) segments.
+ */
+export function discoverRoutesFromPaths(
+	filePaths: string[],
+	options?: { exclude?: string[] }
+): string[] {
+	const excludePatterns = options?.exclude ?? ['/api/*', '/admin', '/admin/*'];
+	const routes = new Set<string>();
+
+	for (const rawPath of filePaths) {
+		const normalized = rawPath.replace(/\\/g, '/').trim();
+		if (!(normalized.endsWith('/+page.svelte') || normalized === '+page.svelte')) {
+			continue;
+		}
+
+		const marker = 'src/routes/';
+		const markerIdx = normalized.lastIndexOf(marker);
+		let stripped =
+			markerIdx !== -1
+				? normalized.slice(markerIdx + marker.length)
+				: normalized.replace(/^\/+/, '');
+		stripped = stripped.replace(/\/?\+page\.svelte$/, '');
+
+		const segments = stripped.split('/').filter(Boolean);
+		if (segments.some((seg) => seg.startsWith('_') || seg.includes('[') || seg.includes(']'))) {
+			continue;
+		}
+
+		const publicSegments = segments.filter((seg) => !/^\([^)]+\)$/.test(seg));
+		const routePath = publicSegments.length === 0 ? '/' : `/${publicSegments.join('/')}`;
+
+		if (matchesExcludePattern(routePath, excludePatterns)) {
+			continue;
+		}
+
+		routes.add(routePath);
+	}
+
+	return Array.from(routes).sort((a, b) => {
+		if (a === '/') return -1;
+		if (b === '/') return 1;
+		return a.localeCompare(b);
+	});
+}
+
+function toSitemapRoute(
+	route: string | SitemapRoute,
+	config: SiteConfig,
+	today: string
+): SitemapRoute {
+	const defaultFreq = config.sitemap?.changefreq || 'weekly';
+	const defaultPriority = config.sitemap?.priority || 0.8;
+
+	if (typeof route === 'string') {
+		return {
+			loc: route,
+			changefreq: defaultFreq,
+			priority: route === '/' ? 1.0 : defaultPriority,
+			lastmod: today
+		};
+	}
+
+	return {
+		changefreq: defaultFreq,
+		priority: route.loc === '/' ? 1.0 : defaultPriority,
+		lastmod: today,
+		...route
+	};
+}
+
 export function createSitemapHandler(optionsOrConfig: SiteConfig | SitemapOptions): RequestHandler {
 	const options: SitemapOptions =
 		'config' in optionsOrConfig ? optionsOrConfig : { config: optionsOrConfig };
@@ -34,36 +130,27 @@ export function createSitemapHandler(optionsOrConfig: SiteConfig | SitemapOption
 
 	return async ({ url }) => {
 		const baseUrl = (config.url || url.origin).replace(/\/$/, '');
+		const today = new Date().toISOString().split('T')[0];
 
-		let routes: SitemapRoute[];
+		const routeMap = new Map<string, SitemapRoute>();
+
+		for (const autoRoute of getAutoDiscoveredRoutes()) {
+			const entry = toSitemapRoute(autoRoute, config, today);
+			routeMap.set(entry.loc, entry);
+		}
 
 		if (options.staticRoutes && options.staticRoutes.length > 0) {
-			routes = options.staticRoutes.map((route) => {
-				if (typeof route === 'string') {
-					return {
-						loc: route,
-						changefreq: config.sitemap?.changefreq || 'weekly',
-						priority: route === '/' ? 1.0 : config.sitemap?.priority || 0.8,
-						lastmod: new Date().toISOString().split('T')[0]
-					};
-				}
-				return {
-					changefreq: config.sitemap?.changefreq || 'weekly',
-					priority: config.sitemap?.priority || 0.8,
-					lastmod: new Date().toISOString().split('T')[0],
-					...route
-				};
-			});
-		} else {
-			routes = [
-				{
-					loc: '/',
-					changefreq: config.sitemap?.changefreq || 'weekly',
-					priority: 1.0,
-					lastmod: new Date().toISOString().split('T')[0]
-				}
-			];
+			for (const route of options.staticRoutes) {
+				const entry = toSitemapRoute(route, config, today);
+				routeMap.set(entry.loc, entry);
+			}
 		}
+
+		if (routeMap.size === 0) {
+			routeMap.set('/', toSitemapRoute('/', config, today));
+		}
+
+		let routes = Array.from(routeMap.values());
 
 		if (options.dynamicRoutes) {
 			const extra = await options.dynamicRoutes();
@@ -78,14 +165,7 @@ export function createSitemapHandler(optionsOrConfig: SiteConfig | SitemapOption
 				loc: r.loc.split('#')[0] // Discard any hash anchors per sitemap protocol
 			}))
 			.filter((r) => r.loc.length > 0)
-			.filter((r) => {
-				return !excludePatterns.some((pattern) => {
-					if (pattern.endsWith('*')) {
-						return r.loc.startsWith(pattern.slice(0, -1));
-					}
-					return r.loc === pattern;
-				});
-			});
+			.filter((r) => !matchesExcludePattern(r.loc, excludePatterns));
 
 		// Deduplicate routes
 		const seen = new Set<string>();

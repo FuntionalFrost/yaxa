@@ -110,6 +110,18 @@ export type {
 	SparklineSlots,
 	SparklineColor
 } from './components/charts/Sparkline.svelte';
+export { default as AreaChart, areaChartVariants } from './components/charts/AreaChart.svelte';
+export type {
+	AreaChartProps,
+	AreaChartSlots,
+	AreaSeries
+} from './components/charts/AreaChart.svelte';
+export { default as RadarChart, radarChartVariants } from './components/charts/RadarChart.svelte';
+export type {
+	RadarChartProps,
+	RadarChartSlots,
+	RadarSeries
+} from './components/charts/RadarChart.svelte';
 
 // Form Controls & Superforms Context
 export { default as Form } from './components/forms/Form.svelte';
@@ -224,6 +236,20 @@ export { default as Toaster } from './components/overlays/Toaster.svelte';
 export type { ToasterProps } from './components/overlays/Toaster.svelte';
 export { default as ActionBar, actionBarVariants } from './components/overlays/ActionBar.svelte';
 export type { ActionBarProps, ActionBarSlots } from './components/overlays/ActionBar.svelte';
+export { default as Banner, bannerVariants } from './components/overlays/Banner.svelte';
+export type { BannerProps, BannerSlots, BannerVariants } from './components/overlays/Banner.svelte';
+export {
+	default as Tour,
+	default as Spotlight,
+	tourVariants
+} from './components/overlays/Tour.svelte';
+export type {
+	TourProps,
+	TourSlots,
+	TourStep,
+	TourPlacement,
+	TourVariants
+} from './components/overlays/Tour.svelte';
 
 // Headless Actions Suite
 export {
@@ -339,11 +365,11 @@ export type {
 } from './site/config';
 export { YaxaState, initYaxaState, useYaxa, useSiteConfig, useAuthUser } from './site/context';
 export type { AuthUserContext } from './site/context';
-export { createYaxaHook } from './site/hook';
+export { createYaxaHook, YAXA_HOOK_ROUTES } from './site/hook';
 export type { YaxaHookOptions } from './site/hook';
 export { createRobotsHandler } from './site/robots';
 export type { RobotsOptions } from './site/robots';
-export { createSitemapHandler } from './site/sitemap';
+export { createSitemapHandler, discoverRoutesFromPaths } from './site/sitemap';
 export type { SitemapRoute, SitemapImage, SitemapOptions } from './site/sitemap';
 export { createSitemapXslHandler, generateSitemapXsl } from './site/sitemap-xsl';
 export { createOgImageHandler, generateOgSvg } from './site/og';

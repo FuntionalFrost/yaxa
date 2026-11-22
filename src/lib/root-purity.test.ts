@@ -126,6 +126,11 @@ describe('Root Entry Point Purity (yaxa-svelte)', () => {
 		expect(typeof rootExports.ActionBar).toBe('function');
 		expect(typeof rootExports.KanbanBoard).toBe('function');
 		expect(typeof rootExports.Calendar).toBe('function');
+		expect(typeof rootExports.Banner).toBe('function');
+		expect(typeof rootExports.Tour).toBe('function');
+		expect(typeof rootExports.Spotlight).toBe('function');
+		expect(typeof rootExports.AreaChart).toBe('function');
+		expect(typeof rootExports.RadarChart).toBe('function');
 		expect(typeof rootExports.defineFlags).toBe('function');
 		expect(typeof rootExports.useFeatureFlag).toBe('function');
 	});

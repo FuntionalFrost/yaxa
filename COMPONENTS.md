@@ -67,7 +67,7 @@ Components map directly to Tailwind CSS v4 `@theme` custom properties and dynami
 
 ### 2.2 Compound `ui` Prop & Semantic `data-slot`
 
-All composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`, `Callout`, `CodeGroup`, `Steps`) implement:
+All composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Banner`, `Tour`, `Spotlight`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`, `Callout`, `CodeGroup`, `Steps`, `AreaChart`, `RadarChart`) implement:
 
 1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` for type-safe granular slot class overrides.
 2. **Semantic `data-slot="..."` DOM Attributes**: Enables parent or global CSS targeting (e.g., `class="[&_[data-slot=header]]:border-b"`).
@@ -317,6 +317,13 @@ Zero-dependency, XSS-proof Markdown & GitHub Flavored Markdown (GFM) renderer:
 - **`<KanbanBoard>`**: Multi-column drag-and-drop and keyboard-accessible (`←` / `→`) pipeline board with column WIP limit indicators, priority badges, and custom card snippets.
 - **`<Calendar>`**: Full `month` (42-cell) and `week` (7-day) event grid with `Today` navigation, color-coded event pills, and `+N more` overflow badges.
 
+### 7.8 `<Banner>`, `<Tour>` / `<Spotlight>`, `<AreaChart>` & `<RadarChart>`
+
+- **`<Banner>`**: Full-width dismissible announcement and maintenance bar (`id`, `open`, `color`, `variant` of `'solid' | 'subtle' | 'outline'`, `sticky`, `title`, `description`, `icon`, `href`, `actionLabel`, `closable`) with optional `localStorage` dismissal persistence keyed by `id` and `ui` slot overrides.
+- **`<Tour>` / `<Spotlight>`**: Guided step-by-step onboarding overlay (`open`, `steps`, `currentStep`, `showProgress`, `allowSkip`, `closeOnEscape`, `oncomplete`, `onskip`, `onstepchange`) supporting CSS selector target spotlighting, centered modals, and `ArrowLeft` / `ArrowRight` / `Escape` keyboard navigation.
+- **`<AreaChart>`**: Pure SVG multi-series area chart (`data`, `series`, `stacked`, `curve` of `'smooth' | 'linear'`, `height`, `showGrid`, `showDots`, `showTooltip`, `showLegend`) with scoped linear gradient fills and hover crosshair tooltips.
+- **`<RadarChart>`**: Concentric polygon multi-axis spider chart (`axes`, `series`, `max`, `levels`, `size`, `showLabels`, `showDots`, `showLegend`) for multi-dimensional comparisons.
+
 ---
 
 ## 8. Server Architecture, Security & Zero-Dependency Observability (`yaxa-svelte/server`)
@@ -362,7 +369,7 @@ All components must comply with:
 1. **Vitest Unit Tests (`*.test.ts`)**: DOM rendering, interaction events, snippet slot fallbacks, and prop state verification using `@testing-library/svelte`.
 2. **Type Safety (`svelte-check`)**: 100% clean TypeScript validation.
 3. **Linting (`eslint`)**: Zero warnings and zero errors.
-4. **WAI-ARIA Accessibility**: Semantic landmarks, keyboard navigation (`Enter`, `Space`, `ArrowKeys`, `Escape`), focus traps for modals, and proper `aria-*` state mappings.
+4. **WAI-ARIA Accessibility & Automated Audits (`axe-core`)**: Semantic landmarks, keyboard navigation (`Enter`, `Space`, `ArrowKeys`, `Escape`), focus traps for modals, proper `aria-*` state mappings, and automated `axe-core` checks across UI primitives.
 
 ---
 
@@ -374,9 +381,11 @@ When modifying or contributing to Yaxa UI:
 2. **Never hardcode styles outside Tailwind `@theme`**. Use semantic tokens (`primary`, `neutral`, `error`, etc.).
 3. **Always key `#each` loops** (`{#each list as item, idx (item.id ?? idx)}`).
 4. **Escape template script tags** in strings (`\${'<'}/script>`) to prevent parser conflicts.
-5. **Run tests & linters** before submitting:
+5. **Run tests, linters & package checks** before submitting:
    ```bash
    pnpm test
    pnpm check
    pnpm lint
+   pnpm package
+   pnpm publint
    ```

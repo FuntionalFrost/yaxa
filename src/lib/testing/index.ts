@@ -160,6 +160,7 @@ export interface MockRequestEventOptions {
 	cookies?: Record<string, string>;
 	signal?: AbortSignal;
 	request?: Request;
+	routeId?: string | null;
 }
 
 /**
@@ -217,7 +218,7 @@ export function createMockRequestEvent(options: MockRequestEventOptions = {}): R
 		params,
 		platform: undefined,
 		request,
-		route: { id: url.pathname as any },
+		route: { id: (options.routeId !== undefined ? options.routeId : url.pathname) as any },
 		setHeaders: (newHeaders: Record<string, string>) => {
 			for (const [k, v] of Object.entries(newHeaders)) {
 				headers.set(k, v);

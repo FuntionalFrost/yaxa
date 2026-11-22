@@ -40,3 +40,4 @@ jobs:
           BETTER_AUTH_SECRET: ci-dummy-secret-key-123456789-production
           BETTER_AUTH_URL: https://yaxa.vercel.app
       - run: pnpm package
+      - run: pnpm publint

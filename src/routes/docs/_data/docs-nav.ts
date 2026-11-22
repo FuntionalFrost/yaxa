@@ -177,7 +177,7 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
 				href: '/docs/charts',
 				title: 'Native SVG Theme-Aware Charts',
 				description:
-					'Zero-dependency Bézier line charts, grouped and stacked bar charts, and donut KPI charts with live theme adaptation.',
+					'Zero-dependency Bézier line charts, stacked area charts, radar spider charts, grouped and stacked bar charts, donut KPI charts, and inline sparklines.',
 				category: 'Components',
 				source: 'src/lib/components/charts/LineChart.svelte',
 				badge: 'Charts'
@@ -219,9 +219,9 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
 				id: 'comp-overlays',
 				label: 'Overlays & Navigation',
 				href: '/docs/comp-overlays',
-				title: 'Modals, Overlays, Navigation & DataTables',
+				title: 'Modals, Banners, Tours, Overlays & DataTables',
 				description:
-					'Accessible dialog overlays, slideover sheets, popovers, context menus, accordion FAQ panels, breadcrumbs, pagination, alert banners, and enhanced DataTables.',
+					'Accessible dialog overlays, dismissible announcement banners, spotlight product tours, floating ActionBars, slideover sheets, popovers, context menus, accordions, breadcrumbs, pagination, alerts, and DataTables.',
 				category: 'Components',
 				source: 'src/lib/components/overlays/Modal.svelte',
 				badge: 'Overlays'

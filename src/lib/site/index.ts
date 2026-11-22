@@ -27,7 +27,7 @@ export type {
 export { createRobotsHandler } from './robots.js';
 export type { RobotsOptions } from './robots.js';
 
-export { createSitemapHandler } from './sitemap.js';
+export { createSitemapHandler, discoverRoutesFromPaths } from './sitemap.js';
 export type { SitemapRoute, SitemapImage, SitemapOptions } from './sitemap.js';
 
 export { createSitemapXslHandler, generateSitemapXsl } from './sitemap-xsl.js';
@@ -69,7 +69,7 @@ export { definePageSeo } from './seo-helpers.js';
 export type { PageSeoConfig } from './seo-helpers.js';
 
 // SvelteKit Server Hook (All-in-one SEO routing)
-export { createYaxaHook } from './hook.js';
+export { createYaxaHook, YAXA_HOOK_ROUTES } from './hook.js';
 export type { YaxaHookOptions } from './hook.js';
 
 // Reactive Site Context Runes (Safe for SSR and CSR)

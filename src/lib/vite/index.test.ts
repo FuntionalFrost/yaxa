@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { yaxa } from './index';
+import { yaxa, scanSvelteKitRoutes } from './index';
 import type { ResolvedConfig } from 'vite';
 
 describe('yaxa Vite plugin', () => {
@@ -73,5 +73,27 @@ describe('yaxa Vite plugin', () => {
 		expect(warnSpy).not.toHaveBeenCalled();
 
 		warnSpy.mockRestore();
+	});
+
+	it('discovers workspace static routes via scanSvelteKitRoutes and defines __YAXA_VITE_ROUTES__', () => {
+		const discovered = scanSvelteKitRoutes(process.cwd());
+		expect(discovered).toContain('/');
+		expect(discovered).toContain('/theme');
+		expect(discovered).toContain('/saas');
+		expect(discovered).toContain('/privacy');
+		expect(discovered).toContain('/terms');
+		expect(discovered).toContain('/refunds');
+		expect(discovered).toContain('/impressum');
+		expect(discovered).not.toContain('/admin');
+		expect(discovered).not.toContain('/docs/[slug]');
+
+		const [plugin] = yaxa();
+		const configFn = plugin.config as () => Record<string, any>;
+		const config = configFn();
+		expect(config.define?.__YAXA_VITE_ROUTES__).toBe(JSON.stringify(discovered));
+
+		const [disabledPlugin] = yaxa({ autoDiscoverRoutes: false });
+		const disabledConfig = (disabledPlugin.config as () => Record<string, any>)();
+		expect(disabledConfig.define).toBeUndefined();
 	});
 });

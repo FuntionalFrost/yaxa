@@ -5,9 +5,11 @@ import SaasPage from './saas/+page.svelte';
 import AdminPage from './admin/+page.svelte';
 import { GET as getApiDocs } from './api/docs/+server.js';
 import { GET as getProjects, POST as createProject } from './api/projects/+server.js';
+import { GET as getSitemapXml } from './sitemap.xml/+server.js';
 import { createYaxaHook } from '#lib/site/hook.js';
+import { discoverRoutesFromPaths } from '#lib/site/sitemap.js';
 import { siteConfig } from '../site.config.js';
-import { SITEMAP_STATIC_ROUTES } from './docs/_data/docs-nav.js';
+import { ALL_DOC_ITEMS, SITEMAP_STATIC_ROUTES } from './docs/_data/docs-nav.js';
 
 describe('Application Route Smoke Tests (Headless in-memory)', () => {
 	it('mounts homepage and renders hero heading and documentation CTA', () => {
@@ -128,7 +130,8 @@ describe('Application Route Smoke Tests (Headless in-memory)', () => {
 			}
 		});
 		const event = createMockRequestEvent({
-			url: 'https://yaxa.vercel.app/sitemap.xml'
+			url: 'https://yaxa.vercel.app/sitemap.xml',
+			routeId: null
 		});
 		const res = await hook({
 			event,
@@ -143,5 +146,69 @@ describe('Application Route Smoke Tests (Headless in-memory)', () => {
 		expect(xml).toContain('https://yaxa.vercel.app/docs/comp-overlays</loc>');
 		expect(xml).toContain('https://yaxa.vercel.app/theme</loc>');
 		expect(xml).toContain('https://yaxa.vercel.app/saas</loc>');
+	});
+
+	it('maintains parity between filesystem routes, +server.ts /sitemap.xml, and createYaxaHook', async () => {
+		const pagePaths = Object.keys(import.meta.glob('/src/routes/**/+page.svelte'));
+		const fsStaticRoutes = discoverRoutesFromPaths(pagePaths);
+		const expectedRoutes = Array.from(
+			new Set([...fsStaticRoutes, ...ALL_DOC_ITEMS.map((item) => item.href)])
+		);
+
+		const hook = createYaxaHook({
+			config: siteConfig,
+			sitemap: {
+				config: siteConfig,
+				staticRoutes: SITEMAP_STATIC_ROUTES
+			}
+		});
+		const hookRes = await hook({
+			event: createMockRequestEvent({
+				url: 'https://yaxa.vercel.app/sitemap.xml',
+				routeId: null
+			}),
+			resolve: async () => new Response('not found', { status: 404 })
+		});
+		expect(hookRes.status).toBe(200);
+		const hookXml = await hookRes.text();
+
+		const serverRes = await getSitemapXml(
+			createMockRequestEvent({ url: 'https://yaxa.vercel.app/sitemap.xml' })
+		);
+		expect(serverRes.status).toBe(200);
+		const serverXml = await serverRes.text();
+
+		for (const route of expectedRoutes) {
+			const expectedLoc = `<loc>https://yaxa.vercel.app${route}</loc>`;
+			expect(hookXml).toContain(expectedLoc);
+			expect(serverXml).toContain(expectedLoc);
+		}
+
+		const extractLocs = (xml: string) =>
+			Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
+		expect(extractLocs(hookXml)).toEqual(extractLocs(serverXml));
+	});
+
+	it('enforces Hybrid SSG prerendering across all public page routes and doc slugs', async () => {
+		const pageComponents = Object.keys(import.meta.glob('/src/routes/**/+page.svelte'));
+		const pageModules = import.meta.glob<{
+			prerender?: boolean;
+			entries?: () => Array<{ slug: string }> | Promise<Array<{ slug: string }>>;
+		}>('/src/routes/**/+page.ts', { eager: true });
+
+		for (const sveltePath of pageComponents) {
+			if (sveltePath === '/src/routes/admin/+page.svelte') {
+				continue;
+			}
+			const tsPath = sveltePath.replace(/\+page\.svelte$/, '+page.ts');
+			const mod = pageModules[tsPath];
+			expect(mod, `Missing ${tsPath} for public page ${sveltePath}`).toBeDefined();
+			expect(mod?.prerender, `Expected export const prerender = true in ${tsPath}`).toBe(true);
+		}
+
+		const docsSlugMod = pageModules['/src/routes/docs/[slug]/+page.ts'];
+		expect(docsSlugMod?.entries).toBeTypeOf('function');
+		const entriesResult = await docsSlugMod!.entries!();
+		expect(entriesResult.length).toBe(ALL_DOC_ITEMS.length);
 	});
 });

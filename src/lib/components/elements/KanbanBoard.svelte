@@ -248,24 +248,16 @@
 					</div>
 				{:else}
 					{#each col.items as item, itemIdx (item.id)}
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<div
 							data-slot="card"
 							data-card-id={item.id}
 							draggable="true"
-							role="button"
-							tabindex="0"
 							ondragstart={(e) => handleDragStart(e, item.id, col.id)}
 							ondragend={handleDragEnd}
 							ondrop={(e) => {
 								e.stopPropagation();
 								handleDrop(e, col.id, itemIdx);
-							}}
-							onclick={() => onitemclick?.(item, col.id)}
-							onkeydown={(e) => {
-								if (e.key === 'Enter' || e.key === ' ') {
-									e.preventDefault();
-									onitemclick?.(item, col.id);
-								}
 							}}
 							class={cn(
 								slots.card({ class: ui?.card }),
@@ -276,9 +268,23 @@
 								{@render card({ item, columnId: col.id })}
 							{:else}
 								<div class="flex items-start justify-between gap-2">
-									<div data-slot="cardTitle" class={slots.cardTitle({ class: ui?.cardTitle })}>
-										{item.title}
-									</div>
+									{#if onitemclick}
+										<button
+											type="button"
+											data-slot="cardTitle"
+											onclick={() => onitemclick?.(item, col.id)}
+											class={cn(
+												slots.cardTitle({ class: ui?.cardTitle }),
+												'cursor-pointer text-left hover:text-primary-600 focus-visible:underline focus-visible:outline-none dark:hover:text-primary-400'
+											)}
+										>
+											{item.title}
+										</button>
+									{:else}
+										<div data-slot="cardTitle" class={slots.cardTitle({ class: ui?.cardTitle })}>
+											{item.title}
+										</div>
+									{/if}
 									<!-- Accessible Keyboard / Quick Move Controls -->
 									<div
 										class="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"

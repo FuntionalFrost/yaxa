@@ -34,6 +34,13 @@
 		`<Button variant="${pgVariant}" color="${pgColor}" size="${pgSize}"${pgDisabled ? ' disabled' : ''}>\n  Interactive Button\n</Button>`
 	);
 
+	// Interactive Badge Playground State
+	let badgeColor = $state<'primary' | 'neutral' | 'success' | 'warning' | 'error' | 'info'>(
+		'primary'
+	);
+	let badgeVariant = $state<'solid' | 'outline' | 'soft' | 'subtle'>('solid');
+	let badgeSize = $state<'xs' | 'sm' | 'md' | 'lg'>('md');
+
 	const demoTreeData: TreeNode[] = [
 		{
 			id: 'src',
@@ -206,6 +213,10 @@ syntax highlighting engine.
 <Chip color="success" pulse>Systems Operational</Chip>
 <Chip color="warning">Maintenance</Chip>`;
 
+	let dynamicBadgeSnippet = $derived(
+		`<Badge variant="${badgeVariant}" color="${badgeColor}" size="${badgeSize}">\n  Interactive Badge\n</Badge>\n\n${chipSnippet}`
+	);
+
 	const avatarSnippet = `<!-- Avatars with Presence & Fallbacks -->
 <Avatar alt="Sarah Connor" presence="online" size="md" />
 <Avatar text="Alex Doe" presence="busy" size="md" />
@@ -372,9 +383,39 @@ syntax highlighting engine.
 	</DocSandbox>
 
 	<!-- Badges & Chips Sandbox -->
-	<DocSandbox title="Badges & Pulsing Radar Chips" code={chipSnippet}>
+	<DocSandbox
+		title="Badges & Pulsing Radar Chips"
+		code={dynamicBadgeSnippet}
+		propControls={[
+			{
+				name: 'variant',
+				label: 'Badge Variant',
+				type: 'select',
+				options: ['solid', 'outline', 'soft', 'subtle'],
+				value: badgeVariant,
+				onchange: (v) => (badgeVariant = v)
+			},
+			{
+				name: 'color',
+				label: 'Badge Color',
+				type: 'select',
+				options: ['primary', 'neutral', 'success', 'warning', 'error', 'info'],
+				value: badgeColor,
+				onchange: (v) => (badgeColor = v)
+			},
+			{
+				name: 'size',
+				label: 'Badge Size',
+				type: 'select',
+				options: ['xs', 'sm', 'md', 'lg'],
+				value: badgeSize,
+				onchange: (v) => (badgeSize = v)
+			}
+		]}
+	>
 		<div class="flex flex-col items-center gap-4">
 			<div class="flex flex-wrap items-center justify-center gap-3">
+				<Badge variant={badgeVariant} color={badgeColor} size={badgeSize}>Interactive Badge</Badge>
 				<Badge color="primary" variant="solid">Primary</Badge>
 				<Badge color="success" variant="subtle">Operational</Badge>
 				<Badge color="warning" variant="subtle">Degraded</Badge>

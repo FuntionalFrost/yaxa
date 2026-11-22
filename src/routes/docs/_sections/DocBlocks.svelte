@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DocHeader from '../_components/DocHeader.svelte';
 	import DocSandbox from '../_components/DocSandbox.svelte';
+	import DocPropsTable from '../_components/DocPropsTable.svelte';
 	import MetricCard from '#lib/components/elements/MetricCard.svelte';
 	import EmptyState from '#lib/components/elements/EmptyState.svelte';
 	import Stepper, { type StepItem } from '#lib/components/navigation/Stepper.svelte';
@@ -641,4 +642,76 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 			</div>
 		</DocSandbox>
 	</div>
+
+	<DocPropsTable
+		title="Content & Productivity Blocks Props Reference"
+		description="Key properties for KanbanBoard, Calendar, Markdown, Collapsible, VirtualList, and ResizablePanels."
+		items={[
+			{
+				name: 'KanbanBoard.columns',
+				type: 'KanbanColumn[]',
+				required: true,
+				description:
+					'Bindable pipeline columns with cards, optional WIP limits, colors, and priorities.'
+			},
+			{
+				name: 'KanbanBoard.onmove / onitemclick',
+				type: '(event: KanbanMoveEvent) => void / (item, columnId) => void',
+				description: 'Callbacks fired on drag-and-drop or keyboard card moves and item activation.'
+			},
+			{
+				name: 'Calendar.events',
+				type: 'CalendarEvent[]',
+				default: '[]',
+				description:
+					'Scheduled event objects ({ id, title, date, time?, color? }) plotted on month or week grids.'
+			},
+			{
+				name: 'Calendar.view / currentDate',
+				type: "'month' | 'week' / string",
+				default: "'month' / today",
+				description:
+					'Controls active 42-cell month vs 7-day week layout and visible ISO reference date.'
+			},
+			{
+				name: 'Calendar.maxEventsPerDay',
+				type: 'number',
+				default: '3',
+				description: 'Maximum visible pills per cell before collapsing into a +N more summary.'
+			},
+			{
+				name: 'Markdown.content',
+				type: 'string',
+				required: true,
+				description: 'Raw Markdown / GFM document tokenized safely into native Svelte DOM nodes.'
+			},
+			{
+				name: 'Markdown.size / showLineNumbers',
+				type: "'sm' | 'md' | 'lg' / boolean",
+				default: "'md' / false",
+				description: 'Adjusts typography spacing and enables line numbers on fenced code blocks.'
+			},
+			{
+				name: 'Collapsible.open / title / variant',
+				type: "boolean / string / 'bordered' | 'subtle' | 'ghost'",
+				default: "false / undefined / 'bordered'",
+				description:
+					'Bindable expanded state, trigger heading, optional badge/bordered toggle, and surface style.'
+			},
+			{
+				name: 'VirtualList.items / itemHeight / height',
+				type: 'T[] / number / number | string',
+				default: '[] / 48 / 400',
+				description:
+					'Virtualized dataset, fixed row height in pixels, container viewport height, and overscan.'
+			},
+			{
+				name: 'ResizablePanels.direction / defaultSize',
+				type: "'horizontal' | 'vertical' / number",
+				default: "'horizontal' / 50",
+				description:
+					'Split orientation, initial percentage size, minSize/maxSize bounds, and optional storageKey.'
+			}
+		]}
+	/>
 </div>

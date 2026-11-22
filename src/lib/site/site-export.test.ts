@@ -4,6 +4,7 @@ import {
 	DEFAULT_SITE_CONFIG,
 	createRobotsHandler,
 	createSitemapHandler,
+	discoverRoutesFromPaths,
 	createSitemapXslHandler,
 	generateSitemapXsl,
 	createManifestHandler,
@@ -20,6 +21,7 @@ import {
 	generateSkillMd,
 	definePageSeo,
 	createYaxaHook,
+	YAXA_HOOK_ROUTES,
 	useSeo,
 	Seo,
 	Favicons
@@ -244,5 +246,75 @@ describe('yaxa-svelte/seo Subpath Exports', () => {
 		const pageRes = await hook({ event: pageEvent as any, resolve });
 		expect(await pageRes.text()).toBe('next-handler');
 		expect(resolve).toHaveBeenCalled();
+	});
+
+	it('createYaxaHook defers SEO paths to resolve when explicit +server.ts route exists', async () => {
+		const hook = createYaxaHook(config);
+		expect(YAXA_HOOK_ROUTES.length).toBeGreaterThanOrEqual(8);
+
+		for (const routePath of YAXA_HOOK_ROUTES) {
+			const resolve = vi.fn().mockResolvedValue(new Response(`explicit:${routePath}`));
+			const res = await hook({
+				event: {
+					url: new URL(`https://acme.example.com${routePath}`),
+					route: { id: routePath }
+				} as any,
+				resolve
+			});
+			expect(resolve).toHaveBeenCalledOnce();
+			expect(await res.text()).toBe(`explicit:${routePath}`);
+		}
+	});
+
+	it('discoverRoutesFromPaths normalizes SvelteKit page paths and filters private/dynamic/admin routes', () => {
+		const discovered = discoverRoutesFromPaths([
+			'/src/routes/+page.svelte',
+			'/src/routes/(marketing)/pricing/+page.svelte',
+			'/src/routes/(legal)/privacy/+page.svelte',
+			'/src/routes/blog/+page.svelte',
+			'/src/routes/blog/[slug]/+page.svelte',
+			'/src/routes/docs/_components/Header.svelte',
+			'/src/routes/docs/_drafts/+page.svelte',
+			'/src/routes/admin/+page.svelte',
+			'/src/routes/api/health/+page.svelte'
+		]);
+
+		expect(discovered).toEqual(['/', '/blog', '/pricing', '/privacy']);
+	});
+
+	it('createSitemapHandler uses auto-discovered runtime routes and merges explicit staticRoutes overrides', async () => {
+		const globals = globalThis as Record<string, unknown>;
+		globals.__YAXA_STATIC_ROUTES__ = ['/', '/auto-about', '/auto-pricing'];
+
+		try {
+			const autoOnlyHandler = createSitemapHandler({ config });
+			const autoRes = (await autoOnlyHandler({
+				url: new URL('https://acme.example.com/sitemap.xml')
+			} as any)) as Response;
+			const autoXml = await autoRes.text();
+
+			expect(autoXml).toContain('<loc>https://acme.example.com/</loc>');
+			expect(autoXml).toContain('<loc>https://acme.example.com/auto-about</loc>');
+			expect(autoXml).toContain('<loc>https://acme.example.com/auto-pricing</loc>');
+
+			const mergedHandler = createSitemapHandler({
+				config,
+				staticRoutes: [
+					{ loc: '/auto-pricing', priority: 1.0, changefreq: 'daily' },
+					'/manual-extra'
+				]
+			});
+			const mergedRes = (await mergedHandler({
+				url: new URL('https://acme.example.com/sitemap.xml')
+			} as any)) as Response;
+			const mergedXml = await mergedRes.text();
+
+			expect(mergedXml).toContain('<loc>https://acme.example.com/auto-about</loc>');
+			expect(mergedXml).toContain('<loc>https://acme.example.com/auto-pricing</loc>');
+			expect(mergedXml).toContain('<priority>1.0</priority>');
+			expect(mergedXml).toContain('<loc>https://acme.example.com/manual-extra</loc>');
+		} finally {
+			delete globals.__YAXA_STATIC_ROUTES__;
+		}
 	});
 });

@@ -178,6 +178,60 @@
 			href: '/docs/saas-suite#security-webhooks',
 			badge: 'Security',
 			keywords: ['csrf', 'webhook', 'hmac', 'security', 'headers', 'csp', 'hsts']
+		},
+		{
+			title: 'ActionBar (Floating Bulk Action Bar)',
+			description:
+				'Floating bottom/top bulk-action toolbar for selected DataTable rows with Escape clear support.',
+			category: 'Overlays',
+			href: '/docs/comp-overlays#action-bar',
+			badge: 'Overlays',
+			keywords: ['actionbar', 'bulk', 'selection', 'toolbar', 'datatable', 'floating']
+		},
+		{
+			title: 'Banner (Announcement & Maintenance Bar)',
+			description:
+				'Dismissible top-of-page announcement banner with semantic colors, CTA link, and localStorage persistence.',
+			category: 'Overlays',
+			href: '/docs/comp-overlays#banner',
+			badge: 'Overlays',
+			keywords: ['banner', 'announcement', 'maintenance', 'sticky', 'alert', 'notice']
+		},
+		{
+			title: 'Tour & Spotlight (Onboarding Overlay)',
+			description:
+				'Step-by-step interactive product tour highlighting DOM elements with keyboard navigation.',
+			category: 'Overlays',
+			href: '/docs/comp-overlays#tour-spotlight',
+			badge: 'Onboarding',
+			keywords: ['tour', 'spotlight', 'onboarding', 'walkthrough', 'steps', 'popover']
+		},
+		{
+			title: 'Sparkline (Inline KPI Trend)',
+			description:
+				'Compact inline SVG sparkline with auto positive/negative color detection for cards and DataTable cells.',
+			category: 'Charts',
+			href: '/docs/charts#sparkline',
+			badge: 'Charts',
+			keywords: ['sparkline', 'kpi', 'trend', 'inline', 'mini', 'chart']
+		},
+		{
+			title: 'AreaChart (Stacked & Smooth Area)',
+			description:
+				'Theme-aware SVG area chart supporting smooth curves, linear segments, and stacked series.',
+			category: 'Charts',
+			href: '/docs/charts#area-chart',
+			badge: 'Charts',
+			keywords: ['areachart', 'area', 'stacked', 'series', 'chart', 'svg']
+		},
+		{
+			title: 'RadarChart (Multi-Axis Spider Chart)',
+			description:
+				'Concentric polygon spider chart with radial axes, configurable rings, and multi-series fills.',
+			category: 'Charts',
+			href: '/docs/charts#radar-chart',
+			badge: 'Charts',
+			keywords: ['radarchart', 'radar', 'spider', 'polygon', 'comparison', 'chart']
 		}
 	];
 

@@ -28,8 +28,8 @@ Always import from the specific subpath corresponding to the layer:
 
 | Subpath | Description & Key Exports |
 | :--- | :--- |
-| `yaxa-svelte` | **Core UI Primitives, Docs & Content, Layouts, AI Primitives, Charts, Client RPC & Composables**: `Button`, `Input`, `Modal`, `Drawer`, `Toast`, `Toaster`, `ActionBar`, `Callout`, `CodeGroup`, `Steps`, `Markdown`, `Collapsible`, `DataTable`, `KanbanBoard`, `Calendar`, `VirtualList`, `ResizablePanels`, `Carousel`, `DashboardShell`, `Combobox`, `MultiSelect`, `NumberInput`, `Stepper`, `Timeline`, `Tree`, `Terminal`, `OrgSwitcher`, `NotificationCenter`, `Testimonials`, `FAQ`, `FeatureGrid`, `Gate`, `YaxaApp`, `<ThemeStudio>`, `<AiChat>`, `<PromptBar>`, `<AiThought>`, `<AiToolCall>`, `useAiChat`, `<LineChart>`, `<BarChart>`, `<DonutChart>`, `<Sparkline>`, `<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`, `createApiClient`, `createQuery`, `createMutation`, `defineFlags`, `useFeatureFlag`, `useIdle`, `useGate`, `useUpload`, `useSSE`, `useToast`, `toast`, `definePageSeo`, `defineSiteConfig`, `cn`, `tv`. |
-| `yaxa-svelte/seo` | **Pure Zero-Dependency SEO & Agent Engine**: `<Seo>`, `<Favicons>`, `useSeo`, `createYaxaHook`, `createRobotsHandler`, `createSitemapHandler`, `createSitemapXslHandler`, `generateSitemapXsl`, `createManifestHandler`, `createOgImageHandler`, `generateOgSvg`, `createLlmsTxtHandler`, `generateLlmsTxt`, `createSkillHandler`, `generateSkillMd`, `defineSiteConfig`, `definePageSeo`, Schema.org generators (`generateFaqSchema`, `generateProductSchema`, `generateWebSiteSchema`, `generateOrganizationSchema`). 100% compatible with `@sveltejs/adapter-static` with zero DB/auth dependencies. |
+| `yaxa-svelte` | **Core UI Primitives, Docs & Content, Layouts, AI Primitives, Charts, Client RPC & Composables**: `Button`, `Input`, `Modal`, `Drawer`, `Toast`, `Toaster`, `ActionBar`, `Banner`, `Tour`, `Spotlight`, `Callout`, `CodeGroup`, `Steps`, `Markdown`, `Collapsible`, `DataTable`, `KanbanBoard`, `Calendar`, `VirtualList`, `ResizablePanels`, `Carousel`, `DashboardShell`, `Combobox`, `MultiSelect`, `NumberInput`, `Stepper`, `Timeline`, `Tree`, `Terminal`, `OrgSwitcher`, `NotificationCenter`, `Testimonials`, `FAQ`, `FeatureGrid`, `Gate`, `YaxaApp`, `<ThemeStudio>`, `<AiChat>`, `<PromptBar>`, `<AiThought>`, `<AiToolCall>`, `useAiChat`, `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<DonutChart>`, `<RadarChart>`, `<Sparkline>`, `<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`, `createApiClient`, `createQuery`, `createMutation`, `defineFlags`, `useFeatureFlag`, `useIdle`, `useGate`, `useUpload`, `useSSE`, `useToast`, `toast`, `definePageSeo`, `defineSiteConfig`, `cn`, `tv`. |
+| `yaxa-svelte/seo` | **Pure Zero-Dependency SEO & Agent Engine**: `<Seo>`, `<Favicons>`, `useSeo`, `createYaxaHook`, `YAXA_HOOK_ROUTES` (defers to user-defined SvelteKit route files when `event.route?.id === pathname`), `createRobotsHandler`, `createSitemapHandler`, `discoverRoutesFromPaths`, `createSitemapXslHandler`, `generateSitemapXsl`, `createManifestHandler`, `createOgImageHandler`, `generateOgSvg`, `createLlmsTxtHandler`, `generateLlmsTxt`, `createSkillHandler`, `generateSkillMd`, `defineSiteConfig`, `definePageSeo`, Schema.org generators (`generateFaqSchema`, `generateProductSchema`, `generateWebSiteSchema`, `generateOrganizationSchema`). 100% compatible with `@sveltejs/adapter-static` with zero DB/auth dependencies. |
 | `yaxa-svelte/yaxa.css` | **Turnkey Tailwind CSS v4 Stylesheet**: Full standalone stylesheet importing `@import 'tailwindcss'`, `@plugin '@tailwindcss/typography'`, theme variables (`@theme`), harmonic radius multiplier scale, and adaptive scrollbars. |
 | `yaxa-svelte/theme.css` | **Standalone Tailwind CSS v4 Design Tokens**: Pure `@theme` variables, `:root` CSS variables, dark mode variants, and harmonic radius scale without `@import 'tailwindcss'`. Ideal for custom Tailwind pipelines (automatically scans component templates via embedded `@source`). |
 | `yaxa-svelte/server` | **100% Peer-Dependency-Free Server Pipeline, Security, Observability, OpenAPI, Real-Time SSE, AI Streaming & Jobs**: `yaxaEndpoint` (declarative guards, validation, W3C `traceparent`, `requestId`, `logger`, `Server-Timing`), `requireAuth`, `requireRole`, `rateLimit`, `csrfGuard`, `createSecurityHeadersHook`, `buildSecurityHeaders`, `createWebhookHandler`, `verifyWebhookSignature`, `createRequestLogger`, `createServerTiming`, `resolveTraceContext`, `createApiDocsHandler` (OpenAPI 3.1 & Scalar docs), `yaxaSSE`, `broadcast` (real-time Server-Sent Events & channel broadcaster), `createAiStreamHandler` (AI SSE streaming bridge), `enqueueJob`, `defineWorker`, `createJobRunner` (Drizzle persistent job queue), `eventBus` (in-process domain events). |
@@ -40,7 +40,7 @@ Always import from the specific subpath corresponding to the layer:
 | `yaxa-svelte/email` | **Resend Email Dispatchers**: `sendMagicLinkEmail`, `sendWelcomeEmail`. |
 | `yaxa-svelte/storage` | **Presigned Uploads**: AWS S3 & Cloudflare R2 presigned URL generators. |
 | `yaxa-svelte/testing` | **Test Helpers**: `createMockSiteConfig`, `createMockUser`, `createTestWrapperProps`. |
-| `yaxa-svelte/vite` | **Vite Plugin**: `yaxa()` turnkey plugin. |
+| `yaxa-svelte/vite` | **Vite Plugin**: `yaxa()` turnkey plugin and `scanSvelteKitRoutes` (automatic `src/routes/**/+page.svelte` sitemap route discovery, SSR/dedupe config, and Tailwind v4 validation). |
 
 ---
 
@@ -89,7 +89,7 @@ Never use Svelte 4 `on:click`. Use modern HTML/runes event handlers:
 * `onchange={(e) => ...}`
 
 ### D. Universal Compound `ui` Prop & Semantic `data-slot`
-To achieve full Nuxt UI v4 parity, all composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`) accept a typed `ui?: Partial<Record<SlotKey, string>>` prop for type-safe slot overrides, and render semantic `data-slot="..."` attributes on internal DOM elements:
+To achieve full Nuxt UI v4 parity, all composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Banner`, `Tour`, `Spotlight`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`, `AreaChart`, `RadarChart`) accept a typed `ui?: Partial<Record<SlotKey, string>>` prop for type-safe slot overrides, and render semantic `data-slot="..."` attributes on internal DOM elements:
 ```svelte
 <!-- Direct slot styling via ui prop -->
 <Card ui={{ root: 'rounded-2xl', header: 'bg-neutral-50/50 p-6', body: 'space-y-4' }}>
@@ -206,7 +206,8 @@ export const load = () => {
 
 When adding or refactoring code in a Yaxa project, always run the automated verification pipeline:
 
-1. **Unit Tests**: `pnpm test` (Runs Vitest suite)
+1. **Unit & Accessibility Tests**: `pnpm test` (Runs Vitest suite including `axe-core` automated accessibility audits)
 2. **Type Check**: `pnpm check` (Runs `svelte-kit sync && svelte-check`)
 3. **Lint & Formatting**: `pnpm lint` (Runs ESLint and Prettier)
 4. **Production Build**: `pnpm build`
+5. **Package Validation**: `pnpm package && pnpm publint` (Builds distribution package and validates `package.json` exports)

@@ -1,10 +1,18 @@
 <script lang="ts">
 	import DocHeader from '../_components/DocHeader.svelte';
 	import DocSandbox from '../_components/DocSandbox.svelte';
+	import DocPropsTable from '../_components/DocPropsTable.svelte';
 	import LineChart from '#lib/components/charts/LineChart.svelte';
 	import BarChart from '#lib/components/charts/BarChart.svelte';
 	import DonutChart from '#lib/components/charts/DonutChart.svelte';
 	import Sparkline from '#lib/components/charts/Sparkline.svelte';
+	import AreaChart from '#lib/components/charts/AreaChart.svelte';
+	import RadarChart from '#lib/components/charts/RadarChart.svelte';
+
+	let areaStacked = $state(true);
+	let areaCurve = $state<'smooth' | 'linear'>('smooth');
+	let radarLevels = $state<'3' | '4' | '5'>('4');
+	let radarShowDots = $state(true);
 
 	const sampleLineData = [
 		{ label: 'Jan', revenue: 1400, costs: 600 },
@@ -26,6 +34,21 @@
 		{ label: 'SaaS Subscriptions', value: 55 },
 		{ label: 'Usage Add-ons', value: 30 },
 		{ label: 'Enterprise Support', value: 15 }
+	];
+
+	const sampleAreaData = [
+		{ label: 'Jan', desktop: 1800, mobile: 950 },
+		{ label: 'Feb', desktop: 2300, mobile: 1200 },
+		{ label: 'Mar', desktop: 2700, mobile: 1450 },
+		{ label: 'Apr', desktop: 2500, mobile: 1650 },
+		{ label: 'May', desktop: 3200, mobile: 1950 },
+		{ label: 'Jun', desktop: 3900, mobile: 2400 }
+	];
+
+	const radarAxes = ['Speed', 'DX', 'Security', 'A11y', 'SEO'];
+	const radarSeries = [
+		{ key: 'yaxa', label: 'Yaxa UI', values: [96, 94, 98, 95, 99] },
+		{ key: 'baseline', label: 'Traditional Stack', values: [68, 62, 74, 70, 58] }
 	];
 </script>
 
@@ -176,4 +199,153 @@
 			</div>
 		</DocSandbox>
 	</section>
+
+	<!-- Stacked & Smooth Area Chart -->
+	<section class="space-y-4" id="area-chart">
+		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
+			Stacked &amp; Smooth Area Chart (&lt;AreaChart /&gt;)
+		</h2>
+		<p class="text-xs text-neutral-500">
+			Responsive multi-series area chart supporting stacked bands, smooth splines, linear segments,
+			and unique scoped gradient definitions.
+		</p>
+
+		<DocSandbox
+			code={`<AreaChart
+  data={sampleAreaData}
+  series={[
+    { key: 'desktop', label: 'Desktop Visits' },
+    { key: 'mobile', label: 'Mobile Visits' }
+  ]}
+  stacked={${areaStacked}}
+  curve="${areaCurve}"
+  height={260}
+/>`}
+			propControls={[
+				{
+					name: 'stacked',
+					label: 'Stacked Series',
+					type: 'boolean',
+					value: areaStacked,
+					onchange: (v) => (areaStacked = v)
+				},
+				{
+					name: 'curve',
+					label: 'Curve',
+					type: 'select',
+					options: ['smooth', 'linear'],
+					value: areaCurve,
+					onchange: (v) => (areaCurve = v)
+				}
+			]}
+		>
+			<div class="w-full min-w-0 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+				<AreaChart
+					data={sampleAreaData}
+					series={[
+						{ key: 'desktop', label: 'Desktop Visits' },
+						{ key: 'mobile', label: 'Mobile Visits' }
+					]}
+					stacked={areaStacked}
+					curve={areaCurve}
+					height={260}
+				/>
+			</div>
+		</DocSandbox>
+	</section>
+
+	<!-- Multi-Axis Radar Chart -->
+	<section class="space-y-4" id="radar-chart">
+		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
+			Multi-Axis Spider / Radar Chart (&lt;RadarChart /&gt;)
+		</h2>
+		<p class="text-xs text-neutral-500">
+			Compare capability scores or multi-dimensional metrics across polygonal rings and spokes.
+		</p>
+
+		<DocSandbox
+			code={`<RadarChart
+  axes={['Speed', 'DX', 'Security', 'A11y', 'SEO']}
+  series={radarSeries}
+  levels={${radarLevels}}
+  showDots={${radarShowDots}}
+/>`}
+			propControls={[
+				{
+					name: 'levels',
+					label: 'Grid Rings',
+					type: 'select',
+					options: ['3', '4', '5'],
+					value: radarLevels,
+					onchange: (v) => (radarLevels = v)
+				},
+				{
+					name: 'showDots',
+					label: 'Show Vertex Dots',
+					type: 'boolean',
+					value: radarShowDots,
+					onchange: (v) => (radarShowDots = v)
+				}
+			]}
+		>
+			<div class="flex w-full min-w-0 justify-center p-4">
+				<RadarChart
+					axes={radarAxes}
+					series={radarSeries}
+					levels={Number(radarLevels)}
+					showDots={radarShowDots}
+				/>
+			</div>
+		</DocSandbox>
+	</section>
+
+	<DocPropsTable
+		title="Chart Component Props Reference"
+		description="Shared and specialized props across <LineChart />, <AreaChart />, <BarChart />, <DonutChart />, <RadarChart />, and <Sparkline />."
+		items={[
+			{
+				name: 'data',
+				type: 'ChartDataPoint[]',
+				required: true,
+				description: 'Array of records keyed by label plus numeric series keys (Line, Area, Bar).'
+			},
+			{
+				name: 'series',
+				type: 'LineSeries[] | AreaSeries[] | BarSeries[] | RadarSeries[]',
+				required: true,
+				description: 'Series definitions specifying key, label, color, and curve/opacity modifiers.'
+			},
+			{
+				name: 'stacked',
+				type: 'boolean',
+				default: 'false',
+				description: 'Stacks values cumulatively on <AreaChart /> and <BarChart />.'
+			},
+			{
+				name: 'curve',
+				type: "'smooth' | 'linear'",
+				default: "'smooth'",
+				description:
+					'Interpolates cubic Bézier splines or crisp straight segments on <AreaChart /> / <Sparkline />.'
+			},
+			{
+				name: 'levels',
+				type: 'number',
+				default: '4',
+				description: 'Number of concentric grid rings rendered inside <RadarChart />.'
+			},
+			{
+				name: 'color',
+				type: "'auto' | 'primary' | 'success' | 'warning' | 'error' | 'info' | 'neutral'",
+				default: "'auto'",
+				description: 'Automatic up/down trend coloring or semantic palette for <Sparkline />.'
+			},
+			{
+				name: 'showTooltip',
+				type: 'boolean',
+				default: 'true',
+				description: 'Enables interactive hover/touch crosshair tooltips.'
+			}
+		]}
+	/>
 </div>

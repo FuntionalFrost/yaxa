@@ -1,6 +1,7 @@
 <script lang="ts">
 	import DocHeader from '../_components/DocHeader.svelte';
 	import DocSandbox from '../_components/DocSandbox.svelte';
+	import DocPropsTable from '../_components/DocPropsTable.svelte';
 	import Modal from '#lib/components/overlays/Modal.svelte';
 	import Drawer from '#lib/components/overlays/Drawer.svelte';
 	import Slideover from '#lib/components/overlays/Slideover.svelte';
@@ -8,6 +9,8 @@
 	import DropdownMenu, { type MenuItem } from '#lib/components/navigation/DropdownMenu.svelte';
 	import Alert from '#lib/components/overlays/Alert.svelte';
 	import ActionBar from '#lib/components/overlays/ActionBar.svelte';
+	import Banner from '#lib/components/overlays/Banner.svelte';
+	import Tour, { type TourStep } from '#lib/components/overlays/Tour.svelte';
 	import DataTable, { type Column } from '#lib/components/elements/DataTable.svelte';
 	import Button from '#lib/components/elements/Button.svelte';
 	import Badge from '#lib/components/elements/Badge.svelte';
@@ -33,6 +36,40 @@
 	let currentPage = $state(2);
 	let tableSearch = $state('');
 	let selectedTableRows = $state<typeof demoTableData>([]);
+	let bannerColor = $state<'primary' | 'info' | 'success' | 'warning' | 'error'>('primary');
+	let bannerVariant = $state<'solid' | 'subtle' | 'outline'>('solid');
+	let bannerClosable = $state(true);
+	let bannerOpen = $state(true);
+	let tourOpen = $state(false);
+	let tourStep = $state(0);
+
+	const demoTourSteps: TourStep[] = [
+		{
+			id: 'banner-step',
+			target: '#banner',
+			badge: 'Step 1 · Banners',
+			title: 'Announcement & Maintenance Banners',
+			description:
+				'Pin dismissible top-of-page release announcements with optional localStorage memory.',
+			placement: 'bottom'
+		},
+		{
+			id: 'table-step',
+			target: '#action-bar',
+			badge: 'Step 2 · Bulk Actions',
+			title: 'DataTable + Floating ActionBar',
+			description: 'Select rows to slide in the floating bottom ActionBar with Escape dismissal.',
+			placement: 'top'
+		},
+		{
+			id: 'finish-step',
+			badge: 'Step 3 · Ready',
+			title: 'Accessible Keyboard Navigation',
+			description:
+				'Use ArrowRight, ArrowLeft, and Escape to navigate any <Tour /> or <Spotlight /> workflow.',
+			placement: 'center'
+		}
+	];
 	const toast = useToast();
 
 	const localeRune = useLocale();
@@ -588,8 +625,110 @@
 		</div>
 	</div>
 
-	<!-- DataTable Sandbox -->
-	<div class="space-y-3">
+	<!-- Top Announcement Banner (<Banner />) -->
+	<div id="banner" class="space-y-3">
+		<DocSandbox
+			title="Announcement & Maintenance Bar (<Banner />)"
+			description="Full-width top-of-page announcement bar with sticky positioning, semantic colors, and optional persistence."
+			code={`<Banner
+  color="${bannerColor}"
+  variant="${bannerVariant}"
+  closable={${bannerClosable}}
+  title="Yaxa v2.11 Now Live"
+  description="Includes AreaChart, RadarChart, Banner, and Tour/Spotlight."
+  href="/docs/charts"
+  actionLabel="What's New"
+/>`}
+			propControls={[
+				{
+					name: 'color',
+					label: 'Color',
+					type: 'select',
+					options: ['primary', 'info', 'success', 'warning', 'error'],
+					value: bannerColor,
+					onchange: (v) => (bannerColor = v)
+				},
+				{
+					name: 'variant',
+					label: 'Variant',
+					type: 'select',
+					options: ['solid', 'subtle', 'outline'],
+					value: bannerVariant,
+					onchange: (v) => (bannerVariant = v)
+				},
+				{
+					name: 'closable',
+					label: 'Closable',
+					type: 'boolean',
+					value: bannerClosable,
+					onchange: (v) => (bannerClosable = v)
+				}
+			]}
+		>
+			<div class="w-full space-y-3">
+				{#if bannerOpen}
+					<Banner
+						bind:open={bannerOpen}
+						color={bannerColor}
+						variant={bannerVariant}
+						closable={bannerClosable}
+						title="Yaxa v2.11 Release"
+						description="AreaChart, RadarChart, Banner, and Tour/Spotlight now ship in core."
+						href="/docs/charts"
+						actionLabel="View Charts"
+						onclose={() =>
+							toast.info('Banner dismissed', 'Use Reset Banner below to restore demo.')}
+					/>
+				{:else}
+					<div class="flex justify-center py-2">
+						<Button size="xs" variant="outline" onclick={() => (bannerOpen = true)}>
+							Restore Dismissed Banner
+						</Button>
+					</div>
+				{/if}
+			</div>
+		</DocSandbox>
+	</div>
+
+	<!-- Guided Onboarding Tour & Spotlight (<Tour /> / <Spotlight />) -->
+	<div id="tour-spotlight" class="space-y-3">
+		<DocSandbox
+			title="Interactive Onboarding Tour (<Tour /> / <Spotlight />)"
+			description="Highlight specific DOM elements step-by-step or center standalone onboarding walkthrough dialogs."
+			code={`<Tour
+  bind:open={tourOpen}
+  steps={[
+    { target: '#banner', title: 'Announcements', description: 'Top-of-page release bars.' },
+    { target: '#action-bar', title: 'Bulk Actions', description: 'Select rows for ActionBar.' }
+  ]}
+  oncomplete={() => toast.success('Onboarding completed!')}
+/>`}
+		>
+			<div class="flex flex-wrap items-center justify-center gap-3 py-2">
+				<Button
+					color="primary"
+					icon="sparkles"
+					onclick={() => {
+						tourStep = 0;
+						tourOpen = true;
+					}}
+				>
+					Launch Interactive Product Tour
+				</Button>
+			</div>
+		</DocSandbox>
+
+		<Tour
+			bind:open={tourOpen}
+			bind:currentStep={tourStep}
+			steps={demoTourSteps}
+			oncomplete={() => toast.success('Tour Completed', 'All 3 onboarding steps finished!')}
+			onskip={() => toast.info('Tour Skipped', 'Pressed Escape or closed early.')}
+		/>
+	</div>
+
+	<!-- DataTable & ActionBar Sandbox -->
+	<div id="action-bar" class="space-y-3">
 		<h3 class="text-lg font-bold text-zinc-900 dark:text-white">
 			Reactive DataTable (Pinning, Resizing, Sorting & Search)
 		</h3>
@@ -683,4 +822,47 @@
 			</ActionBar>
 		</div>
 	</div>
+
+	<DocPropsTable
+		title="Overlay, Banner, Tour & ActionBar Props Reference"
+		description="Key props across <Banner />, <Tour /> (<Spotlight />), and <ActionBar />."
+		items={[
+			{
+				name: 'open',
+				type: 'boolean',
+				default: 'false (Tour/ActionBar) | true (Banner)',
+				description: 'Bindable boolean controlling overlay visibility.'
+			},
+			{
+				name: 'steps',
+				type: 'TourStep[]',
+				required: true,
+				description: 'Ordered onboarding steps with optional CSS target selector and placement.'
+			},
+			{
+				name: 'color',
+				type: "'primary' | 'neutral' | 'info' | 'success' | 'warning' | 'error'",
+				default: "'primary'",
+				description: 'Semantic theme color applied to <Banner />.'
+			},
+			{
+				name: 'variant',
+				type: "'solid' | 'subtle' | 'outline'",
+				default: "'solid'",
+				description: 'Visual surface style for <Banner />.'
+			},
+			{
+				name: 'count',
+				type: 'number',
+				default: '0',
+				description:
+					'Selection count badge rendered inside <ActionBar />; automatically opens when > 0.'
+			},
+			{
+				name: 'onclear',
+				type: '() => void',
+				description: 'Callback invoked by the Clear/Esc button inside <ActionBar />.'
+			}
+		]}
+	/>
 </div>

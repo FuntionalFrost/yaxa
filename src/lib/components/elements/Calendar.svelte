@@ -12,7 +12,7 @@
 			weekdayRow:
 				'grid grid-cols-7 border-b border-neutral-200 bg-neutral-50/70 text-center text-[11px] font-semibold tracking-wider text-neutral-500 uppercase dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400',
 			weekdayCell: 'py-2',
-			grid: 'grid grid-cols-7 divide-x divide-y divide-neutral-200/80 dark:divide-neutral-800/80',
+			grid: 'divide-y divide-neutral-200/80 dark:divide-neutral-800/80',
 			dayCell:
 				'group relative flex min-h-[92px] flex-col p-1.5 text-left transition-colors hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40',
 			dayNumber:
@@ -197,6 +197,14 @@
 		});
 	});
 
+	const visibleRows = $derived.by(() => {
+		const rows: CalendarCell[][] = [];
+		for (let i = 0; i < visibleCells.length; i += 7) {
+			rows.push(visibleCells.slice(i, i + 7));
+		}
+		return rows;
+	});
+
 	function navigatePeriod(delta: number) {
 		const d = parseIsoDate(currentDate);
 		if (view === 'week') {
@@ -273,75 +281,100 @@
 		</div>
 	</div>
 
-	<!-- Weekday Headers -->
-	<div data-slot="weekdayRow" class={slots.weekdayRow({ class: ui?.weekdayRow })}>
-		{#each WEEKDAYS as day (day)}
-			<div data-slot="weekdayCell" class={slots.weekdayCell({ class: ui?.weekdayCell })}>
-				{day}
-			</div>
-		{/each}
-	</div>
-
 	<!-- Calendar Grid -->
-	<div data-slot="grid" role="grid" class={slots.grid({ class: ui?.grid })}>
-		{#each visibleCells as cell (cell.iso)}
-			<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<div
+		data-slot="grid"
+		role="grid"
+		aria-label={headerTitle}
+		class={slots.grid({ class: ui?.grid })}
+	>
+		<!-- Weekday Headers -->
+		<div data-slot="weekdayRow" role="row" class={slots.weekdayRow({ class: ui?.weekdayRow })}>
+			{#each WEEKDAYS as day (day)}
+				<div
+					data-slot="weekdayCell"
+					role="columnheader"
+					class={slots.weekdayCell({ class: ui?.weekdayCell })}
+				>
+					{day}
+				</div>
+			{/each}
+		</div>
+
+		{#each visibleRows as weekRow, rowIdx (rowIdx)}
 			<div
-				data-slot="dayCell"
-				data-date={cell.iso}
-				role="gridcell"
-				tabindex="0"
-				onclick={() => {
-					selectedDate = cell.iso;
-					ondateclick?.(cell.iso);
-				}}
-				class={cn(
-					slots.dayCell({ class: ui?.dayCell }),
-					!cell.inCurrentMonth && 'bg-neutral-50/40 opacity-50 dark:bg-neutral-950/30',
-					cell.isSelected &&
-						'bg-primary-50/20 ring-1 ring-primary-500/60 ring-inset dark:bg-primary-950/20'
-				)}
+				role="row"
+				class="grid grid-cols-7 divide-x divide-neutral-200/80 dark:divide-neutral-800/80"
 			>
-				<div class="flex items-center justify-between">
-					<span
-						data-slot="dayNumber"
+				{#each weekRow as cell (cell.iso)}
+					<div
+						data-slot="dayCell"
+						data-date={cell.iso}
+						role="gridcell"
+						tabindex="0"
+						aria-label={cell.iso}
+						onclick={() => {
+							selectedDate = cell.iso;
+							ondateclick?.(cell.iso);
+						}}
+						onkeydown={(e) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								selectedDate = cell.iso;
+								ondateclick?.(cell.iso);
+							}
+						}}
 						class={cn(
-							slots.dayNumber({ class: ui?.dayNumber }),
-							cell.isToday && 'bg-primary-600 font-bold text-white dark:bg-primary-500'
+							slots.dayCell({ class: ui?.dayCell }),
+							!cell.inCurrentMonth && 'bg-neutral-50/40 opacity-50 dark:bg-neutral-950/30',
+							cell.isSelected &&
+								'bg-primary-50/20 ring-1 ring-primary-500/60 ring-inset dark:bg-primary-950/20'
 						)}
 					>
-						{cell.dayNumber}
-					</span>
-				</div>
-
-				{#if cell.events.length > 0}
-					<div data-slot="eventList" class={slots.eventList({ class: ui?.eventList })}>
-						{#each cell.events.slice(0, maxEventsPerDay) as ev (ev.id)}
-							<button
-								type="button"
-								data-slot="eventPill"
-								onclick={(e) => {
-									e.stopPropagation();
-									oneventclick?.(ev);
-								}}
+						<div class="flex items-center justify-between">
+							<span
+								data-slot="dayNumber"
 								class={cn(
-									slots.eventPill({ class: ui?.eventPill }),
-									EVENT_COLOR_CLASSES[ev.color ?? 'primary']
+									slots.dayNumber({ class: ui?.dayNumber }),
+									cell.isToday && 'bg-primary-600 font-bold text-white dark:bg-primary-500'
 								)}
 							>
-								{#if ev.time}
-									<span class="shrink-0 opacity-75">{ev.time}</span>
-								{/if}
-								<span class="truncate">{ev.title}</span>
-							</button>
-						{/each}
-						{#if cell.events.length > maxEventsPerDay}
-							<span class="px-1 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
-								+{cell.events.length - maxEventsPerDay} more
+								{cell.dayNumber}
 							</span>
+						</div>
+
+						{#if cell.events.length > 0}
+							<div data-slot="eventList" class={slots.eventList({ class: ui?.eventList })}>
+								{#each cell.events.slice(0, maxEventsPerDay) as ev (ev.id)}
+									<button
+										type="button"
+										data-slot="eventPill"
+										onclick={(e) => {
+											e.stopPropagation();
+											oneventclick?.(ev);
+										}}
+										class={cn(
+											slots.eventPill({ class: ui?.eventPill }),
+											EVENT_COLOR_CLASSES[ev.color ?? 'primary']
+										)}
+									>
+										{#if ev.time}
+											<span class="shrink-0 opacity-75">{ev.time}</span>
+										{/if}
+										<span class="truncate">{ev.title}</span>
+									</button>
+								{/each}
+								{#if cell.events.length > maxEventsPerDay}
+									<span
+										class="px-1 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400"
+									>
+										+{cell.events.length - maxEventsPerDay} more
+									</span>
+								{/if}
+							</div>
 						{/if}
 					</div>
-				{/if}
+				{/each}
 			</div>
 		{/each}
 	</div>

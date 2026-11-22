@@ -9,3 +9,9 @@ export type { DonutChartProps, DonutDataItem } from './DonutChart.svelte';
 
 export { default as Sparkline, sparklineVariants } from './Sparkline.svelte';
 export type { SparklineProps, SparklineSlots, SparklineColor } from './Sparkline.svelte';
+
+export { default as AreaChart, areaChartVariants } from './AreaChart.svelte';
+export type { AreaChartProps, AreaChartSlots, AreaSeries } from './AreaChart.svelte';
+
+export { default as RadarChart, radarChartVariants } from './RadarChart.svelte';
+export type { RadarChartProps, RadarChartSlots, RadarSeries } from './RadarChart.svelte';

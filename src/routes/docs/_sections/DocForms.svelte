@@ -23,6 +23,8 @@
 
 	let sampleEmail = $state('user@yaxa.dev');
 	let sampleRole = $state('developer');
+	let formRequired = $state(true);
+	let formDisabled = $state(false);
 	let autoGrowBio = $state(
 		'This textarea auto-sizes dynamically as you type more lines without scrollbars.'
 	);
@@ -198,26 +200,50 @@ ${'<'}/script>
 	</DocSandbox>
 
 	<!-- FormField & Inputs Sandbox -->
-	<DocSandbox title="FormField, Input & Textarea" code={formSnippet}>
+	<DocSandbox
+		title="FormField, Input & Textarea"
+		code={formSnippet}
+		propControls={[
+			{
+				name: 'required',
+				label: 'Required Fields',
+				type: 'boolean',
+				value: formRequired,
+				onchange: (v) => (formRequired = v)
+			},
+			{
+				name: 'disabled',
+				label: 'Disable Controls',
+				type: 'boolean',
+				value: formDisabled,
+				onchange: (v) => (formDisabled = v)
+			}
+		]}
+	>
 		<div class="w-full max-w-lg space-y-4">
-			<FormField label="Work Email Address" required hint="We'll send your activation key here">
+			<FormField
+				label="Work Email Address"
+				required={formRequired}
+				hint="We'll send your activation key here"
+			>
 				<Input
 					type="email"
 					bind:value={sampleEmail}
+					disabled={formDisabled}
 					placeholder="name@company.com"
 					icon="envelope"
 				/>
 			</FormField>
 
-			<FormField label="Select Role" required>
-				<Select options={roleOptions} bind:value={sampleRole} />
+			<FormField label="Select Role" required={formRequired}>
+				<Select options={roleOptions} bind:value={sampleRole} disabled={formDisabled} />
 			</FormField>
 
 			<FormField
 				label="Developer Bio (Auto-Sizing Height)"
 				hint="Expands automatically without scrollbars as you type"
 			>
-				<Textarea bind:value={autoGrowBio} autosize />
+				<Textarea bind:value={autoGrowBio} disabled={formDisabled} autosize />
 			</FormField>
 		</div>
 	</DocSandbox>
@@ -420,6 +446,65 @@ ${'<'}/script>
 				type: 'string',
 				default: "''",
 				description: 'Helper guidance text displayed below the field.'
+			}
+		]}
+	/>
+
+	<DocPropsTable
+		title="Core Form Controls Props Reference"
+		description="Key configuration properties across Input, Select, Combobox, Switch, and Checkbox."
+		items={[
+			{
+				name: 'Input.value',
+				type: 'string | number',
+				default: "''",
+				description: 'Bindable input text or numeric value.'
+			},
+			{
+				name: 'Input.size',
+				type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+				default: "'md'",
+				description: 'Controls padding and font scale for the input element.'
+			},
+			{
+				name: 'Input.status',
+				type: "'default' | 'error' | 'success'",
+				default: "'default'",
+				description:
+					'Overrides border/ring validation state (automatically inherited from FormField).'
+			},
+			{
+				name: 'Input.icon / clearable / loading',
+				type: 'IconSource / boolean / boolean',
+				default: 'undefined / false / false',
+				description:
+					'Leading icon source, clear button visibility when populated, and inline spinner.'
+			},
+			{
+				name: 'Select.options',
+				type: 'SelectOption[]',
+				default: '[]',
+				description:
+					'Array of { value, label, icon?, disabled? } items rendered in the native select.'
+			},
+			{
+				name: 'Combobox.searchPlaceholder',
+				type: 'string',
+				default: "'Search options...'",
+				description: 'Placeholder shown inside the filterable Combobox popover search input.'
+			},
+			{
+				name: 'Combobox.clearable',
+				type: 'boolean',
+				default: 'true',
+				description: 'Displays a clear icon button when a Combobox option is selected.'
+			},
+			{
+				name: 'Switch / Checkbox.checked',
+				type: 'boolean',
+				default: 'false',
+				description:
+					'Bindable boolean state paired with optional label, description, and disabled props.'
 			}
 		]}
 	/>
