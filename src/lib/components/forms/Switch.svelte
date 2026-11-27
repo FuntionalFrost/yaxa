@@ -57,6 +57,7 @@
 <script lang="ts">
 	import { Switch } from 'bits-ui';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -70,9 +71,12 @@
 		'aria-label': ariaLabelAttr,
 		ariaLabel,
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: SwitchProps = $props();
+
+	const getGlobalUi = useComponentUi('switch');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 

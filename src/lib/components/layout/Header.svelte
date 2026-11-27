@@ -1,6 +1,27 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { SiteConfig, NavItem } from '#lib/site/config.js';
+
+	export interface HeaderSlots {
+		root?: string;
+		inner?: string;
+		brand?: string;
+		nav?: string;
+		actions?: string;
+		mobileMenu?: string;
+	}
+
+	export interface HeaderProps {
+		config?: SiteConfig;
+		links?: NavItem[];
+		onOpenCommand?: () => void;
+		actions?: Snippet;
+		ui?: HeaderSlots;
+		class?: string;
+	}
+</script>
+
+<script lang="ts">
 	import { theme } from '#lib/theme/theme.svelte.js';
 	import Container from './Container.svelte';
 	import Button from '../elements/Button.svelte';
@@ -9,16 +30,20 @@
 	import Link from '../elements/Link.svelte';
 	import Logo from '../elements/Logo.svelte';
 	import { useYaxa } from '#lib/site/context.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	interface Props {
-		config?: SiteConfig;
-		links?: NavItem[];
-		onOpenCommand?: () => void;
-		actions?: Snippet;
-		class?: string;
-	}
+	let {
+		config,
+		links,
+		onOpenCommand,
+		actions,
+		ui: localUi,
+		class: className = ''
+	}: HeaderProps = $props();
 
-	let { config, links, onOpenCommand, actions, class: className = '' }: Props = $props();
+	const getGlobalUi = useComponentUi('header');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const yaxa = useYaxa();
 	let currentConfig = $derived(config || yaxa.config);
@@ -37,15 +62,21 @@
 />
 
 <header
-	class="sticky top-0 z-40 w-full transition-all duration-200 {isScrolled
-		? 'border-b border-neutral-200/80 bg-white/95 shadow-xs backdrop-blur-md dark:border-neutral-800/80 dark:bg-[#121212]/95'
-		: 'border-b border-transparent bg-white/60 backdrop-blur-sm dark:border-transparent dark:bg-[#121212]/60'} {className}"
+	data-slot="root"
+	class={cn(
+		'sticky top-0 z-40 w-full transition-all duration-200',
+		isScrolled
+			? 'border-b border-neutral-200/80 bg-white/95 shadow-xs backdrop-blur-md dark:border-neutral-800/80 dark:bg-[#121212]/95'
+			: 'border-b border-transparent bg-white/60 backdrop-blur-sm dark:border-transparent dark:bg-[#121212]/60',
+		ui?.root,
+		className
+	)}
 >
 	<Container size="2xl">
-		<div class="flex h-16 items-center justify-between gap-4">
+		<div data-slot="inner" class={cn('flex h-16 items-center justify-between gap-4', ui?.inner)}>
 			<!-- Logo, Brand & Version Pill -->
 			<div class="flex items-center gap-6">
-				<div class="flex items-center gap-2.5">
+				<div data-slot="brand" class={cn('flex items-center gap-2.5', ui?.brand)}>
 					<a
 						href="/"
 						class="flex items-center gap-2.5 font-bold tracking-tight text-neutral-900 transition-opacity hover:opacity-90 dark:text-white"
@@ -56,7 +87,7 @@
 				</div>
 
 				<!-- Desktop Navigation Links -->
-				<nav class="hidden items-center gap-1 md:flex">
+				<nav data-slot="nav" class={cn('hidden items-center gap-1 md:flex', ui?.nav)}>
 					{#each resolvedLinks as item (item.href)}
 						<Link
 							href={item.href}
@@ -80,7 +111,7 @@
 			</div>
 
 			<!-- Right Section: Search, Theme Toggle, Actions, Socials -->
-			<div class="flex items-center gap-1.5 sm:gap-2">
+			<div data-slot="actions" class={cn('flex items-center gap-1.5 sm:gap-2', ui?.actions)}>
 				{#if onOpenCommand}
 					<!-- Mobile Search Button -->
 					<Button
@@ -188,7 +219,13 @@
 
 		<!-- Mobile Navigation Dropdown -->
 		{#if mobileMenuOpen}
-			<div class="border-t border-neutral-200 py-4 md:hidden dark:border-neutral-800">
+			<div
+				data-slot="mobile-menu"
+				class={cn(
+					'border-t border-neutral-200 py-4 md:hidden dark:border-neutral-800',
+					ui?.mobileMenu
+				)}
+			>
 				<div class="flex flex-col space-y-1">
 					{#each resolvedLinks as item (item.href)}
 						<a

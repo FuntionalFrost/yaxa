@@ -55,6 +55,7 @@
 	import Icon from '../elements/Icon.svelte';
 	import Spinner from '../elements/Spinner.svelte';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -71,11 +72,14 @@
 		suffix,
 		disabled = false,
 		class: className = '',
-		ui,
+		ui: localUi,
 		leading,
 		trailing,
 		...restProps
 	}: InputProps = $props();
+
+	const getGlobalUi = useComponentUi('input');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 

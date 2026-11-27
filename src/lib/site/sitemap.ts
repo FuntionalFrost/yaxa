@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import type { SiteConfig } from './config';
+import type { SiteConfig } from './config.js';
 
 export interface SitemapImage {
 	loc: string;
@@ -152,8 +152,10 @@ export function createSitemapHandler(optionsOrConfig: SiteConfig | SitemapOption
 
 		let routes = Array.from(routeMap.values());
 
-		if (options.dynamicRoutes) {
-			const extra = await options.dynamicRoutes();
+		const dynamicResolver =
+			options.dynamicRoutes || config.sitemap?.dynamicRoutes || config.sitemap?.dynamicUrls;
+		if (dynamicResolver) {
+			const extra = await dynamicResolver();
 			routes = [...routes, ...extra];
 		}
 

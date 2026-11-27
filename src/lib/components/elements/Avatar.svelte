@@ -18,17 +18,27 @@
 		}
 	});
 
+	export interface AvatarSlots {
+		root?: string;
+		image?: string;
+		fallback?: string;
+		presence?: string;
+	}
+
 	export type AvatarProps = VariantProps<typeof avatarVariants> & {
 		src?: string;
 		alt?: string;
 		text?: string;
 		fallback?: string;
 		presence?: 'online' | 'busy' | 'away' | 'offline';
+		ui?: AvatarSlots;
 		class?: string;
 	};
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		src,
 		alt = 'Avatar',
@@ -36,8 +46,12 @@
 		fallback,
 		presence,
 		size = 'md',
+		ui: localUi,
 		class: className = ''
 	}: AvatarProps = $props();
+
+	const getGlobalUi = useComponentUi('avatar');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let hasError = $state(false);
 
@@ -84,26 +98,29 @@
 	});
 </script>
 
-<div class={avatarVariants({ size, class: className })}>
+<div data-slot="root" class={cn(avatarVariants({ size, class: className }), ui?.root)}>
 	{#if src && !hasError}
 		<img
 			{src}
 			{alt}
-			class="h-full w-full object-cover"
+			data-slot="image"
+			class={cn('h-full w-full object-cover', ui?.image)}
 			onerror={() => {
 				hasError = true;
 			}}
 		/>
 	{:else}
-		<span>{initials}</span>
+		<span data-slot="fallback" class={ui?.fallback}>{initials}</span>
 	{/if}
 
 	{#if presence}
 		<span
+			data-slot="presence"
 			class={cn(
 				'absolute right-0 bottom-0 rounded-full ring-white dark:ring-neutral-900',
 				presenceColor,
-				presenceSize
+				presenceSize,
+				ui?.presence
 			)}
 		></span>
 	{/if}

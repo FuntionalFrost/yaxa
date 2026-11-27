@@ -51,15 +51,19 @@
 	import CodeBlock from '../elements/CodeBlock.svelte';
 	import Badge from '../elements/Badge.svelte';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		items = [],
 		level = 'h3',
 		size = 'md',
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: StepsProps = $props();
+
+	const getGlobalUi = useComponentUi('steps');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <div data-slot="root" role="list" class={cn(stepsVariants({ size, class: className }), ui?.root)}>

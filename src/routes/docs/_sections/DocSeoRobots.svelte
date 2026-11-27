@@ -23,7 +23,7 @@ export const siteConfig = defineSiteConfig({
     changefreq: 'weekly',
     priority: 0.8,
     exclude: ['/api/*', '/admin/*', '/dashboard/*'],
-    dynamicUrls: async () => {
+    dynamicRoutes: async () => {
       // Fetch dynamic blog posts or products from your database / CMS:
       const posts = await getPosts();
       return posts.map(p => ({

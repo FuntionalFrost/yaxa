@@ -57,6 +57,7 @@
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
 	import Button from '../elements/Button.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open = $bindable(false),
@@ -72,9 +73,12 @@
 		oncomplete,
 		onskip,
 		onstepchange,
-		ui,
+		ui: localUi,
 		class: className = ''
 	}: TourProps = $props();
+
+	const getGlobalUi = useComponentUi('tour');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const uid = $props.id();
 	const slots = tourVariants();

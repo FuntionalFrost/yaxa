@@ -100,6 +100,7 @@
 
 <script lang="ts">
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	const todayIso = formatIsoDate(new Date());
 
@@ -111,10 +112,13 @@
 		maxEventsPerDay = 3,
 		ondateclick,
 		oneventclick,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: CalendarProps = $props();
+
+	const getGlobalUi = useComponentUi('calendar');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = $derived(calendarVariants());
 

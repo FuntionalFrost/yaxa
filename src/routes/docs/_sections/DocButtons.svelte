@@ -18,6 +18,7 @@
 	import SortableList from '#lib/components/elements/SortableList.svelte';
 	import Tree, { type TreeNode } from '#lib/components/elements/Tree.svelte';
 	import Icon from '#lib/components/elements/Icon.svelte';
+	import CopyButton from '#lib/components/elements/CopyButton.svelte';
 
 	let loading = $state(false);
 	let progressVal = $state(68);
@@ -278,14 +279,14 @@ syntax highlighting engine.
 		{#snippet controls()}
 			<div class="flex flex-wrap items-center justify-between gap-4 text-xs">
 				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 font-semibold text-neutral-500">Variant:</span>
+					<span class="mr-1 font-semibold text-neutral-600 dark:text-neutral-400">Variant:</span>
 					{#each ['solid', 'outline', 'soft', 'subtle', 'ghost', 'link'] as const as v (v)}
 						<button
 							type="button"
 							onclick={() => (pgVariant = v)}
 							class="rounded px-2 py-0.5 font-medium transition-all {pgVariant === v
 								? 'bg-primary-600 text-white shadow-xs'
-								: 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
+								: 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
 						>
 							{v}
 						</button>
@@ -293,14 +294,14 @@ syntax highlighting engine.
 				</div>
 
 				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 font-semibold text-neutral-500">Color:</span>
+					<span class="mr-1 font-semibold text-neutral-600 dark:text-neutral-400">Color:</span>
 					{#each ['primary', 'neutral', 'success', 'warning', 'error'] as const as c (c)}
 						<button
 							type="button"
 							onclick={() => (pgColor = c)}
 							class="rounded px-2 py-0.5 font-medium transition-all {pgColor === c
 								? 'bg-primary-600 text-white shadow-xs'
-								: 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
+								: 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
 						>
 							{c}
 						</button>
@@ -308,14 +309,14 @@ syntax highlighting engine.
 				</div>
 
 				<div class="flex flex-wrap items-center gap-1.5">
-					<span class="mr-1 font-semibold text-neutral-500">Size:</span>
+					<span class="mr-1 font-semibold text-neutral-600 dark:text-neutral-400">Size:</span>
 					{#each ['xs', 'sm', 'md', 'lg', 'xl'] as const as s (s)}
 						<button
 							type="button"
 							onclick={() => (pgSize = s)}
 							class="rounded px-2 py-0.5 font-medium transition-all {pgSize === s
 								? 'bg-primary-600 text-white shadow-xs'
-								: 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
+								: 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300'}"
 						>
 							{s}
 						</button>
@@ -360,7 +361,7 @@ syntax highlighting engine.
 					<Icon name="bolt" class="mr-1.5 h-4 w-4" />
 					{loading ? 'Submitting...' : 'Click to Load'}
 				</Button>
-				<span class="text-xs text-zinc-500">Triggers 2s async spinner</span>
+				<span class="text-xs text-zinc-600 dark:text-zinc-400">Triggers 2s async spinner</span>
 			</div>
 		</div>
 	</DocSandbox>
@@ -496,6 +497,39 @@ syntax highlighting engine.
 		</div>
 	</DocSandbox>
 
+	<!-- Standalone CopyButton -->
+	<div id="copy-button">
+		<DocSandbox
+			title="Standalone CopyButton (<CopyButton />)"
+			description="1-click clipboard action with bindable copied state, auto-reset timeout, icon-only and labeled variants."
+			code={`<CopyButton value="pnpm add yaxa-svelte" />
+<CopyButton value="npx sv create my-app" label="Copy CLI" variant="soft" color="primary" />
+<CopyButton value="yaxa_live_key_99" label="Copy Token" copiedLabel="Token Copied!" variant="subtle" color="success" />`}
+		>
+			<div class="flex flex-wrap items-center justify-center gap-4">
+				<div
+					class="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 font-mono text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+				>
+					<span>pnpm add yaxa-svelte</span>
+					<CopyButton value="pnpm add yaxa-svelte" size="xs" variant="ghost" />
+				</div>
+				<CopyButton
+					value="pnpm dlx sv create my-app"
+					label="Copy CLI"
+					variant="soft"
+					color="primary"
+				/>
+				<CopyButton
+					value="yaxa_live_key_99"
+					label="Copy API Key"
+					copiedLabel="Copied!"
+					variant="outline"
+					color="neutral"
+				/>
+			</div>
+		</DocSandbox>
+	</div>
+
 	<!-- Progress Bars & Meters -->
 	<DocSandbox title="Progress Bars & Status Meters">
 		<div class="w-full max-w-md space-y-6">
@@ -551,7 +585,8 @@ syntax highlighting engine.
 
 			<!-- Multi-line Staggered Paragraph Skeleton -->
 			<div class="space-y-2">
-				<span class="text-xs font-semibold tracking-wider text-neutral-500 uppercase"
+				<span
+					class="text-xs font-semibold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
 					>Multi-Line Paragraph Stagger</span
 				>
 				<Skeleton lines={3} variant="shimmer" />
@@ -559,7 +594,8 @@ syntax highlighting engine.
 
 			<!-- Compound Skeleton Layout Recipes -->
 			<div class="space-y-3">
-				<span class="text-xs font-semibold tracking-wider text-neutral-500 uppercase"
+				<span
+					class="text-xs font-semibold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
 					>Turnkey Compound Recipes</span
 				>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

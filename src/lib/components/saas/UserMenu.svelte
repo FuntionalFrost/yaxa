@@ -95,10 +95,8 @@
 </script>
 
 {#snippet customTrigger()}
-	<button
-		type="button"
+	<span
 		class="group flex items-center gap-3 rounded-full p-1 transition-all hover:bg-zinc-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:bg-zinc-800"
-		aria-label="User navigation menu"
 	>
 		<Avatar
 			src={currentUser?.image || undefined}
@@ -124,7 +122,7 @@
 			name="chevron-down"
 			class="hidden h-3.5 w-3.5 text-zinc-400 transition-transform group-hover:text-zinc-600 sm:block dark:group-hover:text-zinc-200"
 		/>
-	</button>
+	</span>
 {/snippet}
 
 <div class="relative inline-flex items-center {className}">

@@ -72,6 +72,7 @@
 
 <script lang="ts">
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		data = [],
@@ -83,10 +84,13 @@
 		strokeWidth = 2,
 		showDot = true,
 		label,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: SparklineProps = $props();
+
+	const getGlobalUi = useComponentUi('sparkline');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = $derived(sparklineVariants());
 	const gradientId = `yaxa-spark-${Math.random().toString(36).slice(2, 9)}`;

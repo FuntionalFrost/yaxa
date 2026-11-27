@@ -1,5 +1,14 @@
 <script module lang="ts">
+	import { cn } from '#lib/utils/cn.js';
 	import type { IconSource } from '../elements/Icon.svelte';
+
+	export interface PaginationSlots {
+		root?: string;
+		prev?: string;
+		next?: string;
+		page?: string;
+		ellipsis?: string;
+	}
 
 	export interface PaginationProps {
 		page?: number;
@@ -8,6 +17,7 @@
 		siblingCount?: number;
 		prevIcon?: IconSource;
 		nextIcon?: IconSource;
+		ui?: PaginationSlots;
 		class?: string;
 	}
 </script>
@@ -15,6 +25,7 @@
 <script lang="ts">
 	import Button from '../elements/Button.svelte';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		page = $bindable(1),
@@ -23,8 +34,12 @@
 		siblingCount = 1,
 		prevIcon = 'chevron-left',
 		nextIcon = 'chevron-right',
+		ui: localUi,
 		class: className = ''
 	}: PaginationProps = $props();
+
+	const getGlobalUi = useComponentUi('pagination');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let totalPages = $derived(Math.max(1, Math.ceil(total / pageSize)));
 
@@ -66,9 +81,14 @@
 	});
 </script>
 
-<nav aria-label="Pagination" class="flex flex-wrap items-center justify-center gap-1 {className}">
+<nav
+	data-slot="root"
+	aria-label="Pagination"
+	class={cn('flex flex-wrap items-center justify-center gap-1', className, ui?.root)}
+>
 	<!-- Previous -->
 	<Button
+		data-slot="prev"
 		variant="outline"
 		color="neutral"
 		size="sm"
@@ -76,6 +96,7 @@
 		disabled={page <= 1}
 		onclick={() => (page = Math.max(1, page - 1))}
 		aria-label="Previous page"
+		class={ui?.prev}
 	>
 		<Icon name={prevIcon} size="xs" />
 	</Button>
@@ -84,6 +105,7 @@
 	{#each paginationRange as p, i (`${i}-${p}`)}
 		{#if typeof p === 'number'}
 			<Button
+				data-slot="page"
 				variant={page === p ? 'solid' : 'ghost'}
 				color={page === p ? 'primary' : 'neutral'}
 				size="sm"
@@ -91,16 +113,21 @@
 				onclick={() => (page = p)}
 				aria-label="Page {p}"
 				aria-current={page === p ? 'page' : undefined}
+				class={ui?.page}
 			>
 				{p}
 			</Button>
 		{:else}
-			<span class="px-2 text-xs text-neutral-400 select-none">...</span>
+			<span
+				data-slot="ellipsis"
+				class={cn('px-2 text-xs text-neutral-400 select-none', ui?.ellipsis)}>...</span
+			>
 		{/if}
 	{/each}
 
 	<!-- Next -->
 	<Button
+		data-slot="next"
 		variant="outline"
 		color="neutral"
 		size="sm"
@@ -108,6 +135,7 @@
 		disabled={page >= totalPages}
 		onclick={() => (page = Math.min(totalPages, page + 1))}
 		aria-label="Next page"
+		class={ui?.next}
 	>
 		<Icon name={nextIcon} size="xs" />
 	</Button>

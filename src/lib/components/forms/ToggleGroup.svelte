@@ -1,7 +1,5 @@
-<script lang="ts">
-	import Icon, { type IconSource } from '../elements/Icon.svelte';
-	import Badge from '../elements/Badge.svelte';
-	import { cn } from '#lib/utils/cn.js';
+<script module lang="ts">
+	import type { IconSource } from '../elements/Icon.svelte';
 
 	export interface ToggleItem {
 		value: string;
@@ -11,7 +9,16 @@
 		disabled?: boolean;
 	}
 
-	interface Props {
+	export interface ToggleGroupSlots {
+		root?: string;
+		item?: string;
+	}
+
+	export interface ToggleGroupProps {
+		id?: string;
+		name?: string;
+		required?: boolean;
+		status?: 'default' | 'error' | 'success';
 		items: (ToggleItem | string)[];
 		value?: string | string[];
 		multiple?: boolean;
@@ -19,11 +26,24 @@
 		variant?: 'solid' | 'outline' | 'subtle';
 		block?: boolean;
 		disabled?: boolean;
+		ui?: ToggleGroupSlots;
 		class?: string;
 		onchange?: (value: string | string[]) => void;
 	}
+</script>
+
+<script lang="ts">
+	import Icon from '../elements/Icon.svelte';
+	import Badge from '../elements/Badge.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+	import { getFormFieldContext } from './form-context';
 
 	let {
+		id,
+		name,
+		required = false,
+		status = 'default',
 		items = [],
 		value = $bindable(),
 		multiple = false,
@@ -31,9 +51,24 @@
 		variant = 'solid',
 		block = false,
 		disabled = false,
+		ui: localUi,
 		class: className = '',
 		onchange
-	}: Props = $props();
+	}: ToggleGroupProps = $props();
+
+	const getGlobalUi = useComponentUi('toggleGroup');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
+
+	const fieldCtx = getFormFieldContext();
+
+	let effectiveId = $derived(id ?? fieldCtx?.id);
+	let effectiveName = $derived(name ?? fieldCtx?.name);
+	let effectiveRequired = $derived(required || Boolean(fieldCtx?.required));
+	let effectiveStatus = $derived(status !== 'default' ? status : (fieldCtx?.status ?? 'default'));
+	let ariaInvalid = $derived(effectiveStatus === 'error' || Boolean(fieldCtx?.error));
+	let ariaDescribedBy = $derived(
+		[fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(' ') || undefined
+	);
 
 	let normalizedItems = $derived<ToggleItem[]>(
 		items.map((item) => {
@@ -103,14 +138,30 @@
 	});
 </script>
 
+{#if effectiveName}
+	<input
+		type="hidden"
+		name={effectiveName}
+		value={Array.isArray(value) ? value.join(',') : (value ?? '')}
+		{disabled}
+	/>
+{/if}
+
 <div
+	id={effectiveId}
+	data-slot="root"
 	role="group"
+	data-invalid={ariaInvalid || undefined}
+	data-required={effectiveRequired || undefined}
+	aria-describedby={ariaDescribedBy}
 	class={cn(
 		'inline-flex max-w-full flex-wrap items-center select-none',
 		block ? 'flex w-full' : '',
 		sizeClasses.container,
 		containerVariantClasses,
+		ariaInvalid ? 'ring-1 ring-rose-500' : '',
 		disabled ? 'cursor-not-allowed opacity-50' : '',
+		ui?.root,
 		className
 	)}
 >
@@ -119,6 +170,7 @@
 		{@const itemDisabled = disabled || item.disabled}
 		<button
 			type="button"
+			data-slot="item"
 			disabled={itemDisabled}
 			onclick={() => handleSelect(item.value)}
 			aria-pressed={selected}
@@ -129,7 +181,8 @@
 				selected
 					? 'bg-white font-semibold text-neutral-900 shadow-xs dark:bg-neutral-900 dark:text-neutral-50'
 					: 'text-neutral-600 hover:bg-neutral-200/40 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-100',
-				itemDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+				itemDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+				ui?.item
 			)}
 		>
 			{#if item.icon}

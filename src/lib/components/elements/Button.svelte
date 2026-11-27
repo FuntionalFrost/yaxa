@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes, HTMLAnchorAttributes } from 'svelte/elements';
 	import type { IconSource } from './Icon.svelte';
@@ -53,12 +53,12 @@
 			{
 				variant: 'solid',
 				color: 'success',
-				class: 'bg-emerald-600 hover:bg-emerald-500 focus-visible:ring-emerald-500'
+				class: 'bg-emerald-700 hover:bg-emerald-600 focus-visible:ring-emerald-600'
 			},
 			{
 				variant: 'solid',
 				color: 'warning',
-				class: 'bg-amber-600 hover:bg-amber-500 focus-visible:ring-amber-500'
+				class: 'bg-amber-700 hover:bg-amber-600 focus-visible:ring-amber-600'
 			},
 			{
 				variant: 'solid',
@@ -192,6 +192,13 @@
 		}
 	});
 
+	export interface ButtonSlots {
+		root?: string;
+		leadingIcon?: string;
+		trailingIcon?: string;
+		spinner?: string;
+	}
+
 	export type ButtonProps = VariantProps<typeof buttonVariants> & {
 		type?: 'button' | 'submit' | 'reset';
 		href?: string;
@@ -204,6 +211,7 @@
 		trailing?: Snippet;
 		children?: Snippet;
 		onclick?: (event: MouseEvent) => void;
+		ui?: ButtonSlots;
 		class?: string;
 		[key: string]: unknown;
 	};
@@ -212,6 +220,7 @@
 <script lang="ts">
 	import Spinner from './Spinner.svelte';
 	import Icon from './Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		type = 'button',
@@ -230,112 +239,103 @@
 		trailing,
 		children,
 		onclick,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: ButtonProps = $props();
 
+	const getGlobalUi = useComponentUi('button');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
+
 	const classes = $derived(
-		buttonVariants({
-			variant,
-			color,
-			size,
-			block,
-			square,
-			class: className
-		})
+		cn(
+			buttonVariants({
+				variant,
+				color,
+				size,
+				block,
+				square,
+				class: className
+			}),
+			ui?.root
+		)
 	);
 </script>
 
+{#snippet buttonContent()}
+	{#if loading}
+		<Spinner
+			data-slot="spinner"
+			size={size === 'xs' || size === 'sm' ? 'sm' : 'md'}
+			class={ui?.spinner}
+		/>
+	{:else if leading}
+		{@render leading()}
+	{:else if icon}
+		<Icon
+			data-slot="leading-icon"
+			name={icon}
+			size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'}
+			class={ui?.leadingIcon}
+		/>
+	{/if}
+
+	{#if children}
+		{@render children()}
+	{/if}
+
+	{#if trailing}
+		{@render trailing()}
+	{:else if trailingIcon}
+		<Icon
+			data-slot="trailing-icon"
+			name={trailingIcon}
+			size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'}
+			class={ui?.trailingIcon}
+		/>
+	{/if}
+{/snippet}
+
 {#if as === 'span'}
-	<span class={classes} aria-disabled={disabled || loading} {onclick} {...restProps}>
-		{#if loading}
-			<Spinner size={size === 'xs' || size === 'sm' ? 'sm' : 'md'} />
-		{:else if leading}
-			{@render leading()}
-		{:else if icon}
-			<Icon name={icon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
-
-		{#if children}
-			{@render children()}
-		{/if}
-
-		{#if trailing}
-			{@render trailing()}
-		{:else if trailingIcon}
-			<Icon name={trailingIcon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
+	<span
+		data-slot="root"
+		class={classes}
+		aria-disabled={disabled || loading}
+		{onclick}
+		{...restProps}
+	>
+		{@render buttonContent()}
 	</span>
 {:else if as === 'div'}
-	<div class={classes} aria-disabled={disabled || loading} {onclick} {...restProps}>
-		{#if loading}
-			<Spinner size={size === 'xs' || size === 'sm' ? 'sm' : 'md'} />
-		{:else if leading}
-			{@render leading()}
-		{:else if icon}
-			<Icon name={icon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
-
-		{#if children}
-			{@render children()}
-		{/if}
-
-		{#if trailing}
-			{@render trailing()}
-		{:else if trailingIcon}
-			<Icon name={trailingIcon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
+	<div
+		data-slot="root"
+		class={classes}
+		aria-disabled={disabled || loading}
+		{onclick}
+		{...restProps}
+	>
+		{@render buttonContent()}
 	</div>
 {:else if href || as === 'a'}
 	<a
 		{href}
+		data-slot="root"
 		class={classes}
 		aria-disabled={disabled || loading}
 		{onclick}
 		{...restProps as HTMLAnchorAttributes}
 	>
-		{#if loading}
-			<Spinner size={size === 'xs' || size === 'sm' ? 'sm' : 'md'} />
-		{:else if leading}
-			{@render leading()}
-		{:else if icon}
-			<Icon name={icon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
-
-		{#if children}
-			{@render children()}
-		{/if}
-
-		{#if trailing}
-			{@render trailing()}
-		{:else if trailingIcon}
-			<Icon name={trailingIcon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
+		{@render buttonContent()}
 	</a>
 {:else}
 	<button
 		{type}
+		data-slot="root"
 		class={classes}
 		disabled={disabled || loading}
 		{onclick}
 		{...restProps as HTMLButtonAttributes}
 	>
-		{#if loading}
-			<Spinner size={size === 'xs' || size === 'sm' ? 'sm' : 'md'} />
-		{:else if leading}
-			{@render leading()}
-		{:else if icon}
-			<Icon name={icon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
-
-		{#if children}
-			{@render children()}
-		{/if}
-
-		{#if trailing}
-			{@render trailing()}
-		{:else if trailingIcon}
-			<Icon name={trailingIcon} size={size === 'xs' ? 'xs' : size === 'sm' ? 'sm' : 'md'} />
-		{/if}
+		{@render buttonContent()}
 	</button>
 {/if}

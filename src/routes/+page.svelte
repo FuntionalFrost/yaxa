@@ -216,7 +216,7 @@ export const siteConfig = defineSiteConfig({
 							}}
 							class="rounded-md px-2 py-1 transition-all {activePkgManager === pm.id
 								? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-								: 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'}"
+								: 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'}"
 						>
 							{pm.label}
 						</button>
@@ -378,7 +378,9 @@ export const siteConfig = defineSiteConfig({
 								style="font-family: {FONT_PRESETS[item.id].value} !important;"
 							>
 								<div class="capitalize">{item.id}</div>
-								<div class="text-[10px] font-normal text-neutral-500">{item.name}</div>
+								<div class="text-[10px] font-normal text-neutral-600 dark:text-neutral-400">
+									{item.name}
+								</div>
 							</button>
 						{/each}
 					</div>
@@ -399,7 +401,7 @@ export const siteConfig = defineSiteConfig({
 									type="button"
 									onclick={() => theme.setRadius(item.id)}
 									class="border px-2.5 py-1 text-xs font-medium transition-all {active
-										? 'border-primary-500 bg-primary-500 font-bold text-white'
+										? 'border-primary-600 bg-primary-600 font-bold text-white'
 										: 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800'}"
 									style="border-radius: {item.value} !important;"
 								>
@@ -422,7 +424,7 @@ export const siteConfig = defineSiteConfig({
 									type="button"
 									onclick={() => theme.setFontSize(item.id)}
 									class="rounded-md border px-2.5 py-1 text-xs font-medium transition-all {active
-										? 'border-primary-500 bg-primary-500 font-bold text-white'
+										? 'border-primary-600 bg-primary-600 font-bold text-white'
 										: 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800'}"
 								>
 									{item.name}
@@ -475,7 +477,9 @@ export const siteConfig = defineSiteConfig({
 							<h3 class="text-sm font-bold text-neutral-900 dark:text-white">
 								Live Sandbox Preview
 							</h3>
-							<p class="text-xs text-neutral-500">Reacting to active palette & radius tokens</p>
+							<p class="text-xs text-neutral-600 dark:text-neutral-400">
+								Reacting to active palette & radius tokens
+							</p>
 						</div>
 						<Badge color="primary" variant="subtle" size="xs">Live State</Badge>
 					</div>
@@ -512,7 +516,9 @@ export const siteConfig = defineSiteConfig({
 						</div>
 					{:else if activeDemoTab === 'sortable'}
 						<div class="space-y-2">
-							<p class="text-xs text-neutral-500">Drag cards by handle to reorder:</p>
+							<p class="text-xs text-neutral-600 dark:text-neutral-400">
+								Drag cards by handle to reorder:
+							</p>
 							<SortableList bind:items={sampleTasks} />
 						</div>
 					{:else if activeDemoTab === 'forms'}
@@ -740,7 +746,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Quickstart & SSG
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Svelte 5 Runes, install guide, and static adapter recipes.
 				</p>
 			</a>
@@ -759,7 +765,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Pre-Built Templates
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					DashboardShell, Carousel, VirtualList, and ResizablePanels.
 				</p>
 			</a>
@@ -769,7 +775,7 @@ export const siteConfig = defineSiteConfig({
 				class="group rounded-xl border border-neutral-200 bg-white p-5 transition-all hover:border-emerald-500 hover:shadow-md hover:shadow-emerald-500/10 dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-emerald-400"
 			>
 				<div
-					class="mb-1 text-xs font-bold tracking-wider text-emerald-600 uppercase dark:text-emerald-400"
+					class="mb-1 text-xs font-bold tracking-wider text-emerald-700 uppercase dark:text-emerald-400"
 				>
 					SEO Suite
 				</div>
@@ -778,7 +784,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Dynamic OG & Sitemaps
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Interactive OG Studio, XML sitemaps, and robots.txt.
 				</p>
 			</a>
@@ -788,7 +794,7 @@ export const siteConfig = defineSiteConfig({
 				class="group rounded-xl border border-neutral-200 bg-white p-5 transition-all hover:border-amber-500 hover:shadow-md hover:shadow-amber-500/10 dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-amber-400"
 			>
 				<div
-					class="mb-1 text-xs font-bold tracking-wider text-amber-600 uppercase dark:text-amber-400"
+					class="mb-1 text-xs font-bold tracking-wider text-amber-700 uppercase dark:text-amber-400"
 				>
 					Solo SaaS Suite
 				</div>
@@ -797,7 +803,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Full-Stack SaaS Stack
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Better-Auth Multi-Tenancy, Drizzle ORM, and Polar.sh.
 				</p>
 			</a>
@@ -816,7 +822,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Drizzle DB Inspector
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Schema introspection, table CRUD, and impersonation.
 				</p>
 			</a>
@@ -835,7 +841,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Legal Suite & Impressum
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					GDPR Privacy Policies, Polar MoR terms, and EU Impressum.
 				</p>
 			</a>
@@ -844,7 +850,7 @@ export const siteConfig = defineSiteConfig({
 				href="/docs/comp-buttons"
 				class="group rounded-xl border border-neutral-200 bg-white p-5 transition-all hover:border-sky-500 hover:shadow-md hover:shadow-sky-500/10 dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-sky-400"
 			>
-				<div class="mb-1 text-xs font-bold tracking-wider text-sky-600 uppercase dark:text-sky-400">
+				<div class="mb-1 text-xs font-bold tracking-wider text-sky-700 uppercase dark:text-sky-400">
 					Components
 				</div>
 				<h3
@@ -852,7 +858,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Buttons & Form Inputs
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Buttons, OTP input, DatePickers, ToggleGroups, and selects.
 				</p>
 			</a>
@@ -862,7 +868,7 @@ export const siteConfig = defineSiteConfig({
 				class="group rounded-xl border border-neutral-200 bg-white p-5 transition-all hover:border-teal-500 hover:shadow-md hover:shadow-teal-500/10 dark:border-neutral-800 dark:bg-neutral-900/60 dark:hover:border-teal-400"
 			>
 				<div
-					class="mb-1 text-xs font-bold tracking-wider text-teal-600 uppercase dark:text-teal-400"
+					class="mb-1 text-xs font-bold tracking-wider text-teal-700 uppercase dark:text-teal-400"
 				>
 					Overlays
 				</div>
@@ -871,7 +877,7 @@ export const siteConfig = defineSiteConfig({
 				>
 					Modals & DataTables
 				</h3>
-				<p class="mt-2 text-xs leading-relaxed text-neutral-500">
+				<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 					Dialog overlays, sheets, dropdowns, and data tables.
 				</p>
 			</a>

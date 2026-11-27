@@ -35,10 +35,10 @@
 				color: 'neutral',
 				class: 'bg-neutral-900 text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900'
 			},
-			{ variant: 'solid', color: 'success', class: 'bg-emerald-600' },
-			{ variant: 'solid', color: 'warning', class: 'bg-amber-600' },
+			{ variant: 'solid', color: 'success', class: 'bg-emerald-700' },
+			{ variant: 'solid', color: 'warning', class: 'bg-amber-700' },
 			{ variant: 'solid', color: 'error', class: 'bg-rose-600' },
-			{ variant: 'solid', color: 'info', class: 'bg-sky-600' },
+			{ variant: 'solid', color: 'info', class: 'bg-sky-700' },
 
 			// Outline
 			{
@@ -149,9 +149,16 @@
 		}
 	});
 
+	export interface BadgeSlots {
+		root?: string;
+		dot?: string;
+		icon?: string;
+	}
+
 	export type BadgeProps = VariantProps<typeof badgeVariants> & {
 		dot?: boolean;
 		icon?: IconSource;
+		ui?: BadgeSlots;
 		class?: string;
 		children?: Snippet;
 	};
@@ -159,6 +166,7 @@
 
 <script lang="ts">
 	import Icon from './Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		variant = 'soft',
@@ -166,23 +174,31 @@
 		size = 'sm',
 		dot = false,
 		icon,
+		ui: localUi,
 		class: className = '',
 		children
 	}: BadgeProps = $props();
 
+	const getGlobalUi = useComponentUi('badge');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
+
 	let classes = $derived(
-		badgeVariants({
-			variant,
-			color,
-			size,
-			class: className
-		})
+		cn(
+			badgeVariants({
+				variant,
+				color,
+				size,
+				class: className
+			}),
+			ui?.root
+		)
 	);
 </script>
 
-<span class={classes}>
+<span data-slot="root" class={classes}>
 	{#if dot}
 		<span
+			data-slot="dot"
 			class={cn(
 				'h-1.5 w-1.5 rounded-full',
 				color === 'success'
@@ -191,13 +207,14 @@
 						? 'bg-amber-500'
 						: color === 'error'
 							? 'bg-rose-500'
-							: 'bg-primary-500'
+							: 'bg-primary-500',
+				ui?.dot
 			)}
 		></span>
 	{/if}
 
 	{#if icon}
-		<Icon name={icon} size={size === 'xs' ? 'xs' : 'sm'} />
+		<Icon data-slot="icon" name={icon} size={size === 'xs' ? 'xs' : 'sm'} class={ui?.icon} />
 	{/if}
 
 	{#if children}

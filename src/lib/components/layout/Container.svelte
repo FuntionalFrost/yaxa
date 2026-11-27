@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 
 	export const containerVariants = tv({
@@ -19,17 +19,27 @@
 		}
 	});
 
+	export interface ContainerSlots {
+		root?: string;
+	}
+
 	export type ContainerProps = VariantProps<typeof containerVariants> & {
+		ui?: ContainerSlots;
 		class?: string;
 		children?: Snippet;
 	};
 </script>
 
 <script lang="ts">
-	let { size = 'lg', class: className = '', children }: ContainerProps = $props();
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
+	let { size = 'lg', ui: localUi, class: className = '', children }: ContainerProps = $props();
+
+	const getGlobalUi = useComponentUi('container');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
-<div class={containerVariants({ size, class: className })}>
+<div data-slot="root" class={cn(containerVariants({ size, class: className }), ui?.root)}>
 	{#if children}
 		{@render children()}
 	{/if}

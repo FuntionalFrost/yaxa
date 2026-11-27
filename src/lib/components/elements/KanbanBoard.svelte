@@ -87,6 +87,7 @@
 <script lang="ts">
 	import { cn } from '../../utils/cn';
 	import Badge from './Badge.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		columns = $bindable([]),
@@ -94,10 +95,13 @@
 		onitemclick,
 		card,
 		columnHeader,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: KanbanBoardProps = $props();
+
+	const getGlobalUi = useComponentUi('kanbanBoard');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = $derived(kanbanBoardVariants());
 

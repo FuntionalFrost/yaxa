@@ -30,6 +30,14 @@
 		}
 	});
 
+	export interface ResizablePanelsSlots {
+		root?: string;
+		first?: string;
+		handle?: string;
+		grip?: string;
+		second?: string;
+	}
+
 	export type ResizablePanelsProps = VariantProps<typeof resizablePanelsVariants> & {
 		direction?: 'horizontal' | 'vertical';
 		defaultSize?: number;
@@ -39,11 +47,15 @@
 		first?: Snippet;
 		second?: Snippet;
 		handle?: Snippet;
+		ui?: ResizablePanelsSlots;
 		class?: string;
 	};
 </script>
 
 <script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		direction = 'horizontal',
 		defaultSize = 50,
@@ -53,8 +65,12 @@
 		first,
 		second,
 		handle,
+		ui: localUi,
 		class: className = ''
 	}: ResizablePanelsProps = $props();
+
+	const getGlobalUi = useComponentUi('resizablePanels');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let containerRef = $state<HTMLElement | null>(null);
 	let size = $state<number | null>(null);
@@ -177,11 +193,18 @@
 
 <div
 	bind:this={containerRef}
-	class="{slots.root()} {className}"
+	data-slot="root"
+	class={cn(slots.root(), ui?.root, className)}
 	style="--yaxa-panel-size: {currentSize}%; user-select: {isDragging ? 'none' : 'auto'};"
 >
 	<!-- First Panel -->
-	<div class="shrink-0 basis-[var(--yaxa-panel-size)] overflow-auto transition-[flex-basis]">
+	<div
+		data-slot="first"
+		class={cn(
+			'shrink-0 basis-[var(--yaxa-panel-size)] overflow-auto transition-[flex-basis]',
+			ui?.first
+		)}
+	>
 		{#if first}
 			{@render first()}
 		{/if}
@@ -190,7 +213,8 @@
 	<!-- Splitter Handle -->
 	<button
 		type="button"
-		class="{slots.handle()} yaxa-splitter-handle"
+		data-slot="handle"
+		class={cn(slots.handle(), 'yaxa-splitter-handle', ui?.handle)}
 		onmousedown={startDrag}
 		ontouchstart={startDrag}
 		onkeydown={handleKeydown}
@@ -200,12 +224,12 @@
 		{#if handle}
 			{@render handle()}
 		{:else}
-			<div class={slots.grip()}></div>
+			<div data-slot="grip" class={cn(slots.grip(), ui?.grip)}></div>
 		{/if}
 	</button>
 
 	<!-- Second Panel -->
-	<div class="flex-1 overflow-auto">
+	<div data-slot="second" class={cn('flex-1 overflow-auto', ui?.second)}>
 		{#if second}
 			{@render second()}
 		{/if}

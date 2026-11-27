@@ -131,8 +131,17 @@ describe('Root Entry Point Purity (yaxa-svelte)', () => {
 		expect(typeof rootExports.Spotlight).toBe('function');
 		expect(typeof rootExports.AreaChart).toBe('function');
 		expect(typeof rootExports.RadarChart).toBe('function');
+		expect(typeof rootExports.CopyButton).toBe('function');
+		expect(typeof rootExports.Marquee).toBe('function');
+		expect(typeof rootExports.ScrollArea).toBe('function');
 		expect(typeof rootExports.defineFlags).toBe('function');
 		expect(typeof rootExports.useFeatureFlag).toBe('function');
+	});
+
+	it('static/SKILL.md and static/skills.md remain identical', () => {
+		const upper = fs.readFileSync(path.resolve('static/SKILL.md'), 'utf-8');
+		const lower = fs.readFileSync(path.resolve('static/skills.md'), 'utf-8');
+		expect(lower).toBe(upper);
 	});
 });
 

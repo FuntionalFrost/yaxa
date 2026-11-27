@@ -232,6 +232,33 @@
 			href: '/docs/charts#radar-chart',
 			badge: 'Charts',
 			keywords: ['radarchart', 'radar', 'spider', 'polygon', 'comparison', 'chart']
+		},
+		{
+			title: 'CopyButton',
+			description:
+				'Standalone 1-click clipboard trigger with animated check confirmation and labels.',
+			category: 'Elements',
+			href: '/docs/comp-buttons#copy-button',
+			badge: 'Elements',
+			keywords: ['copy', 'clipboard', 'button', 'snippet', 'token']
+		},
+		{
+			title: 'Marquee',
+			description:
+				'Infinite horizontal or vertical logo/testimonial ticker with pause-on-hover and edge fade.',
+			category: 'Layout Blocks',
+			href: '/docs/blocks#marquee',
+			badge: 'Blocks',
+			keywords: ['marquee', 'ticker', 'logos', 'scroll', 'infinite']
+		},
+		{
+			title: 'ScrollArea',
+			description:
+				'Accessible scrollable container with thin scrollbars and dynamic edge gradient masks.',
+			category: 'Layout Blocks',
+			href: '/docs/blocks#scroll-area',
+			badge: 'Layout',
+			keywords: ['scrollarea', 'scroll', 'container', 'overflow', 'fade']
 		}
 	];
 

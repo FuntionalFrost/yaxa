@@ -27,7 +27,7 @@ Components map directly to Tailwind CSS v4 `@theme` custom properties and dynami
 	/* Dynamic Primary Accent Scale (bridged to runtime CSS variable, defaults to Svelte Flame #ff3e00) */
 	--color-primary-50: var(--yaxa-primary-50, #fff7ed);
 	--color-primary-500: var(--yaxa-primary-500, #ff3e00);
-	--color-primary-600: var(--yaxa-primary-600, #ea3400);
+	--color-primary-600: var(--yaxa-primary-600, #d02900);
 	--color-primary-700: var(--yaxa-primary-700, #c22b00);
 	--color-primary-950: var(--yaxa-primary-950, #430d02);
 
@@ -65,13 +65,14 @@ Components map directly to Tailwind CSS v4 `@theme` custom properties and dynami
 - **`ghost`**: Transparent default; shows hover fill on interaction.
 - **`link`**: Underlined text trigger with zero button chrome.
 
-### 2.2 Compound `ui` Prop & Semantic `data-slot`
+### 2.2 Compound `ui` Prop, Global Defaults (`<YaxaApp ui={...}>`) & Semantic `data-slot`
 
-All composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Banner`, `Tour`, `Spotlight`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`, `Callout`, `CodeGroup`, `Steps`, `AreaChart`, `RadarChart`) implement:
+All **71** core UI, form, layout, navigation, overlay, content, and chart primitives implement:
 
-1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` for type-safe granular slot class overrides.
-2. **Semantic `data-slot="..."` DOM Attributes**: Enables parent or global CSS targeting (e.g., `class="[&_[data-slot=header]]:border-b"`).
-3. **Elevated Surfaces**: Elevated overlays leverage `.yaxa-surface-elevated` for subtle 1px inner rim lighting and depth in dark mode.
+1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` / `<Name>Slots` for type-safe granular slot class overrides (`Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Spinner`, `Progress`, `EmptyState`, `MetricCard`, `DataTable`, `Calendar`, `CopyButton`, `KanbanBoard`, `Marquee`, `ScrollArea`, all 21 Form primitives, all 9 Layout primitives, all 6 Navigation primitives, all 12 Overlay primitives, all 5 Content primitives, and `AreaChart` / `RadarChart` / `Sparkline`).
+2. **Global App-Wide Component Defaults**: Pass `ui={defineYaxaUi({ button: { root: 'rounded-full' }, card: { root: 'rounded-2xl' } })}` to `<YaxaApp>` (or call `setYaxaUiConfig`) to set global slot defaults across every descendant component, with local `ui` props merging via `tailwind-merge` (`mergeUi`).
+3. **Semantic `data-slot="..."` DOM Attributes**: Enables parent or global CSS targeting (e.g., `class="[&_[data-slot=header]]:border-b"`).
+4. **Elevated Surfaces**: Elevated overlays leverage `.yaxa-surface-elevated` for subtle 1px inner rim lighting and depth in dark mode.
 
 ---
 
@@ -323,6 +324,9 @@ Zero-dependency, XSS-proof Markdown & GitHub Flavored Markdown (GFM) renderer:
 - **`<Tour>` / `<Spotlight>`**: Guided step-by-step onboarding overlay (`open`, `steps`, `currentStep`, `showProgress`, `allowSkip`, `closeOnEscape`, `oncomplete`, `onskip`, `onstepchange`) supporting CSS selector target spotlighting, centered modals, and `ArrowLeft` / `ArrowRight` / `Escape` keyboard navigation.
 - **`<AreaChart>`**: Pure SVG multi-series area chart (`data`, `series`, `stacked`, `curve` of `'smooth' | 'linear'`, `height`, `showGrid`, `showDots`, `showTooltip`, `showLegend`) with scoped linear gradient fills and hover crosshair tooltips.
 - **`<RadarChart>`**: Concentric polygon multi-axis spider chart (`axes`, `series`, `max`, `levels`, `size`, `showLabels`, `showDots`, `showLegend`) for multi-dimensional comparisons.
+- **`<Marquee>`**: Infinite hardware-accelerated logo and testimonial ticker (`orientation` of `'horizontal' | 'vertical'`, `reverse`, `pauseOnHover`, `fade`, `repeat`, `duration`, `gap`) with automatic `prefers-reduced-motion` safeguards.
+- **`<ScrollArea>`**: Styled keyboard-focusable scroll container (`orientation` of `'vertical' | 'horizontal' | 'both'`, `maxHeight`, `bordered`, `showFade`, `ariaLabel`) with dynamic start/end edge fade masks.
+- **`<CopyButton>`**: Standalone 1-click clipboard copy button (`value`, `copied`, `timeout`, `label`, `copiedLabel`, `variant`, `color`, `size`, `oncopy`) with icon-only and labeled modes.
 
 ---
 

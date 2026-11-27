@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 
 	export const numberInputVariants = tv({
 		base: 'flex items-center rounded-lg border bg-white text-neutral-900 transition-all duration-150 focus-within:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-neutral-900 dark:text-neutral-100',
@@ -24,6 +24,15 @@
 		}
 	});
 
+	export interface NumberInputSlots {
+		root?: string;
+		decrement?: string;
+		increment?: string;
+		input?: string;
+		prefix?: string;
+		suffix?: string;
+	}
+
 	export type NumberInputProps = VariantProps<typeof numberInputVariants> & {
 		id?: string;
 		value?: number;
@@ -38,6 +47,7 @@
 		label?: string;
 		'aria-label'?: string;
 		ariaLabel?: string;
+		ui?: NumberInputSlots;
 		class?: string;
 	};
 </script>
@@ -45,6 +55,7 @@
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -62,8 +73,12 @@
 		ariaLabel,
 		size = 'md',
 		status = 'default',
+		ui: localUi,
 		class: className = ''
 	}: NumberInputProps = $props();
+
+	const getGlobalUi = useComponentUi('numberInput');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
@@ -115,13 +130,20 @@
 	}
 </script>
 
-<div class={numberInputVariants({ size, status: effectiveStatus, class: className })}>
+<div
+	data-slot="root"
+	class={cn(numberInputVariants({ size, status: effectiveStatus, class: className }), ui?.root)}
+>
 	<!-- Decrement Button -->
 	<button
 		type="button"
+		data-slot="decrement"
 		{disabled}
 		onclick={decrement}
-		class="flex h-full items-center justify-center px-2.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+		class={cn(
+			'flex h-full items-center justify-center px-2.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white',
+			ui?.decrement
+		)}
 		aria-label="Decrement value"
 	>
 		<Icon name="minus" size="xs" />
@@ -130,12 +152,18 @@
 	<!-- Input Area -->
 	<div class="flex flex-1 items-center px-1">
 		{#if prefix}
-			<span class="mr-1 text-xs text-neutral-400 select-none dark:text-neutral-500">{prefix}</span>
+			<span
+				data-slot="prefix"
+				class={cn('mr-1 text-xs text-neutral-400 select-none dark:text-neutral-500', ui?.prefix)}
+			>
+				{prefix}
+			</span>
 		{/if}
 
 		<input
 			id={effectiveId}
 			type="number"
+			data-slot="input"
 			name={effectiveName}
 			{min}
 			{max}
@@ -148,20 +176,32 @@
 			aria-describedby={ariaDescribedBy}
 			oninput={handleInput}
 			onkeydown={handleKeydown}
-			class="w-full [appearance:textfield] bg-transparent text-center font-mono focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+			class={cn(
+				'w-full [appearance:textfield] bg-transparent text-center font-mono focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+				ui?.input
+			)}
 		/>
 
 		{#if suffix}
-			<span class="ml-1 text-xs text-neutral-400 select-none dark:text-neutral-500">{suffix}</span>
+			<span
+				data-slot="suffix"
+				class={cn('ml-1 text-xs text-neutral-400 select-none dark:text-neutral-500', ui?.suffix)}
+			>
+				{suffix}
+			</span>
 		{/if}
 	</div>
 
 	<!-- Increment Button -->
 	<button
 		type="button"
+		data-slot="increment"
 		{disabled}
 		onclick={increment}
-		class="flex h-full items-center justify-center px-2.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+		class={cn(
+			'flex h-full items-center justify-center px-2.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white',
+			ui?.increment
+		)}
 		aria-label="Increment value"
 	>
 		<Icon name="plus" size="xs" />

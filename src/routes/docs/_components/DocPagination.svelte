@@ -25,7 +25,7 @@
 				class="group flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-primary-500/50 hover:shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-primary-400/50"
 			>
 				<span
-					class="flex items-center gap-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500"
+					class="flex items-center gap-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
 				>
 					<Icon
 						name="chevron-left"
@@ -50,7 +50,7 @@
 				class="group flex flex-col items-end justify-between rounded-xl border border-zinc-200 bg-white p-4 text-right transition-all hover:border-primary-500/50 hover:shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60 dark:hover:border-primary-400/50"
 			>
 				<span
-					class="flex items-center gap-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500"
+					class="flex items-center gap-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400"
 				>
 					Next
 					<Icon

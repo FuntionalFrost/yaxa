@@ -1,3 +1,5 @@
+import type { SitemapRoute } from './sitemap.js';
+
 export interface AuthorConfig {
 	name: string;
 	url?: string;
@@ -118,6 +120,8 @@ export interface SiteConfig {
 		changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 		priority?: number;
 		exclude?: string[];
+		dynamicRoutes?: () => Promise<SitemapRoute[]> | SitemapRoute[];
+		dynamicUrls?: () => Promise<SitemapRoute[]> | SitemapRoute[];
 	};
 	robots?: {
 		rules?: Array<{

@@ -5,6 +5,32 @@
 	import Icon from '#lib/components/elements/Icon.svelte';
 	import ThemeStudio from '#lib/components/theme/ThemeStudio.svelte';
 	import Badge from '#lib/components/elements/Badge.svelte';
+	import Card from '#lib/components/layout/Card.svelte';
+
+	const globalUiSnippet = `<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import 'yaxa-svelte/yaxa.css';
+  import { YaxaApp, defineYaxaUi, Card, Button } from 'yaxa-svelte';
+  import { siteConfig } from '../site.config';
+
+  let { children } = $props();
+
+  const uiDefaults = defineYaxaUi({
+    button: { root: 'rounded-full px-5' },
+    card: { root: 'rounded-2xl shadow-sm', header: 'bg-neutral-50/70 dark:bg-neutral-900/60' },
+    badge: { root: 'tracking-wide uppercase' }
+  });
+${'<'}/script>
+
+<YaxaApp config={siteConfig} ui={uiDefaults}>
+  <!-- Inherits global rounded-full + merges cleanly with local override -->
+  <Button ui={{ root: 'px-8' }}>Get Started</Button>
+
+  <!-- Target internal elements cleanly via data-slot="..." selectors -->
+  <Card class="[&_[data-slot=header]]:border-primary-500/30">
+    {@render children()}
+  </Card>
+</YaxaApp>`;
 
 	const backgroundUtilitySnippet = `<!-- Atmospheric noise texture -->
 <div class="relative overflow-hidden rounded-2xl border border-neutral-200 p-8 dark:border-neutral-800">
@@ -95,6 +121,73 @@
 						</p>
 					</div>
 				</div>
+			</div>
+		</DocSandbox>
+	</section>
+
+	<section class="space-y-6">
+		<div>
+			<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
+				Global App-Wide Component Defaults (<code>&lt;YaxaApp ui=&#123;...&#125;&gt;</code>)
+			</h2>
+			<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+				Define design-system overrides once at root with <code>defineYaxaUi(...)</code> or
+				<code>setYaxaUiConfig(...)</code> across all 71 slot-themed primitives. Per-component
+				<code>ui</code> props merge cleanly via <code>tailwind-merge</code> (<code>mergeUi</code>).
+			</p>
+		</div>
+
+		<DocSandbox title="Global ui Provider & data-slot Targeting" code={globalUiSnippet}>
+			<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<Card
+					ui={{
+						root: 'rounded-2xl shadow-sm',
+						header: 'bg-neutral-50/70 dark:bg-neutral-900/60',
+						body: 'space-y-3'
+					}}
+				>
+					{#snippet header()}
+						<div class="flex items-center justify-between">
+							<span class="text-sm font-semibold text-neutral-900 dark:text-white">
+								Inherited + Local Merge
+							</span>
+							<Badge
+								color="primary"
+								variant="subtle"
+								size="xs"
+								ui={{ root: 'tracking-wide uppercase' }}
+							>
+								71 Primitives
+							</Badge>
+						</div>
+					{/snippet}
+					<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+						Local <code>ui</code> slot classes automatically override conflicting utilities from
+						<code>&lt;YaxaApp ui=&#123;...&#125;&gt;</code> without losing non-conflicting classes.
+					</p>
+					<div class="flex flex-wrap gap-2 pt-1">
+						<Button size="sm" ui={{ root: 'rounded-full px-5' }}>Global Pill</Button>
+						<Button size="sm" variant="outline" ui={{ root: 'rounded-full px-8' }}>
+							Local Width Override
+						</Button>
+					</div>
+				</Card>
+
+				<Card class="[&_[data-slot=header]]:border-primary-500/30" ui={{ body: 'space-y-3' }}>
+					{#snippet header()}
+						<div class="flex items-center justify-between">
+							<span class="text-sm font-semibold text-neutral-900 dark:text-white">
+								Semantic data-slot Selectors
+							</span>
+							<Badge color="neutral" variant="soft" size="xs">data-slot</Badge>
+						</div>
+					{/snippet}
+					<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+						Every primitive exposes semantic attributes such as
+						<code>[data-slot="root"]</code>, <code>[data-slot="header"]</code>, and
+						<code>[data-slot="trigger"]</code> for clean utility styling.
+					</p>
+				</Card>
 			</div>
 		</DocSandbox>
 	</section>

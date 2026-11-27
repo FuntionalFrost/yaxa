@@ -57,6 +57,7 @@
 <script lang="ts">
 	import CodeBlock from '../elements/CodeBlock.svelte';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		items = [],
@@ -66,9 +67,12 @@
 		wrap = false,
 		themeMode = 'dark',
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: CodeGroupProps = $props();
+
+	const getGlobalUi = useComponentUi('codeGroup');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let copied = $state(false);
 	let copyTimeout: ReturnType<typeof setTimeout> | undefined;

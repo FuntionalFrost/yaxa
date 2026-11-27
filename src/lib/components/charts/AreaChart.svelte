@@ -43,6 +43,8 @@
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	const DEFAULT_COLORS = [
 		'var(--color-chart-1, #ff3e00)',
 		'var(--color-chart-2, #3b82f6)',
@@ -63,9 +65,12 @@
 		showLegend = true,
 		yAxisFormat = (v) => String(v),
 		xAxisFormat = (l) => l,
-		ui,
+		ui: localUi,
 		class: className = ''
 	}: AreaChartProps = $props();
+
+	const getGlobalUi = useComponentUi('areaChart');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const chartId = $props.id();
 	const slots = areaChartVariants();

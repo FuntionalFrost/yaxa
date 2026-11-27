@@ -5,6 +5,7 @@
 		max?: number;
 		label?: string;
 		valueLabel?: string;
+		ariaLabel?: string;
 		color?: 'primary' | 'success' | 'warning' | 'error' | 'neutral';
 		size?: 'xs' | 'sm' | 'md' | 'lg';
 		showValue?: boolean;
@@ -17,6 +18,7 @@
 		max = 100,
 		label,
 		valueLabel,
+		ariaLabel,
 		color = 'primary',
 		size = 'md',
 		showValue = true,
@@ -75,6 +77,7 @@
 	<div
 		class="relative w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800 {heightClass}"
 		role="meter"
+		aria-label={ariaLabel || label || 'Meter'}
 		aria-valuenow={value}
 		aria-valuemin={min}
 		aria-valuemax={max}

@@ -352,15 +352,19 @@
 	import { cn } from '../../utils/cn';
 	import CodeBlock from '../elements/CodeBlock.svelte';
 	import Callout from './Callout.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		content,
 		size = 'md',
 		showLineNumbers = false,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: MarkdownProps = $props();
+
+	const getGlobalUi = useComponentUi('markdown');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = $derived(markdownVariants({ size }));
 	const blocks = $derived(parseMarkdownBlocks(content));

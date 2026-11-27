@@ -37,14 +37,18 @@
 	import Icon from '../elements/Icon.svelte';
 	import Kbd from '../elements/Kbd.svelte';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open = $bindable(false),
 		items = [],
 		placeholder = 'Type a command or search...',
 		class: className = '',
-		ui
+		ui: localUi
 	}: CommandPaletteProps = $props();
+
+	const getGlobalUi = useComponentUi('commandPalette');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let query = $state('');
 	let selectedIndex = $state(0);

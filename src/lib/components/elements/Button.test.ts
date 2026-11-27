@@ -39,10 +39,10 @@ describe('Button Component', () => {
 
 	it('applies compound color classes for success, warning, and error', () => {
 		const success = buttonVariants({ variant: 'solid', color: 'success' });
-		expect(success).toContain('bg-emerald-600');
+		expect(success).toContain('bg-emerald-700');
 
 		const warning = buttonVariants({ variant: 'solid', color: 'warning' });
-		expect(warning).toContain('bg-amber-600');
+		expect(warning).toContain('bg-amber-700');
 
 		const error = buttonVariants({ variant: 'solid', color: 'error' });
 		expect(error).toContain('bg-rose-600');

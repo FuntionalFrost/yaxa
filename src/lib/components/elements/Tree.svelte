@@ -110,11 +110,8 @@
 					<!-- Expand / Collapse chevron for parents -->
 					{#if hasChildren}
 						<span
-							role="button"
-							tabindex="-1"
-							onclick={(e) => toggleNode(node, e)}
-							onkeydown={(e) => e.key === 'Enter' && toggleNode(node)}
-							class="flex h-4 w-4 shrink-0 items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+							aria-hidden="true"
+							class="flex h-4 w-4 shrink-0 items-center justify-center text-neutral-500 dark:text-neutral-400"
 						>
 							<Icon
 								name="chevron-right"

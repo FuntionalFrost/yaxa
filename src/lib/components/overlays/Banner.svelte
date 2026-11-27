@@ -11,7 +11,7 @@
 			icon: 'flex shrink-0 items-center justify-center',
 			content: 'flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm',
 			title: 'font-semibold',
-			description: 'text-sm opacity-90',
+			description: 'text-sm',
 			actions: 'flex shrink-0 items-center gap-2',
 			close:
 				'shrink-0 rounded-lg p-1 opacity-75 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--yaxa-ring)] focus-visible:outline-none'
@@ -55,12 +55,12 @@
 			{
 				color: 'info',
 				variant: 'solid',
-				class: { root: 'border-sky-700 bg-sky-600 text-white' }
+				class: { root: 'border-sky-800 bg-sky-700 text-white' }
 			},
 			{
 				color: 'success',
 				variant: 'solid',
-				class: { root: 'border-emerald-700 bg-emerald-600 text-white' }
+				class: { root: 'border-emerald-800 bg-emerald-700 text-white' }
 			},
 			{
 				color: 'warning',
@@ -206,6 +206,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -222,9 +223,12 @@
 		onclose,
 		actions,
 		children,
-		ui,
+		ui: localUi,
 		class: className = ''
 	}: BannerProps = $props();
+
+	const getGlobalUi = useComponentUi('banner');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let dismissedByStorage = $state(false);
 	const isOpen = $derived(open && !dismissedByStorage);
@@ -308,7 +312,12 @@
 					<div data-slot="actions" class={slots.actions({ class: ui?.actions })}>
 						<a
 							{href}
-							class="inline-flex items-center gap-1 rounded-md bg-black/15 px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-black/25 dark:bg-white/15 dark:hover:bg-white/25"
+							class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors {variant ===
+							'solid'
+								? color === 'warning'
+									? 'bg-neutral-950/15 text-neutral-950 hover:bg-neutral-950/25'
+									: 'bg-neutral-950/30 text-white hover:bg-neutral-950/45'
+								: 'bg-neutral-900/10 hover:bg-neutral-900/15 dark:bg-white/10 dark:hover:bg-white/20'}"
 						>
 							<span>{actionLabel}</span>
 							<Icon name="arrow-right" size="xs" />

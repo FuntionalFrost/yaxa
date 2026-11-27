@@ -105,6 +105,7 @@
 	import { cn } from '../../utils/cn';
 	import { smoothSlide } from '../../motion/transitions';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open = $bindable(false),
@@ -118,10 +119,13 @@
 		ontoggle,
 		trigger,
 		children,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: CollapsibleProps = $props();
+
+	const getGlobalUi = useComponentUi('collapsible');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const resolvedVariant = $derived(
 		bordered !== undefined ? (bordered ? 'bordered' : 'ghost') : variant

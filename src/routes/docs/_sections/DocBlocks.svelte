@@ -27,6 +27,8 @@
 		formatIsoDate,
 		type CalendarEvent
 	} from '#lib/components/elements/Calendar.svelte';
+	import Marquee from '#lib/components/elements/Marquee.svelte';
+	import ScrollArea from '#lib/components/elements/ScrollArea.svelte';
 
 	let mdSize = $state<'sm' | 'md' | 'lg'>('md');
 	let collapsibleOpen = $state(false);
@@ -643,9 +645,60 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 		</DocSandbox>
 	</div>
 
+	<!-- Infinite Marquee -->
+	<div id="marquee">
+		<DocSandbox
+			title="Infinite Logo & Social Ticker (<Marquee />)"
+			description="Seamless hardware-accelerated horizontal or vertical ticker with pause-on-hover, reverse mode, and edge fade masks."
+			code={`<Marquee pauseOnHover fade duration="22s">
+  <Badge variant="subtle" color="neutral">Vercel</Badge>
+  <Badge variant="subtle" color="neutral">Cloudflare</Badge>
+  <Badge variant="subtle" color="neutral">Neon Postgres</Badge>
+</Marquee>`}
+		>
+			<div class="w-full">
+				<Marquee pauseOnHover fade duration="22s" ariaLabel="Supported cloud integrations">
+					{#each ['Vercel', 'Cloudflare Pages', 'Neon Postgres', 'Turso LibSQL', 'Better-Auth', 'Polar.sh', 'Resend', 'Tailwind v4'] as item (item)}
+						<div
+							class="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold whitespace-nowrap text-neutral-700 shadow-2xs dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+						>
+							{item}
+						</div>
+					{/each}
+				</Marquee>
+			</div>
+		</DocSandbox>
+	</div>
+
+	<!-- Styled ScrollArea -->
+	<div id="scroll-area">
+		<DocSandbox
+			title="Edge-Fade Scroll Container (<ScrollArea />)"
+			description="Accessible focusable scroll viewport with dynamic start/end fade gradients and custom thin scrollbars."
+			code={`<ScrollArea maxHeight={200} ariaLabel="Release activity stream">
+  <div class="divide-y">...</div>
+</ScrollArea>`}
+		>
+			<div class="mx-auto w-full max-w-lg">
+				<ScrollArea maxHeight={200} ariaLabel="Recent release highlights">
+					<div class="divide-y divide-neutral-100 p-4 dark:divide-neutral-800">
+						{#each Array.from({ length: 10 }, (_, idx) => idx + 1) as num (num)}
+							<div class="flex items-center justify-between py-2.5 text-xs">
+								<span class="font-medium text-neutral-800 dark:text-neutral-200">
+									Deployment build #{100 + num} promoted to edge
+								</span>
+								<Badge size="xs" variant="subtle" color="success">Ready</Badge>
+							</div>
+						{/each}
+					</div>
+				</ScrollArea>
+			</div>
+		</DocSandbox>
+	</div>
+
 	<DocPropsTable
 		title="Content & Productivity Blocks Props Reference"
-		description="Key properties for KanbanBoard, Calendar, Markdown, Collapsible, VirtualList, and ResizablePanels."
+		description="Key properties for KanbanBoard, Calendar, Marquee, ScrollArea, Markdown, Collapsible, VirtualList, and ResizablePanels."
 		items={[
 			{
 				name: 'KanbanBoard.columns',
@@ -678,6 +731,27 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 				type: 'number',
 				default: '3',
 				description: 'Maximum visible pills per cell before collapsing into a +N more summary.'
+			},
+			{
+				name: 'Marquee.orientation / reverse / pauseOnHover',
+				type: "'horizontal' | 'vertical' / boolean / boolean",
+				default: "'horizontal' / false / true",
+				description:
+					'Controls scroll axis, reversed animation direction, and pointer hover pausing.'
+			},
+			{
+				name: 'Marquee.repeat / duration / gap / fade',
+				type: 'number / string / string / boolean',
+				default: "2 / '30s' / '1.5rem' / true",
+				description:
+					'Sets cloned track count, CSS animation duration, item gap, and edge fade masks.'
+			},
+			{
+				name: 'ScrollArea.maxHeight / orientation / showFade',
+				type: "string | number / 'vertical' | 'horizontal' | 'both' / boolean",
+				default: "'18rem' / 'vertical' / true",
+				description:
+					'Configures viewport height constraint, scroll axes, and dynamic edge fade masks.'
 			},
 			{
 				name: 'Markdown.content',

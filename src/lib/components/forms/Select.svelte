@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { IconSource } from '../elements/Icon.svelte';
 
 	export interface SelectOption {
@@ -31,6 +31,13 @@
 		}
 	});
 
+	export interface SelectSlots {
+		root?: string;
+		leading?: string;
+		base?: string;
+		trailing?: string;
+	}
+
 	export type SelectProps = VariantProps<typeof selectVariants> & {
 		id?: string;
 		value?: string;
@@ -42,6 +49,7 @@
 		label?: string;
 		'aria-label'?: string;
 		ariaLabel?: string;
+		ui?: SelectSlots;
 		class?: string;
 		[key: string]: any;
 	};
@@ -50,6 +58,7 @@
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -64,9 +73,13 @@
 		ariaLabel,
 		size = 'md',
 		status = 'default',
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: SelectProps = $props();
+
+	const getGlobalUi = useComponentUi('select');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
@@ -83,10 +96,14 @@
 	);
 </script>
 
-<div class="relative w-full">
+<div data-slot="root" class={cn('relative w-full', ui?.root)}>
 	{#if icon}
 		<div
-			class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-400"
+			data-slot="leading"
+			class={cn(
+				'pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-neutral-400',
+				ui?.leading
+			)}
 		>
 			<Icon name={icon} size={size === 'sm' ? 'xs' : 'sm'} />
 		</div>
@@ -97,14 +114,18 @@
 		name={effectiveName}
 		bind:value
 		{disabled}
+		data-slot="base"
 		aria-label={effectiveAriaLabel}
 		aria-invalid={ariaInvalid || undefined}
 		aria-describedby={ariaDescribedBy}
-		class={selectVariants({
-			size,
-			status: effectiveStatus,
-			class: `${icon ? 'pl-9' : ''} ${className}`
-		})}
+		class={cn(
+			selectVariants({
+				size,
+				status: effectiveStatus,
+				class: `${icon ? 'pl-9' : ''} ${className}`
+			}),
+			ui?.base
+		)}
 		{...restProps}
 	>
 		{#if placeholder}
@@ -116,7 +137,11 @@
 	</select>
 
 	<div
-		class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-neutral-400"
+		data-slot="trailing"
+		class={cn(
+			'pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-neutral-400',
+			ui?.trailing
+		)}
 	>
 		<Icon name="chevron-down" size={size === 'sm' ? 'xs' : 'sm'} />
 	</div>

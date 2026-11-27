@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { ToastItem } from '#lib/composables/useToast.svelte.js';
 
 	export const toastVariants = tv({
@@ -124,12 +124,24 @@
 		}
 	});
 
+	export interface ToastSlots {
+		root?: string;
+		icon?: string;
+		content?: string;
+		title?: string;
+		description?: string;
+		actions?: string;
+		close?: string;
+		progress?: string;
+	}
+
 	export type ToastProps = VariantProps<typeof toastVariants> & {
 		item: ToastItem;
 		closable?: boolean;
 		onclose?: (id: string | number) => void;
 		onpause?: (id: string | number) => void;
 		onresume?: (id: string | number) => void;
+		ui?: ToastSlots;
 		class?: string;
 	};
 </script>
@@ -139,6 +151,7 @@
 	import Icon, { type IconSource } from '../elements/Icon.svelte';
 	import Spinner from '../elements/Spinner.svelte';
 	import Button from '../elements/Button.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		item,
@@ -146,8 +159,12 @@
 		onclose,
 		onpause,
 		onresume,
+		ui: localUi,
 		class: className = ''
 	}: ToastProps = $props();
+
+	const getGlobalUi = useComponentUi('toast');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let isClosable = $derived(item.closable !== undefined ? item.closable : closable);
 
@@ -194,42 +211,54 @@
 </script>
 
 <div
+	data-slot="root"
 	role={isAlert ? 'alert' : 'status'}
 	aria-live={isAlert ? 'assertive' : 'polite'}
 	aria-atomic="true"
-	class={toastVariants({
-		variant: item.variant ?? 'soft',
-		color: item.color ?? 'neutral',
-		class: className
-	})}
+	class={cn(
+		toastVariants({
+			variant: item.variant ?? 'soft',
+			color: item.color ?? 'neutral',
+			class: className
+		}),
+		ui?.root
+	)}
 	onmouseenter={handleMouseEnter}
 	onmouseleave={handleMouseLeave}
 >
 	<!-- Status Icon or Loading Spinner or Avatar -->
 	{#if item.color === 'loading'}
-		<div class="mt-0.5 shrink-0 text-current">
+		<div data-slot="icon" class={cn('mt-0.5 shrink-0 text-current', ui?.icon)}>
 			<Spinner size="sm" />
 		</div>
 	{:else if item.avatar}
 		<img
+			data-slot="icon"
 			src={item.avatar.src}
 			alt={item.avatar.alt ?? ''}
-			class="h-6 w-6 shrink-0 rounded-full object-cover"
+			class={cn('h-6 w-6 shrink-0 rounded-full object-cover', ui?.icon)}
 		/>
 	{:else if defaultIcon}
-		<div class="mt-0.5 shrink-0">
+		<div data-slot="icon" class={cn('mt-0.5 shrink-0', ui?.icon)}>
 			<Icon name={defaultIcon} size="sm" />
 		</div>
 	{/if}
 
 	<!-- Content Area -->
-	<div class="min-w-0 flex-1">
+	<div data-slot="content" class={cn('min-w-0 flex-1', ui?.content)}>
 		{#if item.title}
-			<div class="text-sm leading-tight font-semibold">{item.title}</div>
+			<div data-slot="title" class={cn('text-sm leading-tight font-semibold', ui?.title)}>
+				{item.title}
+			</div>
 		{/if}
 
 		{#if item.description}
-			<div class="mt-1 text-xs leading-relaxed opacity-90">{item.description}</div>
+			<div
+				data-slot="description"
+				class={cn('mt-1 text-xs leading-relaxed opacity-90', ui?.description)}
+			>
+				{item.description}
+			</div>
 		{/if}
 
 		{#if item.snippet}
@@ -240,7 +269,7 @@
 
 		<!-- Custom Action & Cancel Buttons -->
 		{#if item.actions && item.actions.length > 0}
-			<div class="mt-3 flex flex-wrap items-center gap-2">
+			<div data-slot="actions" class={cn('mt-3 flex flex-wrap items-center gap-2', ui?.actions)}>
 				{#each item.actions as act, i (`${act.label}-${i}`)}
 					<Button
 						size="xs"
@@ -262,7 +291,11 @@
 	{#if isClosable}
 		<button
 			type="button"
-			class="shrink-0 rounded-md p-1 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-current/30 focus:outline-none"
+			data-slot="close"
+			class={cn(
+				'shrink-0 rounded-md p-1 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-current/30 focus:outline-none',
+				ui?.close
+			)}
 			aria-label="Close notification"
 			onclick={handleClose}
 		>
@@ -272,7 +305,13 @@
 
 	<!-- Micro Duration Countdown Progress Bar -->
 	{#if item.progress && item.duration > 0 && item.duration < Infinity}
-		<div class="absolute right-0 bottom-0 left-0 h-0.5 overflow-hidden bg-current/10">
+		<div
+			data-slot="progress"
+			class={cn(
+				'absolute right-0 bottom-0 left-0 h-0.5 overflow-hidden bg-current/10',
+				ui?.progress
+			)}
+		>
 			<div
 				class="h-full bg-current/40 yaxa-toast-progress-bar"
 				style:animation-duration="{item.duration}ms"

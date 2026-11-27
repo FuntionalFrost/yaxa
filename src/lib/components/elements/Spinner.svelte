@@ -1,10 +1,25 @@
-<script lang="ts">
-	interface Props {
-		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-		class?: string;
+<script module lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+
+	export interface SpinnerSlots {
+		root?: string;
 	}
 
-	let { size = 'md', class: className = '' }: Props = $props();
+	export interface SpinnerProps {
+		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+		class?: string;
+		ui?: SpinnerSlots;
+		[key: string]: unknown;
+	}
+</script>
+
+<script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
+	let { size = 'md', class: className = '', ui: localUi, ...restProps }: SpinnerProps = $props();
+
+	const getGlobalUi = useComponentUi('spinner');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let sizeClasses = $derived.by(() => {
 		switch (size) {
@@ -24,11 +39,13 @@
 </script>
 
 <svg
-	class="animate-spin text-current {sizeClasses} {className}"
+	data-slot="root"
+	class={cn('animate-spin text-current', sizeClasses, className, ui?.root)}
 	xmlns="http://www.w3.org/2000/svg"
 	fill="none"
 	viewBox="0 0 24 24"
 	aria-hidden="true"
+	{...restProps}
 >
 	<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
 	<path

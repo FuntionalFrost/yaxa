@@ -185,7 +185,68 @@
 			}, 2000);
 		}
 	}
+
+	const ADAPTIVE_DIFF_TOKEN_CLASSES: Record<string, string> = {
+		rune: 'font-bold text-amber-800 dark:text-amber-300',
+		keyword: 'font-semibold text-primary-800 dark:text-primary-300',
+		string: 'text-emerald-800 dark:text-emerald-300',
+		comment: 'text-neutral-700 italic dark:text-neutral-300',
+		tag: 'font-semibold text-rose-800 dark:text-rose-300',
+		directive: 'font-medium text-amber-800 dark:text-amber-300',
+		attr: 'text-amber-800 dark:text-amber-300',
+		function: 'text-sky-800 dark:text-sky-300',
+		macro: 'font-semibold text-indigo-800 dark:text-indigo-300',
+		decorator: 'text-purple-800 dark:text-purple-300',
+		number: 'text-purple-800 dark:text-purple-300',
+		punctuation: 'text-neutral-700 dark:text-neutral-300'
+	};
+
+	const DARK_DIFF_TOKEN_CLASSES: Record<string, string> = {
+		rune: 'font-bold text-amber-300',
+		keyword: 'font-semibold text-primary-300',
+		string: 'text-emerald-300',
+		comment: 'text-neutral-300 italic',
+		tag: 'font-semibold text-rose-300',
+		directive: 'font-medium text-amber-300',
+		attr: 'text-amber-300',
+		function: 'text-sky-300',
+		macro: 'font-semibold text-indigo-300',
+		decorator: 'text-purple-300',
+		number: 'text-purple-300',
+		punctuation: 'text-neutral-300'
+	};
+
+	function getTokenClass(type: string, adaptive: boolean): string {
+		return (adaptive ? ADAPTIVE_DIFF_TOKEN_CLASSES[type] : DARK_DIFF_TOKEN_CLASSES[type]) ?? '';
+	}
+
+	function diffRowClass(type: string, adaptive: boolean): string {
+		if (type === 'added') {
+			return adaptive
+				? 'bg-emerald-500/15 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-200'
+				: 'bg-emerald-950/50 text-emerald-200';
+		}
+		if (type === 'removed') {
+			return adaptive
+				? 'bg-rose-500/15 text-rose-950 dark:bg-rose-950/40 dark:text-rose-200'
+				: 'bg-rose-950/50 text-rose-200';
+		}
+		if (type === 'empty') {
+			return adaptive ? 'bg-neutral-100/40 dark:bg-neutral-900/30' : 'bg-neutral-900/30';
+		}
+		return adaptive
+			? 'hover:bg-neutral-100/50 dark:hover:bg-neutral-900/40'
+			: 'hover:bg-neutral-900/40';
+	}
 </script>
+
+{#snippet renderDiffTokens(text: string)}
+	{@const tokenized = tokenizeCode(text || ' ', language)[0]}
+	{#each tokenized as token, tIdx (tIdx)}
+		{@const cls = getTokenClass(token.type, isAdaptive)}
+		{#if cls}<span class={cls}>{token.text}</span>{:else}<span>{token.text}</span>{/if}
+	{/each}
+{/snippet}
 
 <div
 	class="my-4 overflow-hidden rounded-xl border transition-all {isAdaptive
@@ -280,51 +341,25 @@
 			class="overflow-x-auto p-2 font-mono text-xs leading-relaxed {isAdaptive
 				? 'text-neutral-800 dark:text-neutral-200'
 				: 'text-neutral-200'}"><code
-				>{#each diffData.unified as line, idx (idx)}{@const tokenized = tokenizeCode(
-						line.text || ' ',
-						language
-					)[0]}<div
-						class="flex w-full items-center font-mono transition-colors {line.type === 'added'
-							? 'bg-emerald-500/15 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'
-							: line.type === 'removed'
-								? 'bg-rose-500/15 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200'
-								: 'hover:bg-neutral-100/50 dark:hover:bg-neutral-900/40'}">{#if showLineNumbers}<div
-								class="flex w-16 shrink-0 text-right text-[11px] opacity-50 select-none">
+				>{#each diffData.unified as line, idx (idx)}<div
+						class="flex w-full items-center font-mono transition-colors {diffRowClass(
+							line.type,
+							isAdaptive
+						)}">{#if showLineNumbers}<div
+								class="flex w-16 shrink-0 text-right text-[11px] select-none {isAdaptive
+									? 'text-neutral-700 dark:text-neutral-300'
+									: 'text-neutral-300'}">
 							<span class="w-8 pr-2">{line.type === 'added' ? '' : (line.oldLineNumber ?? '')}</span>
 							<span class="w-8 pr-2">{line.type === 'removed' ? '' : (line.newLineNumber ?? '')}</span>
 						</div>{/if}<span
 							class="w-5 shrink-0 text-center font-bold select-none {line.type === 'added'
-								? 'text-emerald-600 dark:text-emerald-400'
+								? 'text-emerald-700 dark:text-emerald-300'
 								: line.type === 'removed'
-									? 'text-rose-600 dark:text-rose-400'
+									? 'text-rose-700 dark:text-rose-300'
 									: 'opacity-0'}"
 							>{line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '}</span
 						><span class="flex-1 overflow-x-auto px-1 whitespace-pre"
-							>{#each tokenized as token, tIdx (tIdx)}{#if token.type === 'rune'}<span
-										class="font-bold text-amber-500 dark:text-amber-400">{token.text}</span
-									>{:else if token.type === 'keyword'}<span class="font-semibold text-primary-500"
-										>{token.text}</span
-									>{:else if token.type === 'string'}<span
-										class="text-emerald-600 dark:text-emerald-400">{token.text}</span
-									>{:else if token.type === 'comment'}<span
-										class="text-neutral-400 italic dark:text-neutral-500">{token.text}</span
-									>{:else if token.type === 'tag'}<span
-										class="font-semibold text-rose-600 dark:text-rose-400">{token.text}</span
-									>{:else if token.type === 'directive'}<span
-										class="font-medium text-amber-600 dark:text-amber-400">{token.text}</span
-									>{:else if token.type === 'attr'}<span class="text-amber-600 dark:text-amber-300"
-										>{token.text}</span
-									>{:else if token.type === 'function'}<span class="text-sky-600 dark:text-sky-400"
-										>{token.text}</span
-									>{:else if token.type === 'macro'}<span
-										class="font-semibold text-indigo-600 dark:text-indigo-400">{token.text}</span
-									>{:else if token.type === 'decorator'}<span
-										class="text-purple-600 dark:text-purple-400">{token.text}</span
-									>{:else if token.type === 'number'}<span
-										class="text-purple-600 dark:text-purple-400">{token.text}</span
-									>{:else if token.type === 'punctuation'}<span
-										class="text-neutral-500 dark:text-neutral-400">{token.text}</span
-									>{:else}<span>{token.text}</span>{/if}{/each}</span
+							>{@render renderDiffTokens(line.text)}</span
 						></div>{/each}</code
 			></pre>
 	{:else}
@@ -337,63 +372,32 @@
 			<!-- Left (Original / Removed) -->
 			<div class="space-y-0.5 pr-1">
 				<div
-					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold text-neutral-500 uppercase select-none dark:border-neutral-800 dark:text-neutral-400"
+					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800 {isAdaptive
+						? 'text-neutral-600 dark:text-neutral-400'
+						: 'text-neutral-400'}"
 				>
 					Original (Before)
 				</div>
 				{#each diffData.splitRows as row, idx (idx)}
-					{@const tokenized = tokenizeCode(row.left.text || ' ', language)[0]}
-					<div
-						class="flex w-full items-center {row.left.type === 'removed'
-							? 'bg-rose-500/15 text-rose-900 dark:bg-rose-950/40 dark:text-rose-200'
-							: row.left.type === 'empty'
-								? 'bg-neutral-100/40 opacity-30 dark:bg-neutral-900/30'
-								: 'hover:bg-neutral-100/50 dark:hover:bg-neutral-900/40'}"
-					>
+					<div class="flex w-full items-center {diffRowClass(row.left.type, isAdaptive)}">
 						{#if showLineNumbers}
-							<span class="w-8 shrink-0 pr-2 text-right text-[11px] opacity-50 select-none">
+							<span
+								class="w-8 shrink-0 pr-2 text-right text-[11px] select-none {isAdaptive
+									? 'text-neutral-700 dark:text-neutral-300'
+									: 'text-neutral-300'}"
+							>
 								{row.left.lineNumber ?? ''}
 							</span>
 						{/if}
 						<span
 							class="w-4 shrink-0 text-center font-bold select-none {row.left.type === 'removed'
-								? 'text-rose-600 dark:text-rose-400'
+								? 'text-rose-700 dark:text-rose-300'
 								: 'opacity-0'}"
 						>
 							{row.left.type === 'removed' ? '-' : ' '}
 						</span>
 						<span class="flex-1 overflow-x-auto px-1 whitespace-pre">
-							{#each tokenized as token, tIdx (tIdx)}
-								{#if token.type === 'rune'}
-									<span class="font-bold text-amber-500 dark:text-amber-400">{token.text}</span>
-								{:else if token.type === 'keyword'}
-									<span class="font-semibold text-primary-500">{token.text}</span>
-								{:else if token.type === 'string'}
-									<span class="text-emerald-600 dark:text-emerald-400">{token.text}</span>
-								{:else if token.type === 'comment'}
-									<span class="text-neutral-400 italic dark:text-neutral-500">{token.text}</span>
-								{:else if token.type === 'tag'}
-									<span class="font-semibold text-rose-600 dark:text-rose-400">{token.text}</span>
-								{:else if token.type === 'directive'}
-									<span class="font-medium text-amber-600 dark:text-amber-400">{token.text}</span>
-								{:else if token.type === 'attr'}
-									<span class="text-amber-600 dark:text-amber-300">{token.text}</span>
-								{:else if token.type === 'function'}
-									<span class="text-sky-600 dark:text-sky-400">{token.text}</span>
-								{:else if token.type === 'macro'}
-									<span class="font-semibold text-indigo-600 dark:text-indigo-400"
-										>{token.text}</span
-									>
-								{:else if token.type === 'decorator'}
-									<span class="text-purple-600 dark:text-purple-400">{token.text}</span>
-								{:else if token.type === 'number'}
-									<span class="text-purple-600 dark:text-purple-400">{token.text}</span>
-								{:else if token.type === 'punctuation'}
-									<span class="text-neutral-500 dark:text-neutral-400">{token.text}</span>
-								{:else}
-									<span>{token.text}</span>
-								{/if}
-							{/each}
+							{@render renderDiffTokens(row.left.text)}
 						</span>
 					</div>
 				{/each}
@@ -402,63 +406,32 @@
 			<!-- Right (Modified / Added) -->
 			<div class="space-y-0.5 pl-1">
 				<div
-					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold text-neutral-500 uppercase select-none dark:border-neutral-800 dark:text-neutral-400"
+					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800 {isAdaptive
+						? 'text-neutral-600 dark:text-neutral-400'
+						: 'text-neutral-400'}"
 				>
 					Modified (After)
 				</div>
 				{#each diffData.splitRows as row, idx (idx)}
-					{@const tokenized = tokenizeCode(row.right.text || ' ', language)[0]}
-					<div
-						class="flex w-full items-center {row.right.type === 'added'
-							? 'bg-emerald-500/15 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200'
-							: row.right.type === 'empty'
-								? 'bg-neutral-100/40 opacity-30 dark:bg-neutral-900/30'
-								: 'hover:bg-neutral-100/50 dark:hover:bg-neutral-900/40'}"
-					>
+					<div class="flex w-full items-center {diffRowClass(row.right.type, isAdaptive)}">
 						{#if showLineNumbers}
-							<span class="w-8 shrink-0 pr-2 text-right text-[11px] opacity-50 select-none">
+							<span
+								class="w-8 shrink-0 pr-2 text-right text-[11px] select-none {isAdaptive
+									? 'text-neutral-700 dark:text-neutral-300'
+									: 'text-neutral-300'}"
+							>
 								{row.right.lineNumber ?? ''}
 							</span>
 						{/if}
 						<span
 							class="w-4 shrink-0 text-center font-bold select-none {row.right.type === 'added'
-								? 'text-emerald-600 dark:text-emerald-400'
+								? 'text-emerald-700 dark:text-emerald-300'
 								: 'opacity-0'}"
 						>
 							{row.right.type === 'added' ? '+' : ' '}
 						</span>
 						<span class="flex-1 overflow-x-auto px-1 whitespace-pre">
-							{#each tokenized as token, tIdx (tIdx)}
-								{#if token.type === 'rune'}
-									<span class="font-bold text-amber-500 dark:text-amber-400">{token.text}</span>
-								{:else if token.type === 'keyword'}
-									<span class="font-semibold text-primary-500">{token.text}</span>
-								{:else if token.type === 'string'}
-									<span class="text-emerald-600 dark:text-emerald-400">{token.text}</span>
-								{:else if token.type === 'comment'}
-									<span class="text-neutral-400 italic dark:text-neutral-500">{token.text}</span>
-								{:else if token.type === 'tag'}
-									<span class="font-semibold text-rose-600 dark:text-rose-400">{token.text}</span>
-								{:else if token.type === 'directive'}
-									<span class="font-medium text-amber-600 dark:text-amber-400">{token.text}</span>
-								{:else if token.type === 'attr'}
-									<span class="text-amber-600 dark:text-amber-300">{token.text}</span>
-								{:else if token.type === 'function'}
-									<span class="text-sky-600 dark:text-sky-400">{token.text}</span>
-								{:else if token.type === 'macro'}
-									<span class="font-semibold text-indigo-600 dark:text-indigo-400"
-										>{token.text}</span
-									>
-								{:else if token.type === 'decorator'}
-									<span class="text-purple-600 dark:text-purple-400">{token.text}</span>
-								{:else if token.type === 'number'}
-									<span class="text-purple-600 dark:text-purple-400">{token.text}</span>
-								{:else if token.type === 'punctuation'}
-									<span class="text-neutral-500 dark:text-neutral-400">{token.text}</span>
-								{:else}
-									<span>{token.text}</span>
-								{/if}
-							{/each}
+							{@render renderDiffTokens(row.right.text)}
 						</span>
 					</div>
 				{/each}

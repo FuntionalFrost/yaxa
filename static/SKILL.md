@@ -28,7 +28,7 @@ Always import from the specific subpath corresponding to the layer:
 
 | Subpath | Description & Key Exports |
 | :--- | :--- |
-| `yaxa-svelte` | **Core UI Primitives, Docs & Content, Layouts, AI Primitives, Charts, Client RPC & Composables**: `Button`, `Input`, `Modal`, `Drawer`, `Toast`, `Toaster`, `ActionBar`, `Banner`, `Tour`, `Spotlight`, `Callout`, `CodeGroup`, `Steps`, `Markdown`, `Collapsible`, `DataTable`, `KanbanBoard`, `Calendar`, `VirtualList`, `ResizablePanels`, `Carousel`, `DashboardShell`, `Combobox`, `MultiSelect`, `NumberInput`, `Stepper`, `Timeline`, `Tree`, `Terminal`, `OrgSwitcher`, `NotificationCenter`, `Testimonials`, `FAQ`, `FeatureGrid`, `Gate`, `YaxaApp`, `<ThemeStudio>`, `<AiChat>`, `<PromptBar>`, `<AiThought>`, `<AiToolCall>`, `useAiChat`, `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<DonutChart>`, `<RadarChart>`, `<Sparkline>`, `<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`, `createApiClient`, `createQuery`, `createMutation`, `defineFlags`, `useFeatureFlag`, `useIdle`, `useGate`, `useUpload`, `useSSE`, `useToast`, `toast`, `definePageSeo`, `defineSiteConfig`, `cn`, `tv`. |
+| `yaxa-svelte` | **Core UI Primitives, Docs & Content, Layouts, AI Primitives, Charts, Client RPC & Composables**: `Button`, `CopyButton`, `Input`, `Modal`, `Drawer`, `Toast`, `Toaster`, `ActionBar`, `Banner`, `Tour`, `Spotlight`, `Callout`, `CodeGroup`, `Steps`, `Markdown`, `Collapsible`, `DataTable`, `KanbanBoard`, `Calendar`, `Marquee`, `ScrollArea`, `VirtualList`, `ResizablePanels`, `Carousel`, `DashboardShell`, `Combobox`, `MultiSelect`, `NumberInput`, `Stepper`, `Timeline`, `Tree`, `Terminal`, `OrgSwitcher`, `NotificationCenter`, `Testimonials`, `FAQ`, `FeatureGrid`, `Gate`, `YaxaApp`, `<ThemeStudio>`, `<AiChat>`, `<PromptBar>`, `<AiThought>`, `<AiToolCall>`, `useAiChat`, `<LineChart>`, `<AreaChart>`, `<BarChart>`, `<DonutChart>`, `<RadarChart>`, `<Sparkline>`, `<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`, `defineYaxaUi`, `setYaxaUiConfig`, `useComponentUi`, `mergeUi`, `createApiClient`, `createQuery`, `createMutation`, `defineFlags`, `useFeatureFlag`, `useIdle`, `useGate`, `useUpload`, `useSSE`, `useToast`, `toast`, `definePageSeo`, `defineSiteConfig`, `cn`, `tv`. |
 | `yaxa-svelte/seo` | **Pure Zero-Dependency SEO & Agent Engine**: `<Seo>`, `<Favicons>`, `useSeo`, `createYaxaHook`, `YAXA_HOOK_ROUTES` (defers to user-defined SvelteKit route files when `event.route?.id === pathname`), `createRobotsHandler`, `createSitemapHandler`, `discoverRoutesFromPaths`, `createSitemapXslHandler`, `generateSitemapXsl`, `createManifestHandler`, `createOgImageHandler`, `generateOgSvg`, `createLlmsTxtHandler`, `generateLlmsTxt`, `createSkillHandler`, `generateSkillMd`, `defineSiteConfig`, `definePageSeo`, Schema.org generators (`generateFaqSchema`, `generateProductSchema`, `generateWebSiteSchema`, `generateOrganizationSchema`). 100% compatible with `@sveltejs/adapter-static` with zero DB/auth dependencies. |
 | `yaxa-svelte/yaxa.css` | **Turnkey Tailwind CSS v4 Stylesheet**: Full standalone stylesheet importing `@import 'tailwindcss'`, `@plugin '@tailwindcss/typography'`, theme variables (`@theme`), harmonic radius multiplier scale, and adaptive scrollbars. |
 | `yaxa-svelte/theme.css` | **Standalone Tailwind CSS v4 Design Tokens**: Pure `@theme` variables, `:root` CSS variables, dark mode variants, and harmonic radius scale without `@import 'tailwindcss'`. Ideal for custom Tailwind pipelines (automatically scans component templates via embedded `@source`). |
@@ -88,13 +88,18 @@ Never use Svelte 4 `on:click`. Use modern HTML/runes event handlers:
 * `onkeydown={(e) => ...}`
 * `onchange={(e) => ...}`
 
-### D. Universal Compound `ui` Prop & Semantic `data-slot`
-To achieve full Nuxt UI v4 parity, all composite components (`Card`, `Modal`, `Drawer`, `Tabs`, `Accordion`, `Alert`, `Banner`, `Tour`, `Spotlight`, `Breadcrumb`, `Tooltip`, `Input`, `Checkbox`, `Switch`, `CommandPalette`, `AreaChart`, `RadarChart`) accept a typed `ui?: Partial<Record<SlotKey, string>>` prop for type-safe slot overrides, and render semantic `data-slot="..."` attributes on internal DOM elements:
+### D. Universal Compound `ui` Prop, Global Defaults & Semantic `data-slot`
+To achieve full Nuxt UI v4 parity, all **71** core primitives across Elements (`Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Spinner`, `Progress`, `EmptyState`, `MetricCard`, `DataTable`, `Calendar`, `CopyButton`, `KanbanBoard`, `Marquee`, `ScrollArea`), Forms (all 21 form controls, each also wired into `<FormField>`/`<Form>` `form-context`), Layout (all 9 layout components including `YaxaApp`, `Header`, `Footer`, `DashboardShell`, `ResizablePanels`, `Section`, `Card`, `Container`, `Divider`), Navigation (all 6), Overlays (12), Content (all 5), and Charts (`AreaChart`, `RadarChart`, `Sparkline`) accept a typed `ui` slot-override prop and render semantic `data-slot="..."` attributes on internal DOM elements.
+
+You can also define global defaults once via `<YaxaApp ui={...}>` (or `setYaxaUiConfig`), while overriding per component cleanly via `mergeUi`:
 ```svelte
-<!-- Direct slot styling via ui prop -->
-<Card ui={{ root: 'rounded-2xl', header: 'bg-neutral-50/50 p-6', body: 'space-y-4' }}>
-  ...
-</Card>
+<!-- Global defaults at root -->
+<YaxaApp config={siteConfig} ui={{ button: { root: 'rounded-full' }, card: { root: 'rounded-2xl' } }}>
+  <!-- Local override merges cleanly with global defaults -->
+  <Card ui={{ root: 'rounded-xl', header: 'bg-neutral-50/50 p-6', body: 'space-y-4' }}>
+    ...
+  </Card>
+</YaxaApp>
 
 <!-- Or targeting via data-slot in Tailwind classes -->
 <Card class="[&_[data-slot=header]]:border-b-2" />
@@ -210,4 +215,5 @@ When adding or refactoring code in a Yaxa project, always run the automated veri
 2. **Type Check**: `pnpm check` (Runs `svelte-kit sync && svelte-check`)
 3. **Lint & Formatting**: `pnpm lint` (Runs ESLint and Prettier)
 4. **Production Build**: `pnpm build`
-5. **Package Validation**: `pnpm package && pnpm publint` (Builds distribution package and validates `package.json` exports)
+5. **Real-Browser E2E & WCAG 2 AA Contrast**: `pnpm test:e2e` (Runs Playwright Chromium smoke, keyboard focus-trap, and light/dark `@axe-core/playwright` contrast audits)
+6. **Package Validation**: `pnpm package && pnpm publint` (Builds distribution package and validates `package.json` exports)

@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 
 	export const textareaVariants = tv({
@@ -31,6 +31,12 @@
 		}
 	});
 
+	export interface TextareaSlots {
+		root?: string;
+		base?: string;
+		count?: string;
+	}
+
 	export type TextareaProps = Omit<HTMLTextareaAttributes, 'size'> &
 		VariantProps<typeof textareaVariants> & {
 			value?: string;
@@ -39,6 +45,7 @@
 			maxHeight?: number;
 			showCount?: boolean;
 			autosize?: boolean;
+			ui?: TextareaSlots;
 			class?: string;
 		};
 </script>
@@ -46,6 +53,7 @@
 <script lang="ts">
 	import { autosize as autosizeAction } from '#lib/actions/autosize.js';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -59,9 +67,13 @@
 		size = 'md',
 		status = 'default',
 		resize = 'vertical',
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: TextareaProps = $props();
+
+	const getGlobalUi = useComponentUi('textarea');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
@@ -76,7 +88,7 @@
 	let charCount = $derived(value ? value.length : 0);
 </script>
 
-<div class="relative w-full">
+<div data-slot="root" class={cn('relative w-full', ui?.root)}>
 	{#if autosize}
 		<textarea
 			id={effectiveId}
@@ -84,15 +96,19 @@
 			bind:value
 			rows={1}
 			{maxlength}
+			data-slot="base"
 			aria-invalid={ariaInvalid || undefined}
 			aria-describedby={ariaDescribedBy}
 			use:autosizeAction={{ maxHeight }}
-			class={textareaVariants({
-				size,
-				status: effectiveStatus,
-				resize: 'none',
-				class: className
-			})}
+			class={cn(
+				textareaVariants({
+					size,
+					status: effectiveStatus,
+					resize: 'none',
+					class: className
+				}),
+				ui?.base
+			)}
 			{...restProps}></textarea>
 	{:else}
 		<textarea
@@ -101,19 +117,26 @@
 			bind:value
 			{rows}
 			{maxlength}
+			data-slot="base"
 			aria-invalid={ariaInvalid || undefined}
 			aria-describedby={ariaDescribedBy}
-			class={textareaVariants({
-				size,
-				status: effectiveStatus,
-				resize,
-				class: className
-			})}
+			class={cn(
+				textareaVariants({
+					size,
+					status: effectiveStatus,
+					resize,
+					class: className
+				}),
+				ui?.base
+			)}
 			{...restProps}></textarea>
 	{/if}
 
 	{#if showCount && maxlength}
-		<div class="mt-1 flex justify-end text-sm text-neutral-500 dark:text-neutral-400">
+		<div
+			data-slot="count"
+			class={cn('mt-1 flex justify-end text-sm text-neutral-500 dark:text-neutral-400', ui?.count)}
+		>
 			{charCount} / {maxlength}
 		</div>
 	{/if}

@@ -448,7 +448,7 @@
 					<p class="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
 						Right-Click Area for Context Menu
 					</p>
-					<p class="text-[11px] text-neutral-500">
+					<p class="text-[11px] text-neutral-600 dark:text-neutral-400">
 						Includes keyboard shortcuts, item separators & actions
 					</p>
 				</div>
@@ -469,14 +469,15 @@
 	<DocSandbox title="Breadcrumb Navigation & Pagination Controls">
 		<div class="w-full space-y-6">
 			<div class="flex flex-col gap-2 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800/40">
-				<span class="text-[11px] font-bold tracking-wider text-neutral-500 uppercase"
+				<span
+					class="text-[11px] font-bold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
 					>Breadcrumb Trail</span
 				>
 				<Breadcrumb items={breadcrumbItems} separator="chevron-right" />
 			</div>
 
 			<div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
-				<span class="text-xs text-neutral-500"
+				<span class="text-xs text-neutral-600 dark:text-neutral-400"
 					>Showing page <strong class="text-neutral-900 dark:text-white">{currentPage}</strong> of 10</span
 				>
 				<Pagination total={100} pageSize={10} bind:page={currentPage} />
@@ -488,7 +489,9 @@
 	<DocSandbox title="Tabs (Segmented with Sliding Pill Indicator, Underline & Pill)">
 		<div class="w-full max-w-lg space-y-6">
 			<div>
-				<span class="mb-2 block text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
+				<span
+					class="mb-2 block text-[11px] font-bold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
+				>
 					Segmented Variant (Smooth Sliding Indicator)
 				</span>
 				<Tabs
@@ -501,7 +504,9 @@
 			</div>
 
 			<div>
-				<span class="mb-2 block text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
+				<span
+					class="mb-2 block text-[11px] font-bold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
+				>
 					Underline Variant
 				</span>
 				<Tabs
@@ -551,25 +556,25 @@
 				class="grid grid-cols-1 gap-3 rounded-xl bg-neutral-50 p-4 text-xs sm:grid-cols-2 dark:bg-neutral-800/40"
 			>
 				<div>
-					<span class="text-neutral-500">Formatted Price:</span>
+					<span class="text-neutral-600 dark:text-neutral-400">Formatted Price:</span>
 					<p class="font-mono font-bold text-neutral-900 dark:text-white">
 						{localeRune.formatCurrency(149.99, 'EUR')}
 					</p>
 				</div>
 				<div>
-					<span class="text-neutral-500">Formatted Number:</span>
+					<span class="text-neutral-600 dark:text-neutral-400">Formatted Number:</span>
 					<p class="font-mono font-bold text-neutral-900 dark:text-white">
 						{localeRune.formatNumber(1250490)}
 					</p>
 				</div>
 				<div>
-					<span class="text-neutral-500">Relative Time:</span>
+					<span class="text-neutral-600 dark:text-neutral-400">Relative Time:</span>
 					<p class="font-mono font-bold text-neutral-900 dark:text-white">
 						{localeRune.formatRelativeTime(Date.now() - 3600000 * 3)}
 					</p>
 				</div>
 				<div>
-					<span class="text-neutral-500">Date Display:</span>
+					<span class="text-neutral-600 dark:text-neutral-400">Date Display:</span>
 					<p class="font-mono font-bold text-neutral-900 dark:text-white">
 						{localeRune.formatDate(new Date())}
 					</p>
@@ -581,7 +586,7 @@
 	<!-- Infinite Scrolling Sandbox -->
 	<DocSandbox title="Infinite Scrolling (useInfiniteScroll)">
 		<div class="w-full max-w-lg space-y-3">
-			<p class="text-xs text-neutral-500">
+			<p class="text-xs text-neutral-600 dark:text-neutral-400">
 				Scroll inside the container below to trigger automated batch loading:
 			</p>
 

@@ -1,6 +1,15 @@
 <script module lang="ts">
 	export type CardBrand = 'visa' | 'mastercard' | 'amex' | 'discover' | 'generic';
 
+	export interface CreditCardInputSlots {
+		root?: string;
+		field?: string;
+		label?: string;
+		input?: string;
+		brand?: string;
+		row?: string;
+	}
+
 	export interface CreditCardInputProps {
 		id?: string;
 		cardNumber?: string;
@@ -11,6 +20,7 @@
 		required?: boolean;
 		name?: string;
 		status?: 'default' | 'error' | 'success';
+		ui?: CreditCardInputSlots;
 		class?: string;
 	}
 
@@ -26,6 +36,8 @@
 
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 	import { getFormFieldContext } from './form-context';
 
 	let {
@@ -38,8 +50,12 @@
 		required = false,
 		name,
 		status = 'default',
+		ui: localUi,
 		class: className = ''
 	}: CreditCardInputProps = $props();
+
+	const getGlobalUi = useComponentUi('creditCardInput');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
@@ -91,23 +107,33 @@
 </script>
 
 <div
-	class="flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-xs transition-all focus-within:ring-2 {effectiveStatus ===
-	'error'
-		? 'border-rose-500 text-rose-900 focus-within:border-rose-500 focus-within:ring-rose-500/20 dark:text-rose-100'
-		: effectiveStatus === 'success'
-			? 'border-emerald-500 focus-within:border-emerald-500 focus-within:ring-emerald-500/20 dark:border-emerald-500'
-			: 'border-neutral-200 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:border-neutral-800'} dark:bg-neutral-900 {className}"
+	data-slot="root"
+	class={cn(
+		'flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-xs transition-all focus-within:ring-2 dark:bg-neutral-900',
+		effectiveStatus === 'error'
+			? 'border-rose-500 text-rose-900 focus-within:border-rose-500 focus-within:ring-rose-500/20 dark:text-rose-100'
+			: effectiveStatus === 'success'
+				? 'border-emerald-500 focus-within:border-emerald-500 focus-within:ring-emerald-500/20 dark:border-emerald-500'
+				: 'border-neutral-200 focus-within:border-primary-500 focus-within:ring-primary-500/20 dark:border-neutral-800',
+		ui?.root,
+		className
+	)}
 >
 	<!-- Card Number Field -->
-	<div>
+	<div data-slot="field" class={ui?.field}>
 		<label
 			for={effectiveId}
-			class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400"
+			data-slot="label"
+			class={cn(
+				'mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400',
+				ui?.label
+			)}
 		>
 			Card Number
 		</label>
 		<div class="relative flex items-center">
 			<input
+				data-slot="input"
 				id={effectiveId}
 				name={name || 'cardNumber'}
 				type="text"
@@ -119,11 +145,20 @@
 				autocomplete="cc-number"
 				aria-invalid={ariaInvalid || undefined}
 				aria-describedby={ariaDescribedBy}
-				class="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pr-12 pl-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900"
+				class={cn(
+					'h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pr-12 pl-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900',
+					ui?.input
+				)}
 			/>
 
 			<!-- Brand Badge -->
-			<div class="absolute right-3 flex items-center text-xs font-bold text-neutral-400 uppercase">
+			<div
+				data-slot="brand"
+				class={cn(
+					'absolute right-3 flex items-center text-xs font-bold text-neutral-400 uppercase',
+					ui?.brand
+				)}
+			>
 				{#if effectiveBrand === 'visa'}
 					<span class="font-extrabold text-blue-600 italic">VISA</span>
 				{:else if effectiveBrand === 'mastercard'}
@@ -140,16 +175,21 @@
 	</div>
 
 	<!-- Expiry & CVC Sub-fields -->
-	<div class="grid grid-cols-2 gap-3">
+	<div data-slot="row" class={cn('grid grid-cols-2 gap-3', ui?.row)}>
 		<!-- Expiry Field -->
-		<div>
+		<div data-slot="field" class={ui?.field}>
 			<label
 				for="card-expiry-input"
-				class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400"
+				data-slot="label"
+				class={cn(
+					'mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400',
+					ui?.label
+				)}
 			>
 				Expires
 			</label>
 			<input
+				data-slot="input"
 				id="card-expiry-input"
 				name="cardExpiry"
 				type="text"
@@ -159,20 +199,28 @@
 				{disabled}
 				{required}
 				autocomplete="cc-exp"
-				class="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900"
+				class={cn(
+					'h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900',
+					ui?.input
+				)}
 			/>
 		</div>
 
 		<!-- CVC Field -->
-		<div>
+		<div data-slot="field" class={ui?.field}>
 			<label
 				for="card-cvc-input"
-				class="mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400"
+				data-slot="label"
+				class={cn(
+					'mb-1 block text-xs font-semibold text-neutral-600 dark:text-neutral-400',
+					ui?.label
+				)}
 			>
 				CVC / CVV
 			</label>
 			<div class="relative flex items-center">
 				<input
+					data-slot="input"
 					id="card-cvc-input"
 					name="cardCvc"
 					type="password"
@@ -182,7 +230,10 @@
 					{disabled}
 					{required}
 					autocomplete="cc-csc"
-					class="h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pr-8 pl-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900"
+					class={cn(
+						'h-10 w-full rounded-xl border border-neutral-200 bg-neutral-50 pr-8 pl-3 font-mono text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:bg-white focus:outline-none dark:border-neutral-800 dark:bg-neutral-800 dark:text-white dark:focus:bg-neutral-900',
+						ui?.input
+					)}
 				/>
 				<Icon name="lock" size="xs" class="absolute right-3 text-neutral-400" />
 			</div>

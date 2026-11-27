@@ -1,5 +1,5 @@
 import type { Plugin, ResolvedConfig, UserConfig } from 'vite';
-import { discoverRoutesFromPaths } from '../site/sitemap';
+import { discoverRoutesFromPaths } from '../site/sitemap.js';
 
 interface DirEntryLike {
 	name: string;

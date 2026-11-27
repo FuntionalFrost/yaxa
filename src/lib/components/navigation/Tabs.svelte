@@ -32,15 +32,19 @@
 	import type { Snippet } from 'svelte';
 	import Icon from '../elements/Icon.svelte';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		items,
 		value = $bindable(items[0]?.value || ''),
 		variant = 'segmented',
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: TabsProps = $props();
+
+	const getGlobalUi = useComponentUi('tabs');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let listElement = $state<HTMLElement | null>(null);
 	let indicatorLeft = $state(0);

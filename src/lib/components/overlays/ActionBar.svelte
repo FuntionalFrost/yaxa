@@ -81,6 +81,7 @@
 	import { fly } from 'svelte/transition';
 	import { cn } from '../../utils/cn';
 	import Kbd from '../elements/Kbd.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open,
@@ -91,10 +92,13 @@
 		closeOnEscape = true,
 		position = 'bottom',
 		children,
-		ui,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: ActionBarProps = $props();
+
+	const getGlobalUi = useComponentUi('actionBar');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const isVisible = $derived(open !== undefined ? open : count > 0);
 	const slots = $derived(actionBarVariants({ position }));

@@ -1,11 +1,20 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
-	import Icon, { type IconSource } from './Icon.svelte';
-	import Badge from './Badge.svelte';
-	import Skeleton from './Skeleton.svelte';
+	import type { IconSource } from './Icon.svelte';
 	import { cn } from '#lib/utils/cn.js';
 
-	interface Props {
+	export interface MetricCardSlots {
+		root?: string;
+		header?: string;
+		title?: string;
+		icon?: string;
+		value?: string;
+		change?: string;
+		sparkline?: string;
+		footer?: string;
+	}
+
+	export interface MetricCardProps {
 		title: string;
 		value: string | number;
 		change?: number;
@@ -16,9 +25,17 @@
 		sparklineColor?: 'primary' | 'success' | 'warning' | 'error' | 'neutral' | 'auto';
 		variant?: 'outline' | 'flat' | 'elevated';
 		loading?: boolean;
+		ui?: MetricCardSlots;
 		class?: string;
 		children?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import Icon from './Icon.svelte';
+	import Badge from './Badge.svelte';
+	import Skeleton from './Skeleton.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		title,
@@ -31,9 +48,13 @@
 		sparklineColor = 'auto',
 		variant = 'outline',
 		loading = false,
+		ui: localUi,
 		class: className = '',
 		children
-	}: Props = $props();
+	}: MetricCardProps = $props();
+
+	const getGlobalUi = useComponentUi('metricCard');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let isPositive = $derived(change !== undefined && change >= 0);
 	let changeFormatted = $derived.by(() => {
@@ -125,7 +146,7 @@
 	let uniqueId = $derived(`sparkline-${Math.random().toString(36).slice(2, 8)}`);
 </script>
 
-<div class={containerClasses}>
+<div data-slot="root" class={cn(containerClasses, ui?.root)}>
 	{#if loading}
 		<div class="space-y-3">
 			<div class="flex items-center justify-between">
@@ -139,13 +160,20 @@
 			</div>
 		</div>
 	{:else}
-		<div class="flex items-start justify-between gap-2">
-			<span class="truncate text-sm font-medium text-neutral-500 dark:text-neutral-400">
+		<div data-slot="header" class={cn('flex items-start justify-between gap-2', ui?.header)}>
+			<span
+				data-slot="title"
+				class={cn('truncate text-sm font-medium text-neutral-500 dark:text-neutral-400', ui?.title)}
+			>
 				{title}
 			</span>
 			{#if icon}
 				<div
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+					data-slot="icon"
+					class={cn(
+						'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
+						ui?.icon
+					)}
 				>
 					<Icon name={icon} size="sm" />
 				</div>
@@ -154,12 +182,21 @@
 
 		<div class="mt-2 flex items-baseline justify-between gap-4">
 			<div>
-				<div class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
+				<div
+					data-slot="value"
+					class={cn(
+						'text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50',
+						ui?.value
+					)}
+				>
 					{value}
 				</div>
 
 				{#if change !== undefined || changePeriod}
-					<div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+					<div
+						data-slot="change"
+						class={cn('mt-1.5 flex flex-wrap items-center gap-1.5 text-xs', ui?.change)}
+					>
 						{#if change !== undefined}
 							<Badge
 								color={isPositive ? 'success' : 'error'}
@@ -186,7 +223,10 @@
 
 			<!-- Sparkline Chart -->
 			{#if sparklineData}
-				<div class="flex h-10 w-24 shrink-0 items-center">
+				<div
+					data-slot="sparkline"
+					class={cn('flex h-10 w-24 shrink-0 items-center', ui?.sparkline)}
+				>
 					<svg
 						viewBox="0 0 120 36"
 						class="h-full w-full overflow-visible"
@@ -220,7 +260,10 @@
 		</div>
 
 		{#if children}
-			<div class="mt-4 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+			<div
+				data-slot="footer"
+				class={cn('mt-4 border-t border-neutral-100 pt-3 dark:border-neutral-800', ui?.footer)}
+			>
 				{@render children()}
 			</div>
 		{/if}

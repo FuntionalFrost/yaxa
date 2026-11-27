@@ -97,7 +97,7 @@
 				<h1 class="text-lg font-bold text-neutral-900 sm:text-xl dark:text-white">
 					Visual Web Theme Studio
 				</h1>
-				<p class="mt-1 text-xs text-neutral-500">
+				<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
 					Visually customize palettes, harmonic radii, fonts, and scrollbars with instant live
 					preview and zero FOUC.
 				</p>
@@ -215,10 +215,7 @@
 					<div class="text-xs font-bold tracking-wider text-neutral-900 uppercase dark:text-white">
 						Primary Accent
 					</div>
-					<span
-						class="text-xs font-bold capitalize"
-						style="color: {ACCENT_PALETTES[theme.accent].color};"
-					>
+					<span class="text-xs font-bold text-primary-600 capitalize dark:text-primary-400">
 						{theme.accent}
 					</span>
 				</div>
@@ -237,8 +234,7 @@
 								style="background-color: {pal.color}"
 							></span>
 							<span
-								class="w-full truncate text-[10px] font-bold capitalize"
-								style="color: {pal.color};"
+								class="w-full truncate text-[10px] font-bold text-neutral-800 capitalize dark:text-neutral-200"
 							>
 								{key}
 							</span>
@@ -305,7 +301,9 @@
 					<div class="text-xs font-bold tracking-wider text-neutral-900 uppercase dark:text-white">
 						Harmonic Radius
 					</div>
-					<span class="text-xs font-semibold text-primary-500 capitalize">{theme.radius}</span>
+					<span class="text-xs font-semibold text-primary-600 capitalize dark:text-primary-400"
+						>{theme.radius}</span
+					>
 				</div>
 				<div class="grid grid-cols-5 gap-1">
 					{#each Object.entries(RADIUS_PRESETS) as [key, r] (key)}
@@ -314,7 +312,7 @@
 							type="button"
 							onclick={() => theme.setRadius(key as RadiusPreset)}
 							class="min-h-9 min-w-0 border px-1 py-1.5 text-center text-[10px] font-semibold transition-all sm:text-xs {active
-								? 'border-primary-500 bg-primary-500 font-bold text-white shadow-xs'
+								? 'border-primary-600 bg-primary-600 font-bold text-white shadow-xs'
 								: 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'}"
 							style="border-radius: {r.value} !important;"
 						>
@@ -336,7 +334,7 @@
 							type="button"
 							onclick={() => theme.setFontFamily(key as FontFamily)}
 							class="min-h-9 rounded-md border px-1 py-1.5 text-center text-[11px] font-semibold capitalize transition-all {active
-								? 'border-primary-500 bg-primary-500 text-white shadow-xs'
+								? 'border-primary-600 bg-primary-600 text-white shadow-xs'
 								: 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'}"
 							style="font-family: {font.value} !important;"
 						>
@@ -346,7 +344,9 @@
 				</div>
 
 				<div class="pt-1.5">
-					<div class="mb-1 text-[10px] font-semibold tracking-wide text-neutral-500 uppercase">
+					<div
+						class="mb-1 text-[10px] font-semibold tracking-wide text-neutral-600 uppercase dark:text-neutral-400"
+					>
 						Density / Size Scale
 					</div>
 					<div class="grid grid-cols-3 gap-1">
@@ -369,7 +369,9 @@
 				<div class="flex items-center justify-between gap-3">
 					<div class="min-w-0 flex-1">
 						<div class="text-xs font-bold text-neutral-900 dark:text-white">Accent Scrollbars</div>
-						<div class="truncate text-[11px] text-neutral-500 sm:whitespace-normal">
+						<div
+							class="truncate text-[11px] text-neutral-600 sm:whitespace-normal dark:text-neutral-400"
+						>
 							Sync scrollbar thumb to active accent
 						</div>
 					</div>
@@ -401,7 +403,9 @@
 				<div class="space-y-6">
 					<!-- Buttons Row -->
 					<div>
-						<div class="mb-2 text-xs font-semibold text-neutral-500 uppercase">
+						<div
+							class="mb-2 text-xs font-semibold text-neutral-600 uppercase dark:text-neutral-400"
+						>
 							Buttons & Variants
 						</div>
 						<div class="flex flex-wrap gap-2">
@@ -418,7 +422,11 @@
 
 					<!-- Form Inputs Row -->
 					<div>
-						<div class="mb-2 text-xs font-semibold text-neutral-500 uppercase">Form Controls</div>
+						<div
+							class="mb-2 text-xs font-semibold text-neutral-600 uppercase dark:text-neutral-400"
+						>
+							Form Controls
+						</div>
 						<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 							<Input placeholder="Theme-adaptive input..." />
 							<Select
@@ -433,7 +441,9 @@
 
 					<!-- Interactive Charts Row -->
 					<div>
-						<div class="mb-2 text-xs font-semibold text-neutral-500 uppercase">
+						<div
+							class="mb-2 text-xs font-semibold text-neutral-600 uppercase dark:text-neutral-400"
+						>
 							Native SVG Charts
 						</div>
 						<div class="grid grid-cols-1 gap-4 md:grid-cols-12">
@@ -459,7 +469,9 @@
 
 					<!-- Badges & Chips -->
 					<div>
-						<div class="mb-2 text-xs font-semibold text-neutral-500 uppercase">
+						<div
+							class="mb-2 text-xs font-semibold text-neutral-600 uppercase dark:text-neutral-400"
+						>
 							Badges & Accents
 						</div>
 						<div class="flex flex-wrap gap-2">
@@ -480,7 +492,7 @@
 <!-- Export Token Modal -->
 <Modal bind:open={exportModalOpen} title="Export Theme Design Tokens" size="lg">
 	<div class="space-y-4">
-		<p class="text-xs text-neutral-500">
+		<p class="text-xs text-neutral-600 dark:text-neutral-400">
 			Copy and paste these tokens directly into your project's stylesheet or configuration file.
 		</p>
 

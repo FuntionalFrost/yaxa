@@ -27,6 +27,17 @@
 		}
 	});
 
+	export interface DashboardShellSlots {
+		root?: string;
+		sidebar?: string;
+		brand?: string;
+		navigation?: string;
+		sidebarFooter?: string;
+		main?: string;
+		topbar?: string;
+		content?: string;
+	}
+
 	export type DashboardShellProps = VariantProps<typeof dashboardShellVariants> & {
 		collapsed?: boolean;
 		mobileOpen?: boolean;
@@ -37,6 +48,7 @@
 		topbar?: Snippet;
 		actions?: Snippet;
 		children?: Snippet;
+		ui?: DashboardShellSlots;
 		class?: string;
 		sidebarClass?: string;
 	};
@@ -45,6 +57,8 @@
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
 	import Drawer from '../overlays/Drawer.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		collapsed = $bindable(false),
@@ -56,9 +70,13 @@
 		topbar,
 		actions,
 		children,
+		ui: localUi,
 		class: className = '',
 		sidebarClass = ''
 	}: DashboardShellProps = $props();
+
+	const getGlobalUi = useComponentUi('dashboardShell');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = $derived(dashboardShellVariants({ collapsed }));
 
@@ -76,14 +94,18 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="{slots.root()} {className}">
+<div data-slot="root" class={cn(slots.root(), ui?.root, className)}>
 	<!-- Desktop Sidebar with Independent Design Token Support -->
-	<aside class="{slots.sidebar()} {sidebarClass}" aria-label="Sidebar Navigation">
+	<aside
+		data-slot="sidebar"
+		class={cn(slots.sidebar(), sidebarClass, ui?.sidebar)}
+		aria-label="Sidebar Navigation"
+	>
 		<!-- Sidebar Brand Header -->
 		<div
 			class="flex h-16 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800"
 		>
-			<div class="flex items-center gap-3 overflow-hidden">
+			<div data-slot="brand" class={cn('flex items-center gap-3 overflow-hidden', ui?.brand)}>
 				{#if brand}
 					{@render brand()}
 				{/if}
@@ -102,7 +124,7 @@
 		</div>
 
 		<!-- Sidebar Navigation Area -->
-		<div class="flex-1 overflow-y-auto px-3 py-4">
+		<div data-slot="navigation" class={cn('flex-1 overflow-y-auto px-3 py-4', ui?.navigation)}>
 			{#if navigation}
 				{@render navigation({ collapsed })}
 			{/if}
@@ -110,7 +132,10 @@
 
 		<!-- Sidebar Footer Area -->
 		{#if sidebarFooter}
-			<div class="border-t border-neutral-200 p-3 dark:border-neutral-800">
+			<div
+				data-slot="sidebar-footer"
+				class={cn('border-t border-neutral-200 p-3 dark:border-neutral-800', ui?.sidebarFooter)}
+			>
 				{@render sidebarFooter({ collapsed })}
 			</div>
 		{/if}
@@ -144,9 +169,12 @@
 	</Drawer>
 
 	<!-- Main App Shell -->
-	<div class={slots.main()}>
+	<div data-slot="main" class={cn(slots.main(), ui?.main)}>
 		<!-- Topbar Header -->
-		<header class="{slots.topbar()} {stickyHeader ? 'sticky top-0 z-30' : ''}">
+		<header
+			data-slot="topbar"
+			class={cn(slots.topbar(), stickyHeader ? 'sticky top-0 z-30' : '', ui?.topbar)}
+		>
 			<div class="flex items-center gap-3">
 				<!-- Mobile Menu Trigger -->
 				<button
@@ -171,7 +199,7 @@
 		</header>
 
 		<!-- Main Content Viewport -->
-		<main class={slots.content()}>
+		<main data-slot="content" class={cn(slots.content(), ui?.content)}>
 			{#if children}
 				{@render children()}
 			{/if}

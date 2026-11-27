@@ -150,7 +150,9 @@
 					{#each propControls as ctrl (ctrl.name)}
 						{#if ctrl.type === 'select' && ctrl.options}
 							<div class="flex flex-wrap items-center gap-1.5">
-								<span class="mr-0.5 font-mono text-[11px] font-semibold text-neutral-500">
+								<span
+									class="mr-0.5 font-mono text-[11px] font-semibold text-neutral-600 dark:text-neutral-400"
+								>
 									{ctrl.label || ctrl.name}:
 								</span>
 								{#each ctrl.options as opt (opt)}

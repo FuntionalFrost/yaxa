@@ -29,6 +29,7 @@
 	import Icon from '../elements/Icon.svelte';
 	import { getFormFieldContext } from './form-context';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -42,10 +43,13 @@
 		'aria-label': ariaLabelAttr,
 		ariaLabel,
 		class: className = '',
-		ui,
+		ui: localUi,
 		onchange,
 		children
 	}: CheckboxProps = $props();
+
+	const getGlobalUi = useComponentUi('checkbox');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 

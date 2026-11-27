@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **UI & Overlay Primitives**:
   - `<Banner>` (`bannerVariants`) dismissible announcement / maintenance bar with `solid`, `subtle`, and `outline` variants, sticky option, optional `localStorage` persistence (`id`), and granular `ui` slots.
   - `<Tour>` / `<Spotlight>` (`tourVariants`) step-by-step interactive onboarding overlay with target element spotlighting, keyboard navigation (`Escape`, `ArrowLeft`, `ArrowRight`), progress indicator, and `oncomplete` / `onskip` / `onstepchange` hooks.
+  - `<Marquee>` (`marqueeVariants`) infinite horizontal/vertical ticker with pause-on-hover, reverse mode, and edge fade gradients.
+  - `<ScrollArea>` (`scrollAreaVariants`) accessible scroll viewport with edge fade masks and custom thin scrollbars.
+  - `<CopyButton>` (`copyButtonVariants`) standalone 1-click clipboard button with bindable `copied` state, customizable `timeout`, and labeled/icon-only modes.
 - **Native SVG Charts**:
   - `<AreaChart>` (`areaChartVariants`) smooth and stacked SVG area charts with unique gradient IDs (`$props.id()`), hover crosshair tooltips, and theme token synchronization.
   - `<RadarChart>` (`radarChartVariants`) multi-axis polygon spider chart with configurable rings (`levels`), vertex dots, semi-transparent fills, and legend.
@@ -20,8 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Exported `YAXA_HOOK_ROUTES` (`yaxa-svelte/seo`), `discoverRoutesFromPaths` (`yaxa-svelte/seo`), and `scanSvelteKitRoutes` (`yaxa-svelte/vite`), and added `routeId` support to `createMockRequestEvent` (`yaxa-svelte/testing`).
 - **Quality, Accessibility & Release Tooling**:
   - Automated WCAG/ARIA accessibility test suite (`src/lib/a11y.test.ts`) powered by `axe-core`, plus filesystem-to-sitemap parity and Hybrid SSG prerender invariant tests (`src/routes/routes.smoke.test.ts`).
+  - Real-browser Playwright E2E suite (`pnpm test:e2e`, `e2e/`) covering route smoke checks, `<Modal>`/`<Slideover>`/`<Drawer>` keyboard focus-trap verification, docs search/layout controls, and light/dark real-CSS WCAG 2 AA `axe-core` color-contrast audits (`@axe-core/playwright`).
   - Added `publint` package validation script (`pnpm publint`) and CI workflow check after `pnpm package`.
-  - Expanded documentation search (`DocSearchModal.svelte`), interactive `propControls`, and `<DocPropsTable>` coverage across `DocCharts`, `DocOverlays`, `DocButtons`, `DocForms`, and `DocBlocks`.
+- **Standardized Slot Theming (`data-slot` & `ui` Overrides)**:
+  - Standardized `data-slot="..."` attributes and typed `ui?: <Name>Slots` props across **71** core primitives spanning Elements, all 21 Form controls, all 9 Layout components, all 6 Navigation components, 12 Overlays, all 5 Content primitives, and SVG Charts, with root exports in `src/lib/index.ts` and DOM slot coverage (`src/lib/components/slot-theming.test.ts`).
+- **App-Wide Global UI Defaults (`<YaxaApp ui={...}>`) & Full Form Context Parity**:
+  - Added global component slot defaults via `defineYaxaUi`, `setYaxaUiConfig`, `getYaxaUiConfig`, `useComponentUi`, and `mergeUi` (`src/lib/theme/ui-config.ts`), integrated across all 71 `ui`-enabled components with `tailwind-merge` conflict resolution and nested context scoping (`src/lib/theme/ui-config.test.ts`).
+  - Wired the remaining 8 form controls (`ColorPicker`, `DatePicker`, `DateRangePicker`, `Dropzone`, `RadioGroup`, `RichTextEditor`, `Slider`, `ToggleGroup`) into `form-context` so `id`, `name`, `required`, `aria-invalid`, `aria-describedby`, and validation styling propagate automatically from `<FormField>` and `<Form>` (`src/lib/components/forms/form-context-integration.test.ts`).
+- **Docs & Static Agent Assets**:
+  - Synchronized `static/skills.md` with `static/SKILL.md` (with an invariant check in `src/lib/root-purity.test.ts`), updated `static/llms.txt`, and added `sitemap.dynamicRoutes` / `sitemap.dynamicUrls` support directly on `SiteConfig['sitemap']`.
 
 ### Changed
 

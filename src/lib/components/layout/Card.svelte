@@ -51,13 +51,15 @@
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		id,
 		variant = 'outline',
 		hover = false,
 		padding = 'md',
 		class: className = '',
-		ui,
+		ui: localUi,
 		headerClass = '',
 		bodyClass = '',
 		footerClass = '',
@@ -65,6 +67,9 @@
 		footer,
 		children
 	}: CardProps = $props();
+
+	const getGlobalUi = useComponentUi('card');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <div {id} data-slot="root" class={cn(cardVariants({ variant, hover, class: className }), ui?.root)}>

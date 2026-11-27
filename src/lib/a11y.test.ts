@@ -8,6 +8,9 @@ import Badge from './components/elements/Badge.svelte';
 import EmptyState from './components/elements/EmptyState.svelte';
 import KanbanBoard from './components/elements/KanbanBoard.svelte';
 import Calendar from './components/elements/Calendar.svelte';
+import CopyButton from './components/elements/CopyButton.svelte';
+import Marquee from './components/elements/Marquee.svelte';
+import ScrollArea from './components/elements/ScrollArea.svelte';
 
 import Alert from './components/overlays/Alert.svelte';
 import Banner from './components/overlays/Banner.svelte';
@@ -61,7 +64,7 @@ async function expectAccessible<P extends Record<string, any>>(
 }
 
 describe('Automated Accessibility Audits (axe-core)', () => {
-	it('audits Element components (Button, Badge, EmptyState, KanbanBoard, Calendar)', async () => {
+	it('audits Element components (Button, Badge, EmptyState, KanbanBoard, Calendar, CopyButton, Marquee, ScrollArea)', async () => {
 		await expectAccessible(Button, { children: textSnippet('Save Changes') });
 		await expectAccessible(Badge, { children: textSnippet('Active') });
 		await expectAccessible(EmptyState, {
@@ -80,6 +83,18 @@ describe('Automated Accessibility Audits (axe-core)', () => {
 		});
 		await expectAccessible(Calendar, {
 			events: [{ id: 'ev1', title: 'Release Cut', date: '2026-11-22' }]
+		});
+		await expectAccessible(CopyButton, {
+			value: 'pnpm add yaxa-svelte',
+			label: 'Copy command'
+		});
+		await expectAccessible(Marquee, {
+			ariaLabel: 'Partner logos',
+			children: textSnippet('<span>Acme Corp</span><span>Yaxa Cloud</span>')
+		});
+		await expectAccessible(ScrollArea, {
+			ariaLabel: 'Release notes scroll region',
+			children: textSnippet('<p>Scrollable release log content</p>')
 		});
 	});
 

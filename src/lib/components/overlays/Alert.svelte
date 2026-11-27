@@ -46,6 +46,7 @@
 
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		color = 'info',
@@ -56,9 +57,12 @@
 		onclose,
 		actions,
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: AlertProps = $props();
+
+	const getGlobalUi = useComponentUi('alert');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let visible = $state(true);
 

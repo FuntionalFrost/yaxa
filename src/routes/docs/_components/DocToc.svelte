@@ -137,7 +137,7 @@
 <div class="space-y-4 text-xs">
 	{#if headings.length > 0}
 		<div
-			class="flex items-center gap-1.5 font-bold tracking-wider text-zinc-400 uppercase dark:text-zinc-500"
+			class="flex items-center gap-1.5 font-bold tracking-wider text-zinc-600 uppercase dark:text-zinc-400"
 		>
 			<Icon name="list" class="h-3.5 w-3.5" />
 			<span>On this page</span>

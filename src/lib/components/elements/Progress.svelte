@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 
 	export const progressVariants = tv({
 		base: 'relative w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800',
@@ -23,21 +23,35 @@
 		}
 	});
 
+	export interface ProgressSlots {
+		root?: string;
+		indicator?: string;
+	}
+
 	export type ProgressProps = VariantProps<typeof progressVariants> & {
 		value?: number;
 		max?: number;
+		ariaLabel?: string;
+		ui?: ProgressSlots;
 		class?: string;
 	};
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		value,
 		max = 100,
+		ariaLabel = 'Progress',
 		size = 'md',
 		color = 'primary',
+		ui: localUi,
 		class: className = ''
 	}: ProgressProps = $props();
+
+	const getGlobalUi = useComponentUi('progress');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let percentage = $derived.by(() => {
 		if (value === undefined) return undefined;
@@ -46,19 +60,28 @@
 </script>
 
 <div
-	class={progressVariants({ size, color, class: className })}
+	data-slot="root"
+	class={cn(progressVariants({ size, color, class: className }), ui?.root)}
 	style="--yaxa-progress: {percentage ?? 0}%;"
 	role="progressbar"
+	aria-label={ariaLabel}
 	aria-valuenow={value}
 	aria-valuemin={0}
 	aria-valuemax={max}
 >
 	{#if percentage !== undefined}
 		<div
-			class="yaxa-progress-bar h-full rounded-full transition-[width] duration-300 ease-in-out"
+			data-slot="indicator"
+			class={cn(
+				'yaxa-progress-bar h-full rounded-full transition-[width] duration-300 ease-in-out',
+				ui?.indicator
+			)}
 		></div>
 	{:else}
-		<div class="h-full w-1/3 animate-pulse rounded-full"></div>
+		<div
+			data-slot="indicator"
+			class={cn('h-full w-1/3 animate-pulse rounded-full', ui?.indicator)}
+		></div>
 	{/if}
 </div>
 

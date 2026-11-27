@@ -54,6 +54,7 @@
 
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		type = 'note',
@@ -65,9 +66,12 @@
 		closable = false,
 		onclose,
 		class: className = '',
-		ui,
+		ui: localUi,
 		children
 	}: CalloutProps = $props();
+
+	const getGlobalUi = useComponentUi('callout');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let visible = $state(true);
 

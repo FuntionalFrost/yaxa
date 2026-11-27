@@ -39,7 +39,7 @@ export const ACCENT_PALETTES: Record<AccentName, AccentOption> = {
 			300: '#ffa998',
 			400: '#ff755b',
 			500: '#ff3e00',
-			600: '#ea2f00',
+			600: '#d02900',
 			700: '#c42400',
 			800: '#9e1e03',
 			900: '#7c1c08',

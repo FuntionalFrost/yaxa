@@ -317,4 +317,24 @@ describe('yaxa-svelte/seo Subpath Exports', () => {
 			delete globals.__YAXA_STATIC_ROUTES__;
 		}
 	});
+
+	it('createSitemapHandler resolves config.sitemap.dynamicRoutes when passed defineSiteConfig directly', async () => {
+		const cfg = defineSiteConfig({
+			name: 'Dynamic Blog Site',
+			title: 'Dynamic Blog',
+			description: 'Blog with dynamic routes',
+			url: 'https://acme.example.com',
+			sitemap: {
+				dynamicRoutes: async () => [{ loc: '/blog/post-1', priority: 0.7 }]
+			}
+		});
+
+		const handler = createSitemapHandler(cfg);
+		const res = (await handler({
+			url: new URL('https://acme.example.com/sitemap.xml')
+		} as any)) as Response;
+		const xml = await res.text();
+
+		expect(xml).toContain('<loc>https://acme.example.com/blog/post-1</loc>');
+	});
 });

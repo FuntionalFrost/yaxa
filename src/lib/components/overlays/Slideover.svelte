@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 
 	export const slideoverVariants = tv({
@@ -19,6 +19,17 @@
 		}
 	});
 
+	export interface SlideoverSlots {
+		overlay?: string;
+		content?: string;
+		header?: string;
+		title?: string;
+		description?: string;
+		body?: string;
+		footer?: string;
+		close?: string;
+	}
+
 	export type SlideoverProps = VariantProps<typeof slideoverVariants> & {
 		open?: boolean;
 		title?: string;
@@ -27,6 +38,7 @@
 		header?: Snippet;
 		footer?: Snippet;
 		children?: Snippet;
+		ui?: SlideoverSlots;
 		class?: string;
 	};
 </script>
@@ -34,6 +46,7 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open = $bindable(false),
@@ -44,8 +57,12 @@
 		header,
 		footer,
 		children,
+		ui: localUi,
 		class: className = ''
 	}: SlideoverProps = $props();
+
+	const getGlobalUi = useComponentUi('slideover');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <Dialog.Root bind:open>
@@ -57,20 +74,35 @@
 
 	<Dialog.Portal>
 		<Dialog.Overlay
-			class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-xs duration-300"
+			data-slot="overlay"
+			class={cn(
+				'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-xs duration-300',
+				ui?.overlay
+			)}
 		/>
-		<Dialog.Content class={slideoverVariants({ side, class: className })}>
+		<Dialog.Content
+			data-slot="content"
+			class={cn(slideoverVariants({ side, class: className }), ui?.content)}
+		>
 			{#if header}
-				{@render header()}
+				<div data-slot="header" class={ui?.header}>
+					{@render header()}
+				</div>
 			{:else if title || description}
-				<div class="mb-4">
+				<div data-slot="header" class={cn('mb-4', ui?.header)}>
 					{#if title}
-						<Dialog.Title class="text-lg font-bold text-neutral-900 dark:text-white">
+						<Dialog.Title
+							data-slot="title"
+							class={cn('text-lg font-bold text-neutral-900 dark:text-white', ui?.title)}
+						>
 							{title}
 						</Dialog.Title>
 					{/if}
 					{#if description}
-						<Dialog.Description class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+						<Dialog.Description
+							data-slot="description"
+							class={cn('mt-1 text-sm text-neutral-500 dark:text-neutral-400', ui?.description)}
+						>
 							{description}
 						</Dialog.Description>
 					{/if}
@@ -78,21 +110,29 @@
 			{/if}
 
 			{#if children}
-				<div class="my-2 flex-1 overflow-y-auto">
+				<div data-slot="body" class={cn('my-2 flex-1 overflow-y-auto', ui?.body)}>
 					{@render children()}
 				</div>
 			{/if}
 
 			{#if footer}
 				<div
-					class="mt-6 flex justify-end gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800"
+					data-slot="footer"
+					class={cn(
+						'mt-6 flex justify-end gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800',
+						ui?.footer
+					)}
 				>
 					{@render footer()}
 				</div>
 			{/if}
 
 			<Dialog.Close
-				class="absolute top-4 right-4 rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+				data-slot="close"
+				class={cn(
+					'absolute top-4 right-4 rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200',
+					ui?.close
+				)}
 				aria-label="Close slideover"
 			>
 				<Icon name="cross" size="sm" />

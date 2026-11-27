@@ -32,8 +32,12 @@
 	import { Accordion } from 'bits-ui';
 	import Icon from '../elements/Icon.svelte';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	let { items, type = 'single', class: className = '', ui }: AccordionProps = $props();
+	let { items, type = 'single', class: className = '', ui: localUi }: AccordionProps = $props();
+
+	const getGlobalUi = useComponentUi('accordion');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <Accordion.Root

@@ -2,26 +2,36 @@
 
 // Elements
 export { default as Button } from './components/elements/Button.svelte';
-export type { ButtonProps } from './components/elements/Button.svelte';
+export type { ButtonProps, ButtonSlots } from './components/elements/Button.svelte';
 export { default as ButtonGroup } from './components/elements/ButtonGroup.svelte';
+export type { ButtonGroupProps, ButtonGroupSlots } from './components/elements/ButtonGroup.svelte';
 export { default as Badge } from './components/elements/Badge.svelte';
-export type { BadgeProps } from './components/elements/Badge.svelte';
+export type { BadgeProps, BadgeSlots } from './components/elements/Badge.svelte';
 export { default as Avatar } from './components/elements/Avatar.svelte';
+export type { AvatarProps, AvatarSlots } from './components/elements/Avatar.svelte';
 export { default as AvatarGroup } from './components/elements/AvatarGroup.svelte';
+export type { AvatarGroupProps, AvatarGroupSlots } from './components/elements/AvatarGroup.svelte';
 export { default as Kbd } from './components/elements/Kbd.svelte';
 export { default as Icon, iconVariants } from './components/elements/Icon.svelte';
 export type { IconProps, IconSource } from './components/elements/Icon.svelte';
 export { default as Spinner } from './components/elements/Spinner.svelte';
+export type { SpinnerProps, SpinnerSlots } from './components/elements/Spinner.svelte';
 export { default as Progress } from './components/elements/Progress.svelte';
+export type { ProgressProps, ProgressSlots } from './components/elements/Progress.svelte';
 export { default as Skeleton, skeletonVariants } from './components/elements/Skeleton.svelte';
 export type { SkeletonProps } from './components/elements/Skeleton.svelte';
 export { default as Link } from './components/elements/Link.svelte';
 export { default as Logo } from './components/elements/Logo.svelte';
 export { default as DataTable } from './components/elements/DataTable.svelte';
-export type { Column, DataTablePaginateEvent } from './components/elements/DataTable.svelte';
+export type {
+	Column,
+	DataTablePaginateEvent,
+	DataTableSlots
+} from './components/elements/DataTable.svelte';
 export { default as Chip } from './components/elements/Chip.svelte';
 export { default as Meter } from './components/elements/Meter.svelte';
 export { default as MetricCard } from './components/elements/MetricCard.svelte';
+export type { MetricCardProps, MetricCardSlots } from './components/elements/MetricCard.svelte';
 export { default as CodeBlock, tokenizeCode } from './components/elements/CodeBlock.svelte';
 export type { CodeBlockProps } from './components/elements/CodeBlock.svelte';
 export { default as CodeDiff, computeDiff } from './components/elements/CodeDiff.svelte';
@@ -36,7 +46,7 @@ export type {
 export { default as SortableList } from './components/elements/SortableList.svelte';
 export type { SortableListProps } from './components/elements/SortableList.svelte';
 export { default as EmptyState, emptyStateVariants } from './components/elements/EmptyState.svelte';
-export type { EmptyStateProps } from './components/elements/EmptyState.svelte';
+export type { EmptyStateProps, EmptyStateSlots } from './components/elements/EmptyState.svelte';
 export { default as Timeline, timelineVariants } from './components/elements/Timeline.svelte';
 export type { TimelineProps, TimelineItem } from './components/elements/Timeline.svelte';
 export { default as Tree, treeVariants } from './components/elements/Tree.svelte';
@@ -75,6 +85,24 @@ export type {
 	CalendarEvent,
 	CalendarEventColor
 } from './components/elements/Calendar.svelte';
+export { default as CopyButton, copyButtonVariants } from './components/elements/CopyButton.svelte';
+export type {
+	CopyButtonProps,
+	CopyButtonSlots,
+	CopyButtonVariants
+} from './components/elements/CopyButton.svelte';
+export { default as Marquee, marqueeVariants } from './components/elements/Marquee.svelte';
+export type {
+	MarqueeProps,
+	MarqueeSlots,
+	MarqueeVariants
+} from './components/elements/Marquee.svelte';
+export { default as ScrollArea, scrollAreaVariants } from './components/elements/ScrollArea.svelte';
+export type {
+	ScrollAreaProps,
+	ScrollAreaSlots,
+	ScrollAreaVariants
+} from './components/elements/ScrollArea.svelte';
 
 // AI-Native Primitives
 export { default as AiChat } from './components/ai/AiChat.svelte';
@@ -125,8 +153,9 @@ export type {
 
 // Form Controls & Superforms Context
 export { default as Form } from './components/forms/Form.svelte';
-export type { FormSchema } from './components/forms/Form.svelte';
+export type { FormSchema, FormProps, FormSlots } from './components/forms/Form.svelte';
 export { default as FormField } from './components/forms/FormField.svelte';
+export type { FormFieldProps, FormFieldSlots } from './components/forms/FormField.svelte';
 export {
 	setFormContext,
 	getFormContext,
@@ -139,60 +168,112 @@ export type {
 	FormFieldContextValue
 } from './components/forms/form-context';
 export { default as Input } from './components/forms/Input.svelte';
-export type { InputProps } from './components/forms/Input.svelte';
+export type { InputProps, InputSlots } from './components/forms/Input.svelte';
 export { default as InputOTP } from './components/forms/InputOTP.svelte';
+export type { InputOTPProps, InputOTPSlots } from './components/forms/InputOTP.svelte';
 export { default as Textarea } from './components/forms/Textarea.svelte';
-export type { TextareaProps } from './components/forms/Textarea.svelte';
+export type { TextareaProps, TextareaSlots } from './components/forms/Textarea.svelte';
 export { default as Checkbox } from './components/forms/Checkbox.svelte';
 export { default as Switch } from './components/forms/Switch.svelte';
 export { default as Select } from './components/forms/Select.svelte';
-export type { SelectProps, SelectOption } from './components/forms/Select.svelte';
+export type { SelectProps, SelectSlots, SelectOption } from './components/forms/Select.svelte';
 export { default as RadioGroup } from './components/forms/RadioGroup.svelte';
+export type {
+	RadioGroupProps,
+	RadioGroupSlots,
+	RadioOption
+} from './components/forms/RadioGroup.svelte';
 export { default as Slider } from './components/forms/Slider.svelte';
+export type { SliderProps, SliderSlots } from './components/forms/Slider.svelte';
 export { default as ColorPicker } from './components/forms/ColorPicker.svelte';
+export type { ColorPickerProps, ColorPickerSlots } from './components/forms/ColorPicker.svelte';
 export { default as ToggleGroup } from './components/forms/ToggleGroup.svelte';
-export type { ToggleItem } from './components/forms/ToggleGroup.svelte';
+export type {
+	ToggleItem,
+	ToggleGroupProps,
+	ToggleGroupSlots
+} from './components/forms/ToggleGroup.svelte';
 export { default as DatePicker } from './components/forms/DatePicker.svelte';
-export type { DatePreset } from './components/forms/DatePicker.svelte';
+export type {
+	DatePreset,
+	DatePickerProps,
+	DatePickerSlots
+} from './components/forms/DatePicker.svelte';
 export { default as DateRangePicker } from './components/forms/DateRangePicker.svelte';
-export type { DateRange, DateRangePreset } from './components/forms/DateRangePicker.svelte';
+export type {
+	DateRange,
+	DateRangePreset,
+	DateRangePickerProps,
+	DateRangePickerSlots
+} from './components/forms/DateRangePicker.svelte';
 export { default as Dropzone } from './components/forms/Dropzone.svelte';
-export type { DropzoneProps } from './components/forms/Dropzone.svelte';
+export type { DropzoneProps, DropzoneSlots } from './components/forms/Dropzone.svelte';
 export { default as Combobox, comboboxVariants } from './components/forms/Combobox.svelte';
-export type { ComboboxProps, ComboboxOption } from './components/forms/Combobox.svelte';
+export type {
+	ComboboxProps,
+	ComboboxSlots,
+	ComboboxOption
+} from './components/forms/Combobox.svelte';
 export { default as MultiSelect, multiSelectVariants } from './components/forms/MultiSelect.svelte';
-export type { MultiSelectProps, MultiSelectOption } from './components/forms/MultiSelect.svelte';
+export type {
+	MultiSelectProps,
+	MultiSelectSlots,
+	MultiSelectOption
+} from './components/forms/MultiSelect.svelte';
 export { default as NumberInput, numberInputVariants } from './components/forms/NumberInput.svelte';
-export type { NumberInputProps } from './components/forms/NumberInput.svelte';
+export type { NumberInputProps, NumberInputSlots } from './components/forms/NumberInput.svelte';
 export { default as RichTextEditor } from './components/forms/RichTextEditor.svelte';
-export type { RichTextEditorProps } from './components/forms/RichTextEditor.svelte';
+export type {
+	RichTextEditorProps,
+	RichTextEditorSlots
+} from './components/forms/RichTextEditor.svelte';
 export { default as PhoneInput, COUNTRIES } from './components/forms/PhoneInput.svelte';
-export type { PhoneInputProps, Country } from './components/forms/PhoneInput.svelte';
+export type {
+	PhoneInputProps,
+	PhoneInputSlots,
+	Country
+} from './components/forms/PhoneInput.svelte';
 export {
 	default as CreditCardInput,
 	detectCardBrand
 } from './components/forms/CreditCardInput.svelte';
-export type { CreditCardInputProps, CardBrand } from './components/forms/CreditCardInput.svelte';
+export type {
+	CreditCardInputProps,
+	CreditCardInputSlots,
+	CardBrand
+} from './components/forms/CreditCardInput.svelte';
 
 // Layout & Shell
 export { default as Container } from './components/layout/Container.svelte';
+export type { ContainerProps, ContainerSlots } from './components/layout/Container.svelte';
 export { default as Header } from './components/layout/Header.svelte';
+export type { HeaderProps, HeaderSlots } from './components/layout/Header.svelte';
 export { default as Footer } from './components/layout/Footer.svelte';
+export type { FooterProps, FooterSlots } from './components/layout/Footer.svelte';
 export { default as Section } from './components/layout/Section.svelte';
+export type { SectionProps, SectionSlots } from './components/layout/Section.svelte';
 export { default as Card } from './components/layout/Card.svelte';
+export type { CardProps, CardSlots } from './components/layout/Card.svelte';
 export { default as Divider } from './components/layout/Divider.svelte';
-export type { DividerProps } from './components/layout/Divider.svelte';
+export type { DividerProps, DividerSlots } from './components/layout/Divider.svelte';
 export { default as YaxaApp } from './components/layout/YaxaApp.svelte';
+export type { YaxaAppProps, YaxaAppSlots } from './components/layout/YaxaApp.svelte';
 export {
 	default as DashboardShell,
 	dashboardShellVariants
 } from './components/layout/DashboardShell.svelte';
-export type { DashboardShellProps } from './components/layout/DashboardShell.svelte';
+export type {
+	DashboardShellProps,
+	DashboardShellSlots
+} from './components/layout/DashboardShell.svelte';
 export {
 	default as ResizablePanels,
 	resizablePanelsVariants
 } from './components/layout/ResizablePanels.svelte';
-export type { ResizablePanelsProps } from './components/layout/ResizablePanels.svelte';
+export type {
+	ResizablePanelsProps,
+	ResizablePanelsSlots
+} from './components/layout/ResizablePanels.svelte';
 
 // Navigation & Command
 export { default as Tabs } from './components/navigation/Tabs.svelte';
@@ -200,28 +281,43 @@ export type { TabItem } from './components/navigation/Tabs.svelte';
 export { default as Breadcrumb } from './components/navigation/Breadcrumb.svelte';
 export type { BreadcrumbItem as NavBreadcrumbItem } from './components/navigation/Breadcrumb.svelte';
 export { default as Pagination } from './components/navigation/Pagination.svelte';
-export type { PaginationProps } from './components/navigation/Pagination.svelte';
+export type { PaginationProps, PaginationSlots } from './components/navigation/Pagination.svelte';
 export { default as CommandPalette } from './components/navigation/CommandPalette.svelte';
 export type { CommandItem } from './components/navigation/CommandPalette.svelte';
 export { default as DropdownMenu } from './components/navigation/DropdownMenu.svelte';
-export type { MenuItem } from './components/navigation/DropdownMenu.svelte';
+export type {
+	MenuItem,
+	DropdownMenuProps,
+	DropdownMenuSlots
+} from './components/navigation/DropdownMenu.svelte';
 export { default as Stepper, stepperVariants } from './components/navigation/Stepper.svelte';
-export type { StepperProps, StepItem, StepStatus } from './components/navigation/Stepper.svelte';
+export type {
+	StepperProps,
+	StepperSlots,
+	StepItem,
+	StepStatus
+} from './components/navigation/Stepper.svelte';
 
 // Overlays & Feedback
 export { default as Modal } from './components/overlays/Modal.svelte';
-export type { ModalProps } from './components/overlays/Modal.svelte';
+export type { ModalProps, ModalSlots } from './components/overlays/Modal.svelte';
 export { default as Drawer, drawerVariants } from './components/overlays/Drawer.svelte';
 export type { DrawerProps } from './components/overlays/Drawer.svelte';
 export { default as Slideover } from './components/overlays/Slideover.svelte';
+export type { SlideoverProps, SlideoverSlots } from './components/overlays/Slideover.svelte';
 export { default as Popover } from './components/overlays/Popover.svelte';
+export type { PopoverProps, PopoverSlots } from './components/overlays/Popover.svelte';
 export { default as Tooltip } from './components/overlays/Tooltip.svelte';
 export { default as Alert } from './components/overlays/Alert.svelte';
 export type { AlertProps } from './components/overlays/Alert.svelte';
 export { default as Accordion } from './components/overlays/Accordion.svelte';
 export type { AccordionProps, AccordionItem } from './components/overlays/Accordion.svelte';
 export { default as ContextMenu } from './components/overlays/ContextMenu.svelte';
-export type { ContextMenuItem } from './components/overlays/ContextMenu.svelte';
+export type {
+	ContextMenuItem,
+	ContextMenuProps,
+	ContextMenuSlots
+} from './components/overlays/ContextMenu.svelte';
 export {
 	default as NotificationCenter,
 	notificationCenterVariants
@@ -231,7 +327,7 @@ export type {
 	NotificationItem
 } from './components/overlays/NotificationCenter.svelte';
 export { default as Toast, toastVariants } from './components/overlays/Toast.svelte';
-export type { ToastProps } from './components/overlays/Toast.svelte';
+export type { ToastProps, ToastSlots } from './components/overlays/Toast.svelte';
 export { default as Toaster } from './components/overlays/Toaster.svelte';
 export type { ToasterProps } from './components/overlays/Toaster.svelte';
 export { default as ActionBar, actionBarVariants } from './components/overlays/ActionBar.svelte';
@@ -339,6 +435,14 @@ export type {
 	BaseFontSize,
 	AccentOption
 } from './theme/theme.svelte';
+export {
+	defineYaxaUi,
+	setYaxaUiConfig,
+	getYaxaUiConfig,
+	useComponentUi,
+	mergeUi
+} from './theme/ui-config';
+export type { YaxaUiConfig, UiSlotMap } from './theme/ui-config';
 
 // Site Essentials & SEO Suite
 export { default as Seo } from './components/seo/Seo.svelte';

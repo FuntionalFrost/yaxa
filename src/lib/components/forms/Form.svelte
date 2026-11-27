@@ -1,8 +1,7 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { ZodSchema } from 'zod';
-	import Alert from '../overlays/Alert.svelte';
-	import { setFormContext, type SuperFormContract } from './form-context';
+	import type { SuperFormContract } from './form-context';
 
 	export interface FormSchema<T = any> {
 		parse?: (data: unknown) => T;
@@ -11,16 +10,29 @@
 		[key: string]: any;
 	}
 
-	interface Props {
+	export interface FormSlots {
+		root?: string;
+		summary?: string;
+	}
+
+	export interface FormProps {
 		schema?: FormSchema | ZodSchema | any;
 		values?: Record<string, any>;
 		superform?: SuperFormContract;
 		loading?: boolean;
 		errorSummary?: boolean;
+		ui?: FormSlots;
 		class?: string;
 		onsubmit?: (e: SubmitEvent, values: Record<string, any>) => void | Promise<void>;
 		children?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import Alert from '../overlays/Alert.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+	import { setFormContext } from './form-context';
 
 	let {
 		schema,
@@ -28,10 +40,14 @@
 		superform,
 		loading = false,
 		errorSummary = false,
+		ui: localUi,
 		class: className = '',
 		onsubmit,
 		children
-	}: Props = $props();
+	}: FormProps = $props();
+
+	const getGlobalUi = useComponentUi('form');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let errors = $state<Record<string, string>>({});
 	let isSubmitting = $state(false);
@@ -180,18 +196,21 @@
 </script>
 
 <form
+	data-slot="root"
 	use:enhanceAction
 	onsubmit={handleSubmit}
 	aria-busy={isBusy}
-	class="space-y-4 {className} {isBusy ? 'pointer-events-none opacity-80' : ''}"
+	class={cn('space-y-4', isBusy ? 'pointer-events-none opacity-80' : '', ui?.root, className)}
 	novalidate
 >
 	{#if errorSummary && summaryErrors.length > 0}
-		<Alert
-			color="error"
-			title="Please correct the following errors:"
-			description={summaryErrors.join(' · ')}
-		/>
+		<div data-slot="summary" class={ui?.summary}>
+			<Alert
+				color="error"
+				title="Please correct the following errors:"
+				description={summaryErrors.join(' · ')}
+			/>
+		</div>
 	{/if}
 
 	{#if children}

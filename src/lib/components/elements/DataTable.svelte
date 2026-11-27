@@ -19,15 +19,33 @@
 		sortOrder: 'asc' | 'desc';
 		searchQuery: string;
 	}
+
+	export interface DataTableSlots {
+		root?: string;
+		toolbar?: string;
+		search?: string;
+		bulkBar?: string;
+		wrapper?: string;
+		table?: string;
+		thead?: string;
+		th?: string;
+		tbody?: string;
+		tr?: string;
+		td?: string;
+		empty?: string;
+		pagination?: string;
+	}
 </script>
 
 <script lang="ts" generics="T extends Record<string, any>">
 	import type { Snippet } from 'svelte';
+	import { cn } from '#lib/utils/cn.js';
 	import Checkbox from '../forms/Checkbox.svelte';
 	import Button from './Button.svelte';
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import Popover from '../overlays/Popover.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	interface Props {
 		data: T[];
@@ -49,6 +67,7 @@
 		sortKey?: string | null;
 		sortOrder?: 'asc' | 'desc';
 		emptyText?: string;
+		ui?: DataTableSlots;
 		class?: string;
 		onpaginate?: (event: DataTablePaginateEvent) => void;
 		onsort?: (event: { sortKey: string; sortOrder: 'asc' | 'desc' }) => void;
@@ -79,6 +98,7 @@
 		sortKey = $bindable<string | null>(null),
 		sortOrder = $bindable<'asc' | 'desc'>('asc'),
 		emptyText = 'No data available',
+		ui: localUi,
 		class: className = '',
 		onpaginate,
 		onsort,
@@ -88,6 +108,9 @@
 		bulkActions,
 		toolbar
 	}: Props = $props();
+
+	const getGlobalUi = useComponentUi('dataTable');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let customWidths = $state<Record<string, number>>({});
 	let hiddenKeys = $state<string[]>([]);
@@ -301,10 +324,13 @@
 	}
 </script>
 
-<div class="w-full space-y-3 {className}">
+<div data-slot="root" class={cn('w-full space-y-3', className, ui?.root)}>
 	<!-- Optional Header Toolbar -->
 	{#if showSearch || showExport || showColumnToggle || toolbar}
-		<div class="flex flex-wrap items-center justify-between gap-3">
+		<div
+			data-slot="toolbar"
+			class={cn('flex flex-wrap items-center justify-between gap-3', ui?.toolbar)}
+		>
 			<div class="flex flex-1 flex-wrap items-center gap-2 sm:flex-initial">
 				{#if showSearch}
 					<div class="relative w-full sm:w-64">
@@ -315,11 +341,15 @@
 						/>
 						<input
 							type="text"
+							data-slot="search"
 							value={searchQuery}
 							oninput={handleSearchInput}
 							placeholder="Search rows..."
 							aria-label="Search rows"
-							class="h-9 w-full rounded-lg border border-neutral-200 bg-white pr-3 pl-8 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:text-white"
+							class={cn(
+								'h-9 w-full rounded-lg border border-neutral-200 bg-white pr-3 pl-8 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-primary-500 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:text-white',
+								ui?.search
+							)}
 						/>
 					</div>
 				{/if}
@@ -333,7 +363,7 @@
 				{#if showColumnToggle}
 					<Popover>
 						{#snippet trigger()}
-							<Button variant="outline" size="xs" class="h-9 gap-1.5 text-xs">
+							<Button as="span" variant="outline" size="xs" class="h-9 gap-1.5 text-xs">
 								<Icon name="columns-3" size="xs" />
 								Columns
 							</Button>
@@ -383,7 +413,11 @@
 	<!-- Bulk Actions Bar -->
 	{#if selectable && selected.length > 0 && bulkActions}
 		<div
-			class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-500/30 bg-primary-50/50 px-4 py-2.5 dark:bg-primary-950/30"
+			data-slot="bulk-bar"
+			class={cn(
+				'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary-500/30 bg-primary-50/50 px-4 py-2.5 dark:bg-primary-950/30',
+				ui?.bulkBar
+			)}
 		>
 			<span class="text-xs font-semibold text-primary-900 dark:text-primary-200">
 				{selected.length} row{selected.length > 1 ? 's' : ''} selected
@@ -396,17 +430,28 @@
 
 	<!-- Table Container -->
 	<div
-		class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+		data-slot="wrapper"
+		class={cn(
+			'overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900',
+			ui?.wrapper
+		)}
 	>
 		<div class="w-full overflow-x-auto">
-			<table class="w-full text-left text-xs text-neutral-600 dark:text-neutral-400">
+			<table
+				data-slot="table"
+				class={cn('w-full text-left text-xs text-neutral-600 dark:text-neutral-400', ui?.table)}
+			>
 				<!-- Head -->
 				<thead
-					class="border-b border-neutral-200 bg-neutral-50/75 text-[11px] font-semibold text-neutral-900 uppercase dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
+					data-slot="thead"
+					class={cn(
+						'border-b border-neutral-200 bg-neutral-50/75 text-[11px] font-semibold text-neutral-900 uppercase dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200',
+						ui?.thead
+					)}
 				>
 					<tr>
 						{#if selectable}
-							<th class="w-10 px-4 py-3 {getPinClass('left')}">
+							<th data-slot="th" class={cn('w-10 px-4 py-3', getPinClass('left'), ui?.th)}>
 								<Checkbox
 									checked={allSelected}
 									onchange={(checked) => toggleSelectAll(checked)}
@@ -421,9 +466,13 @@
 								? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
 								: ''}
 							<th
-								class="group/th relative px-4 py-3 select-none {getPinClass(
-									column.pinned
-								)} {column.class || ''}"
+								data-slot="th"
+								class={cn(
+									'group/th relative px-4 py-3 select-none',
+									getPinClass(column.pinned),
+									column.class,
+									ui?.th
+								)}
 								style={widthStyle}
 							>
 								<div class="flex items-center justify-between gap-1.5">
@@ -464,28 +513,41 @@
 				</thead>
 
 				<!-- Body -->
-				<tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+				<tbody
+					data-slot="tbody"
+					class={cn('divide-y divide-neutral-200 dark:divide-neutral-800', ui?.tbody)}
+				>
 					{#if loading}
 						{#each Array.from({ length: pageSize > 0 ? Math.min(pageSize, 5) : 5 }, (_, i) => i) as rowIndex (rowIndex)}
-							<tr>
+							<tr data-slot="tr" class={ui?.tr}>
 								{#if selectable}
-									<td class="px-4 py-3.5"><Skeleton class="h-4 w-4" /></td>
+									<td data-slot="td" class={cn('px-4 py-3.5', ui?.td)}>
+										<Skeleton class="h-4 w-4" />
+									</td>
 								{/if}
 								{#each visibleColumns as column (column.key)}
-									<td class="px-4 py-3.5"><Skeleton class="h-4 w-full" /></td>
+									<td data-slot="td" class={cn('px-4 py-3.5', ui?.td)}>
+										<Skeleton class="h-4 w-full" />
+									</td>
 								{/each}
 							</tr>
 						{/each}
 					{:else if paginatedData.length === 0}
-						<tr>
+						<tr data-slot="tr" class={ui?.tr}>
 							<td
+								data-slot="td"
 								colspan={visibleColumns.length + (selectable ? 1 : 0)}
-								class="px-4 py-12 text-center text-neutral-400"
+								class={cn('px-4 py-12 text-center text-neutral-400', ui?.td)}
 							>
 								{#if empty}
-									{@render empty()}
+									<div data-slot="empty" class={ui?.empty}>
+										{@render empty()}
+									</div>
 								{:else}
-									<div class="flex flex-col items-center justify-center space-y-2">
+									<div
+										data-slot="empty"
+										class={cn('flex flex-col items-center justify-center space-y-2', ui?.empty)}
+									>
 										<Icon name="inbox" size="lg" class="opacity-40" />
 										<p class="text-sm font-medium">{emptyText}</p>
 									</div>
@@ -496,12 +558,15 @@
 						{#each paginatedData as item, idx (idx)}
 							{@const isSelected = selected.includes(item)}
 							<tr
-								class="transition-colors hover:bg-neutral-50/60 dark:hover:bg-neutral-900/50 {isSelected
-									? 'bg-primary-50/40 dark:bg-primary-950/20'
-									: ''}"
+								data-slot="tr"
+								class={cn(
+									'transition-colors hover:bg-neutral-50/60 dark:hover:bg-neutral-900/50',
+									isSelected ? 'bg-primary-50/40 dark:bg-primary-950/20' : '',
+									ui?.tr
+								)}
 							>
 								{#if selectable}
-									<td class="w-10 px-4 py-3.5 {getPinClass('left')}">
+									<td data-slot="td" class={cn('w-10 px-4 py-3.5', getPinClass('left'), ui?.td)}>
 										<Checkbox
 											checked={isSelected}
 											onchange={(checked) => toggleSelectRow(item, checked)}
@@ -515,7 +580,8 @@
 										? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
 										: ''}
 									<td
-										class="px-4 py-3.5 {getPinClass(column.pinned)} {column.class || ''}"
+										data-slot="td"
+										class={cn('px-4 py-3.5', getPinClass(column.pinned), column.class, ui?.td)}
 										style={widthStyle}
 									>
 										{#if cell}
@@ -535,7 +601,11 @@
 		<!-- Pagination Footer Bar -->
 		{#if pagination && effectiveTotalCount > 0}
 			<div
-				class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-3 text-xs text-neutral-500 dark:border-neutral-800/80 dark:bg-neutral-900/40 dark:text-neutral-400"
+				data-slot="pagination"
+				class={cn(
+					'flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200/80 bg-neutral-50/50 px-4 py-3 text-xs text-neutral-500 dark:border-neutral-800/80 dark:bg-neutral-900/40 dark:text-neutral-400',
+					ui?.pagination
+				)}
 			>
 				<div class="flex flex-wrap items-center gap-2">
 					<span>Rows per page:</span>

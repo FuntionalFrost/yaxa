@@ -22,6 +22,7 @@
 	import { Tooltip } from 'bits-ui';
 	import type { Snippet } from 'svelte';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		text,
@@ -32,8 +33,11 @@
 		content,
 		children,
 		class: className = '',
-		ui
+		ui: localUi
 	}: TooltipProps = $props();
+
+	const getGlobalUi = useComponentUi('tooltip');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <Tooltip.Provider>

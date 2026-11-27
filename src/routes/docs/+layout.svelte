@@ -99,7 +99,7 @@
 						class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all {navMode ===
 						'sidebar'
 							? 'bg-white font-bold text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-white'
-							: 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'}"
+							: 'text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'}"
 						title="Left Sidebar navigation mode"
 					>
 						<Icon name="sidebar" class="h-3.5 w-3.5" />
@@ -112,7 +112,7 @@
 						class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-all {navMode ===
 						'topbar'
 							? 'bg-white font-bold text-zinc-900 shadow-xs dark:bg-zinc-700 dark:text-white'
-							: 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white'}"
+							: 'text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'}"
 						title="Horizontal Topbar navigation mode"
 					>
 						<Icon name="layout-top" class="h-3.5 w-3.5" />
@@ -163,7 +163,7 @@
 								type="button"
 								onclick={() => toggleCategory(group.category)}
 								class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all {isGroupActive
-									? 'bg-primary-600 text-white shadow-xs dark:bg-primary-500'
+									? 'bg-primary-600 text-white shadow-xs dark:bg-primary-600'
 									: 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-800'}"
 							>
 								<span>{group.title}</span>

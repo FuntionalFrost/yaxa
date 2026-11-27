@@ -1,7 +1,20 @@
 <script module lang="ts">
+	export interface DropzoneSlots {
+		root?: string;
+		zone?: string;
+		icon?: string;
+		label?: string;
+		description?: string;
+		error?: string;
+		list?: string;
+		item?: string;
+	}
+
 	export interface DropzoneProps {
 		id?: string;
 		name?: string;
+		required?: boolean;
+		status?: 'default' | 'error' | 'success';
 		'aria-label'?: string;
 		ariaLabel?: string;
 		accept?: string;
@@ -13,6 +26,7 @@
 		files?: File[];
 		label?: string;
 		description?: string;
+		ui?: DropzoneSlots;
 		class?: string;
 		onchange?: (files: File[]) => void;
 		onsuccess?: (result: { url: string; key?: string }) => void;
@@ -25,10 +39,15 @@
 	import Button from '../elements/Button.svelte';
 	import Progress from '../elements/Progress.svelte';
 	import { useUpload } from '#lib/composables/useUpload.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+	import { getFormFieldContext } from './form-context';
 
 	let {
 		id,
-		name = 'dropzoneFiles',
+		name,
+		required = false,
+		status = 'default',
 		'aria-label': ariaLabelAttr,
 		ariaLabel,
 		accept = '*/*',
@@ -40,11 +59,26 @@
 		files = $bindable([]),
 		label = 'Click or drag files here to upload',
 		description = 'SVG, PNG, JPG, or PDF (up to 10MB)',
+		ui: localUi,
 		class: className = '',
 		onchange,
 		onsuccess,
 		onerror
 	}: DropzoneProps = $props();
+
+	const getGlobalUi = useComponentUi('dropzone');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
+
+	const fieldCtx = getFormFieldContext();
+
+	let effectiveId = $derived(id ?? fieldCtx?.id ?? name ?? 'dropzone-file-input');
+	let effectiveName = $derived(name ?? fieldCtx?.name ?? 'dropzoneFiles');
+	let effectiveRequired = $derived(required || Boolean(fieldCtx?.required));
+	let effectiveStatus = $derived(status !== 'default' ? status : (fieldCtx?.status ?? 'default'));
+	let ariaInvalid = $derived(effectiveStatus === 'error' || Boolean(fieldCtx?.error));
+	let ariaDescribedBy = $derived(
+		[fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(' ') || undefined
+	);
 
 	let isDragging = $state(false);
 	let fileInputEl = $state<HTMLInputElement | null>(null);
@@ -156,15 +190,23 @@
 	}
 </script>
 
-<div class="w-full space-y-3 {className}">
+<div data-slot="root" class={cn('w-full space-y-3', ui?.root, className)}>
 	<!-- Dropzone Box -->
 	<button
 		type="button"
-		class="relative flex min-h-40 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all outline-none {isDragging
-			? 'border-primary-500 bg-primary-50/50 ring-4 ring-primary-500/10 dark:border-primary-400 dark:bg-primary-950/30'
-			: 'border-neutral-300 bg-neutral-50/50 hover:border-neutral-400 hover:bg-neutral-100/50 dark:border-neutral-700 dark:bg-neutral-900/30 dark:hover:border-neutral-600 dark:hover:bg-neutral-900/60'} {disabled
-			? 'cursor-not-allowed opacity-50'
-			: 'cursor-pointer'}"
+		data-slot="zone"
+		class={cn(
+			'relative flex min-h-40 w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all outline-none',
+			isDragging
+				? 'border-primary-500 bg-primary-50/50 ring-4 ring-primary-500/10 dark:border-primary-400 dark:bg-primary-950/30'
+				: effectiveStatus === 'error'
+					? 'border-rose-500 bg-rose-50/30 dark:border-rose-500 dark:bg-rose-950/20'
+					: effectiveStatus === 'success'
+						? 'border-emerald-500 bg-emerald-50/20 dark:border-emerald-500 dark:bg-emerald-950/20'
+						: 'border-neutral-300 bg-neutral-50/50 hover:border-neutral-400 hover:bg-neutral-100/50 dark:border-neutral-700 dark:bg-neutral-900/30 dark:hover:border-neutral-600 dark:hover:bg-neutral-900/60',
+			disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+			ui?.zone
+		)}
 		ondragover={handleDragOver}
 		ondragleave={handleDragLeave}
 		ondrop={handleDrop}
@@ -172,30 +214,44 @@
 			if (!disabled && fileInputEl) fileInputEl.click();
 		}}
 		aria-disabled={disabled}
+		aria-describedby={ariaDescribedBy}
 	>
 		<input
-			id={id || name || 'dropzone-file-input'}
-			name={name || 'dropzoneFiles'}
+			id={effectiveId}
+			name={effectiveName}
 			bind:this={fileInputEl}
 			type="file"
 			{accept}
 			{multiple}
 			{disabled}
+			required={effectiveRequired}
 			aria-label={ariaLabelAttr || ariaLabel || label || 'Upload files'}
+			aria-invalid={ariaInvalid || undefined}
+			aria-describedby={ariaDescribedBy}
 			class="hidden"
 			onchange={handleInputChange}
 		/>
 
 		<div
-			class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 transition-transform group-hover:scale-110 dark:bg-primary-950/80 dark:text-primary-400"
+			data-slot="icon"
+			class={cn(
+				'mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 transition-transform group-hover:scale-110 dark:bg-primary-950/80 dark:text-primary-400',
+				ui?.icon
+			)}
 		>
 			<Icon name={isDragging ? 'arrow-up-tray' : 'cloud-arrow-up'} class="h-6 w-6" />
 		</div>
 
-		<p class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+		<p
+			data-slot="label"
+			class={cn('text-sm font-semibold text-neutral-800 dark:text-neutral-200', ui?.label)}
+		>
 			{label}
 		</p>
-		<p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+		<p
+			data-slot="description"
+			class={cn('mt-1 text-xs text-neutral-500 dark:text-neutral-400', ui?.description)}
+		>
 			{description}
 		</p>
 	</button>
@@ -203,7 +259,11 @@
 	<!-- Error Alert -->
 	{#if errorMessage}
 		<div
-			class="flex items-center gap-2 rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"
+			data-slot="error"
+			class={cn(
+				'flex items-center gap-2 rounded-lg bg-rose-50 p-3 text-xs font-medium text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
+				ui?.error
+			)}
 		>
 			<Icon name="exclamation-circle" class="h-4 w-4 shrink-0" />
 			<span>{errorMessage}</span>
@@ -229,10 +289,14 @@
 
 	<!-- File Previews List -->
 	{#if files.length > 0}
-		<div class="space-y-2">
+		<div data-slot="list" class={cn('space-y-2', ui?.list)}>
 			{#each files as file, idx (`${idx}-${file.name}`)}
 				<div
-					class="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3 text-xs shadow-xs transition-all dark:border-neutral-800 dark:bg-neutral-900"
+					data-slot="item"
+					class={cn(
+						'flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-3 text-xs shadow-xs transition-all dark:border-neutral-800 dark:bg-neutral-900',
+						ui?.item
+					)}
 				>
 					<div class="flex items-center gap-2.5 overflow-hidden">
 						<div

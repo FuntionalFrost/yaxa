@@ -1,23 +1,34 @@
-<script lang="ts">
-	import { cn } from '#lib/utils/cn.js';
-	import { getFormFieldContext } from './form-context';
+<script module lang="ts">
+	export interface InputOTPSlots {
+		root?: string;
+		input?: string;
+		separator?: string;
+	}
 
-	interface Props {
+	export interface InputOTPProps {
 		id?: string;
 		name?: string;
 		length?: number;
 		value?: string;
 		type?: 'number' | 'text' | 'password';
 		disabled?: boolean;
+		required?: boolean;
 		autofocus?: boolean;
 		placeholder?: string;
 		size?: 'sm' | 'md' | 'lg';
 		separator?: boolean;
 		separatorIndex?: number;
+		ui?: InputOTPSlots;
 		class?: string;
 		oncomplete?: (code: string) => void;
 		onchange?: (code: string) => void;
 	}
+</script>
+
+<script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+	import { getFormFieldContext } from './form-context';
 
 	let {
 		id,
@@ -26,21 +37,30 @@
 		value = $bindable(''),
 		type = 'number',
 		disabled = false,
+		required = false,
 		autofocus = false,
 		placeholder = '•',
 		size = 'md',
 		separator = true,
 		separatorIndex = 3,
+		ui: localUi,
 		class: className = '',
 		oncomplete,
 		onchange
-	}: Props = $props();
+	}: InputOTPProps = $props();
+
+	const getGlobalUi = useComponentUi('inputOTP');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
 	let effectiveId = $derived(id ?? fieldCtx?.id ?? 'otp');
 	let effectiveName = $derived(name ?? fieldCtx?.name ?? 'otp');
+	let effectiveRequired = $derived(required || Boolean(fieldCtx?.required));
 	let ariaInvalid = $derived(fieldCtx?.status === 'error' || Boolean(fieldCtx?.error));
+	let ariaDescribedBy = $derived(
+		[fieldCtx?.descriptionId, fieldCtx?.errorId].filter(Boolean).join(' ') || undefined
+	);
 
 	let inputRefs: HTMLInputElement[] = $state([]);
 
@@ -144,16 +164,28 @@
 </script>
 
 <div
-	class={cn('flex max-w-full items-center justify-center gap-1 select-none sm:gap-2', className)}
+	data-slot="root"
+	class={cn(
+		'flex max-w-full items-center justify-center gap-1 select-none sm:gap-2',
+		ui?.root,
+		className
+	)}
 >
 	{#each Array.from({ length }, (_, i) => i) as index (index)}
 		{#if separator && index === separatorIndex}
-			<span class="px-0.5 font-bold text-neutral-400 select-none sm:px-1 dark:text-neutral-600">
+			<span
+				data-slot="separator"
+				class={cn(
+					'px-0.5 font-bold text-neutral-400 select-none sm:px-1 dark:text-neutral-600',
+					ui?.separator
+				)}
+			>
 				−
 			</span>
 		{/if}
 
 		<input
+			data-slot="input"
 			id={`${effectiveId}-${index + 1}`}
 			name={`${effectiveName}-${index + 1}`}
 			bind:this={inputRefs[index]}
@@ -164,8 +196,10 @@
 			value={slots[index]}
 			placeholder={slots[index] ? '' : placeholder}
 			{disabled}
+			required={effectiveRequired}
 			aria-label={`Digit ${index + 1} of ${length}`}
 			aria-invalid={ariaInvalid || undefined}
+			aria-describedby={ariaDescribedBy}
 			class={cn(
 				'rounded-lg border text-center font-mono font-semibold transition-all duration-150 outline-none',
 				'border-neutral-300 bg-white text-neutral-900 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20',
@@ -173,7 +207,8 @@
 				'disabled:cursor-not-allowed disabled:opacity-50',
 				slots[index] ? 'border-neutral-400 dark:border-neutral-500' : '',
 				ariaInvalid ? 'border-rose-500 dark:border-rose-500' : '',
-				sizeClasses
+				sizeClasses,
+				ui?.input
 			)}
 			oninput={(e) => handleInput(e, index)}
 			onkeydown={(e) => handleKeyDown(e, index)}

@@ -45,6 +45,7 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import Icon from '../elements/Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		open = $bindable(false),
@@ -57,8 +58,11 @@
 		footer,
 		children,
 		class: className = '',
-		ui
+		ui: localUi
 	}: DrawerProps = $props();
+
+	const getGlobalUi = useComponentUi('drawer');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <Dialog.Root bind:open>

@@ -738,6 +738,48 @@
 			}, 2000);
 		}
 	}
+
+	const ADAPTIVE_TOKEN_CLASSES: Record<string, string> = {
+		rune: 'font-bold text-amber-700 dark:text-amber-300',
+		keyword: 'font-semibold text-primary-700 dark:text-primary-300',
+		string: 'text-emerald-700 dark:text-emerald-300',
+		comment: 'text-neutral-600 italic dark:text-neutral-400',
+		tag: 'font-semibold text-rose-700 dark:text-rose-300',
+		directive: 'font-medium text-amber-700 dark:text-amber-300',
+		attr: 'text-amber-700 dark:text-amber-300',
+		function: 'text-sky-700 dark:text-sky-300',
+		macro: 'font-semibold text-indigo-700 dark:text-indigo-300',
+		heading: 'font-bold text-amber-700 dark:text-amber-300',
+		bold: 'font-bold text-neutral-900 dark:text-white',
+		italic: 'text-neutral-700 italic dark:text-neutral-300',
+		link: 'text-sky-700 underline dark:text-sky-300',
+		decorator: 'text-purple-700 dark:text-purple-300',
+		number: 'text-purple-700 dark:text-purple-300',
+		punctuation: 'text-neutral-600 dark:text-neutral-400'
+	};
+
+	const DARK_TOKEN_CLASSES: Record<string, string> = {
+		rune: 'font-bold text-amber-300',
+		keyword: 'font-semibold text-primary-300',
+		string: 'text-emerald-300',
+		comment: 'text-neutral-400 italic',
+		tag: 'font-semibold text-rose-300',
+		directive: 'font-medium text-amber-300',
+		attr: 'text-amber-300',
+		function: 'text-sky-300',
+		macro: 'font-semibold text-indigo-300',
+		heading: 'font-bold text-amber-300',
+		bold: 'font-bold text-white',
+		italic: 'text-neutral-300 italic',
+		link: 'text-sky-300 underline',
+		decorator: 'text-purple-300',
+		number: 'text-purple-300',
+		punctuation: 'text-neutral-400'
+	};
+
+	function getTokenClass(type: string, adaptive: boolean): string {
+		return (adaptive ? ADAPTIVE_TOKEN_CLASSES[type] : DARK_TOKEN_CLASSES[type]) ?? '';
+	}
 </script>
 
 <div
@@ -826,42 +868,14 @@
 						? '-mx-4 block border-l-2 border-primary-500 bg-primary-500/10 px-4'
 						: ''}">{#if showLineNumbers}<span
 							class="table-cell pr-4 text-right select-none {isAdaptive
-								? 'text-neutral-400 dark:text-neutral-600'
-								: 'text-neutral-600 dark:text-neutral-500'}">{lineNum}</span
+								? 'text-neutral-600 dark:text-neutral-400'
+								: 'text-neutral-400'}">{lineNum}</span
 						>{/if}<span class="table-cell"
-						>{#each lineTokens as token, tokenIdx (tokenIdx)}{#if token.type === 'rune'}<span
-									class="font-bold text-amber-500 dark:text-amber-400">{token.text}</span
-								>{:else if token.type === 'keyword'}<span class="font-semibold text-primary-500"
-									>{token.text}</span
-								>{:else if token.type === 'string'}<span
-									class="text-emerald-600 dark:text-emerald-400">{token.text}</span
-								>{:else if token.type === 'comment'}<span
-									class="text-neutral-400 italic dark:text-neutral-500">{token.text}</span
-								>{:else if token.type === 'tag'}<span
-									class="font-semibold text-rose-600 dark:text-rose-400">{token.text}</span
-								>{:else if token.type === 'directive'}<span
-									class="font-medium text-amber-600 dark:text-amber-400">{token.text}</span
-								>{:else if token.type === 'attr'}<span class="text-amber-600 dark:text-amber-300"
-									>{token.text}</span
-								>{:else if token.type === 'function'}<span class="text-sky-600 dark:text-sky-400"
-									>{token.text}</span
-								>{:else if token.type === 'macro'}<span
-									class="font-semibold text-indigo-600 dark:text-indigo-400">{token.text}</span
-								>{:else if token.type === 'heading'}<span
-									class="font-bold text-amber-600 dark:text-amber-300">{token.text}</span
-								>{:else if token.type === 'bold'}<span
-									class="font-bold text-neutral-900 dark:text-white">{token.text}</span
-								>{:else if token.type === 'italic'}<span
-									class="text-neutral-600 italic dark:text-neutral-300">{token.text}</span
-								>{:else if token.type === 'link'}<span
-									class="text-sky-600 underline dark:text-sky-400">{token.text}</span
-								>{:else if token.type === 'decorator'}<span
-									class="text-purple-600 dark:text-purple-400">{token.text}</span
-								>{:else if token.type === 'number'}<span
-									class="text-purple-600 dark:text-purple-400">{token.text}</span
-								>{:else if token.type === 'punctuation'}<span
-									class="text-neutral-500 dark:text-neutral-400">{token.text}</span
-								>{:else}<span>{token.text}</span>{/if}{/each}</span
+						>{#each lineTokens as token, tokenIdx (tokenIdx)}{@const cls = getTokenClass(
+								token.type,
+								isAdaptive
+							)}{#if cls}<span class={cls}>{token.text}</span>{:else}<span>{token.text}</span
+								>{/if}{/each}</span
 					></div>{/each}</code
 		></pre>
 </div>

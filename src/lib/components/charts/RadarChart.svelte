@@ -37,6 +37,8 @@
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	const DEFAULT_COLORS = [
 		'var(--color-chart-1, #ff3e00)',
 		'var(--color-chart-2, #3b82f6)',
@@ -54,9 +56,12 @@
 		showLabels = true,
 		showDots = true,
 		showLegend = true,
-		ui,
+		ui: localUi,
 		class: className = ''
 	}: RadarChartProps = $props();
+
+	const getGlobalUi = useComponentUi('radarChart');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const slots = radarChartVariants();
 	const cx = $derived(size / 2);

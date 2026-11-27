@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { IconSource } from '../elements/Icon.svelte';
 
 	export interface MultiSelectOption {
@@ -33,6 +33,17 @@
 		}
 	});
 
+	export interface MultiSelectSlots {
+		root?: string;
+		trigger?: string;
+		chip?: string;
+		content?: string;
+		search?: string;
+		list?: string;
+		item?: string;
+		empty?: string;
+	}
+
 	export type MultiSelectProps = VariantProps<typeof multiSelectVariants> & {
 		id?: string;
 		values?: string[];
@@ -45,6 +56,7 @@
 		name?: string;
 		'aria-label'?: string;
 		ariaLabel?: string;
+		ui?: MultiSelectSlots;
 		class?: string;
 	};
 </script>
@@ -54,6 +66,7 @@
 	import Icon from '../elements/Icon.svelte';
 	import Badge from '../elements/Badge.svelte';
 	import { getFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -69,8 +82,12 @@
 		ariaLabel,
 		size = 'md',
 		status = 'default',
+		ui: localUi,
 		class: className = ''
 	}: MultiSelectProps = $props();
+
+	const getGlobalUi = useComponentUi('multiSelect');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const fieldCtx = getFormFieldContext();
 
@@ -140,31 +157,40 @@
 {/if}
 
 <Popover.Root bind:open>
-	<div class={multiSelectVariants({ size, status: effectiveStatus, class: className })}>
+	<div
+		data-slot="root"
+		class={cn(multiSelectVariants({ size, status: effectiveStatus, class: className }), ui?.root)}
+	>
 		<!-- Selected Chips -->
 		{#each selectedOptions as opt (opt.value)}
-			<Badge variant="subtle" color="primary" size={size === 'sm' ? 'xs' : 'sm'} class="shrink-0">
-				{#if opt.icon}
-					<Icon name={opt.icon} size="xs" class="mr-1" />
-				{/if}
-				<span>{opt.label}</span>
-				{#if !disabled}
-					<button
-						type="button"
-						onclick={(e) => removeValue(opt.value, e)}
-						class="ml-1 rounded-full p-0.5 hover:bg-primary-200 dark:hover:bg-primary-800"
-						aria-label="Remove {opt.label}"
-					>
-						<Icon name="cross" size="xs" />
-					</button>
-				{/if}
-			</Badge>
+			<span data-slot="chip" class={cn('inline-flex shrink-0', ui?.chip)}>
+				<Badge variant="subtle" color="primary" size={size === 'sm' ? 'xs' : 'sm'} class="shrink-0">
+					{#if opt.icon}
+						<Icon name={opt.icon} size="xs" class="mr-1" />
+					{/if}
+					<span>{opt.label}</span>
+					{#if !disabled}
+						<button
+							type="button"
+							onclick={(e) => removeValue(opt.value, e)}
+							class="ml-1 rounded-full p-0.5 hover:bg-primary-200 dark:hover:bg-primary-800"
+							aria-label="Remove {opt.label}"
+						>
+							<Icon name="cross" size="xs" />
+						</button>
+					{/if}
+				</Badge>
+			</span>
 		{/each}
 
 		<Popover.Trigger
 			id={effectiveId}
 			{disabled}
-			class="flex min-w-[120px] flex-1 items-center justify-between text-left focus:outline-none"
+			data-slot="trigger"
+			class={cn(
+				'flex min-w-[120px] flex-1 items-center justify-between text-left focus:outline-none',
+				ui?.trigger
+			)}
 			aria-haspopup="listbox"
 			aria-expanded={open}
 			aria-label={effectiveAriaLabel}
@@ -198,7 +224,11 @@
 	<Popover.Portal>
 		<Popover.Content
 			sideOffset={6}
-			class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-50 w-(--bits-popover-anchor-width) min-w-[220px] overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+			data-slot="content"
+			class={cn(
+				'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-50 w-(--bits-popover-anchor-width) min-w-[220px] overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900',
+				ui?.content
+			)}
 		>
 			<!-- Search Input -->
 			<div
@@ -209,18 +239,25 @@
 					id={name ? `${name}-search` : undefined}
 					name={name ? `${name}-search` : 'multiselectSearch'}
 					type="text"
+					data-slot="search"
 					bind:value={searchQuery}
 					placeholder={searchPlaceholder}
 					aria-label={searchPlaceholder || 'Search options'}
 					onkeydown={handleKeyDown}
-					class="h-8 w-full bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white"
+					class={cn(
+						'h-8 w-full bg-transparent text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white',
+						ui?.search
+					)}
 				/>
 			</div>
 
 			<!-- Options List -->
-			<div class="mt-1 max-h-56 overflow-y-auto" role="listbox">
+			<div data-slot="list" class={cn('mt-1 max-h-56 overflow-y-auto', ui?.list)} role="listbox">
 				{#if filteredOptions.length === 0}
-					<div class="py-6 text-center text-xs text-neutral-400 dark:text-neutral-500">
+					<div
+						data-slot="empty"
+						class={cn('py-6 text-center text-xs text-neutral-400 dark:text-neutral-500', ui?.empty)}
+					>
 						No options match "{searchQuery}".
 					</div>
 				{:else}
@@ -231,15 +268,18 @@
 						<button
 							type="button"
 							role="option"
+							data-slot="item"
 							aria-selected={isSelected}
 							disabled={option.disabled || isMaxReached}
 							onclick={() => toggleValue(option.value)}
-							class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors {isSelected
-								? 'bg-primary-50 font-semibold text-primary-900 dark:bg-primary-950/60 dark:text-primary-100'
-								: 'text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/40'} {option.disabled ||
-							isMaxReached
-								? 'cursor-not-allowed opacity-40'
-								: ''}"
+							class={cn(
+								'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
+								isSelected
+									? 'bg-primary-50 font-semibold text-primary-900 dark:bg-primary-950/60 dark:text-primary-100'
+									: 'text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/40',
+								option.disabled || isMaxReached ? 'cursor-not-allowed opacity-40' : '',
+								ui?.item
+							)}
 						>
 							<div class="flex items-center gap-2 overflow-hidden">
 								{#if option.icon}

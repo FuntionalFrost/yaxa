@@ -1,9 +1,18 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
-	import { getFormContext, setFormFieldContext } from './form-context';
 	import { cn } from '../../utils/cn';
 
-	interface Props {
+	export interface FormFieldSlots {
+		root?: string;
+		header?: string;
+		label?: string;
+		hint?: string;
+		tainted?: string;
+		description?: string;
+		error?: string;
+	}
+
+	export interface FormFieldProps {
 		id?: string;
 		name?: string;
 		label?: string;
@@ -12,9 +21,15 @@
 		hint?: string;
 		required?: boolean;
 		showTainted?: boolean;
+		ui?: FormFieldSlots;
 		class?: string;
 		children?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import { getFormContext, setFormFieldContext } from './form-context';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		id,
@@ -25,9 +40,13 @@
 		hint,
 		required = false,
 		showTainted = false,
+		ui: localUi,
 		class: className = '',
 		children
-	}: Props = $props();
+	}: FormFieldProps = $props();
+
+	const getGlobalUi = useComponentUi('formField');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const formContext = getFormContext();
 
@@ -78,13 +97,14 @@
 	});
 </script>
 
-<div class={cn('space-y-1.5', className)}>
+<div data-slot="root" class={cn('space-y-1.5', className, ui?.root)}>
 	{#if label || hint || (showTainted && isTainted)}
-		<div class="flex items-center justify-between">
+		<div data-slot="header" class={cn('flex items-center justify-between', ui?.header)}>
 			{#if label}
 				<label
+					data-slot="label"
 					for={generatedId}
-					class="block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+					class={cn('block text-sm font-medium text-neutral-700 dark:text-neutral-300', ui?.label)}
 				>
 					{label}
 					{#if effectiveRequired}
@@ -96,20 +116,33 @@
 			<div class="flex items-center gap-2">
 				{#if showTainted && isTainted}
 					<span
-						class="inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+						data-slot="tainted"
+						class={cn(
+							'inline-flex items-center rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-400',
+							ui?.tainted
+						)}
 					>
 						modified
 					</span>
 				{/if}
 				{#if hint}
-					<span class="text-xs text-neutral-500 dark:text-neutral-400">{hint}</span>
+					<span
+						data-slot="hint"
+						class={cn('text-xs text-neutral-500 dark:text-neutral-400', ui?.hint)}
+					>
+						{hint}
+					</span>
 				{/if}
 			</div>
 		</div>
 	{/if}
 
 	{#if description}
-		<p id={descriptionId} class="text-xs text-neutral-500 dark:text-neutral-400">
+		<p
+			data-slot="description"
+			id={descriptionId}
+			class={cn('text-xs text-neutral-500 dark:text-neutral-400', ui?.description)}
+		>
 			{description}
 		</p>
 	{/if}
@@ -119,7 +152,11 @@
 	{/if}
 
 	{#if effectiveError}
-		<p id={errorId} class="text-xs font-medium text-rose-600 dark:text-rose-400">
+		<p
+			data-slot="error"
+			id={errorId}
+			class={cn('text-xs font-medium text-rose-600 dark:text-rose-400', ui?.error)}
+		>
 			{effectiveError}
 		</p>
 	{/if}

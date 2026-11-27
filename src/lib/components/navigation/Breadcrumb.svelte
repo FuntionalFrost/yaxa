@@ -27,8 +27,17 @@
 <script lang="ts">
 	import Icon from '../elements/Icon.svelte';
 	import { cn } from '../../utils/cn';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	let { items, separator = 'chevron-right', class: className = '', ui }: BreadcrumbProps = $props();
+	let {
+		items,
+		separator = 'chevron-right',
+		class: className = '',
+		ui: localUi
+	}: BreadcrumbProps = $props();
+
+	const getGlobalUi = useComponentUi('breadcrumb');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 </script>
 
 <nav aria-label="Breadcrumb" data-slot="root" class={cn('flex', className, ui?.root)}>
