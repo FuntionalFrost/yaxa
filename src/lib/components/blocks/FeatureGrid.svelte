@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { IconSource } from '../elements/Icon.svelte';
 
 	export interface FeatureItem {
@@ -15,6 +15,19 @@
 		base: 'w-full py-12'
 	});
 
+	export interface FeatureGridSlots {
+		root?: string;
+		header?: string;
+		title?: string;
+		description?: string;
+		grid?: string;
+		item?: string;
+		card?: string;
+		icon?: string;
+		itemTitle?: string;
+		itemDescription?: string;
+	}
+
 	export type FeatureGridProps = VariantProps<typeof featureGridVariants> & {
 		title?: string;
 		description?: string;
@@ -22,6 +35,7 @@
 		features?: FeatureItem[];
 		columns?: 2 | 3 | 4;
 		interactive?: boolean;
+		ui?: FeatureGridSlots;
 		class?: string;
 	};
 </script>
@@ -32,6 +46,7 @@
 	import Card from '../layout/Card.svelte';
 	import { springTilt } from '../../actions/springTilt';
 	import { staggerFly } from '../../motion/transitions';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		title = 'Everything you need to ship faster',
@@ -40,8 +55,12 @@
 		features = [],
 		columns = 3,
 		interactive = true,
+		ui: localUi,
 		class: className = ''
 	}: FeatureGridProps = $props();
+
+	const getGlobalUi = useComponentUi('featureGrid');
+	let ui = $derived(mergeUi(getGlobalUi() as FeatureGridSlots | undefined, localUi));
 
 	let gridCols = $derived(
 		columns === 2
@@ -52,9 +71,9 @@
 	);
 </script>
 
-<section class={featureGridVariants({ class: className })}>
+<section data-slot="root" class={cn(featureGridVariants({ class: className }), ui?.root)}>
 	{#if title || description || badge}
-		<div class="mb-12 space-y-3 text-center">
+		<div data-slot="header" class={cn('mb-12 space-y-3 text-center', ui?.header)}>
 			{#if badge}
 				<div class="inline-flex">
 					<Badge variant="subtle" color="primary" size="sm">
@@ -65,36 +84,54 @@
 
 			{#if title}
 				<h2
-					class="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-white"
+					data-slot="title"
+					class={cn(
+						'text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-white',
+						ui?.title
+					)}
 				>
 					{title}
 				</h2>
 			{/if}
 
 			{#if description}
-				<p class="mx-auto max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+				<p
+					data-slot="description"
+					class={cn(
+						'mx-auto max-w-2xl text-sm text-neutral-600 dark:text-neutral-400',
+						ui?.description
+					)}
+				>
 					{description}
 				</p>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="grid gap-6 {gridCols}">
+	<div data-slot="grid" class={cn('grid gap-6', gridCols, ui?.grid)}>
 		{#each features as feature, idx (feature.id)}
 			<div
+				data-slot="item"
 				in:staggerFly={{ index: idx, y: 24, duration: 320 }}
 				use:springTilt={{ disabled: !interactive, max: 8, scale: 1.015 }}
-				class="h-full"
+				class={cn('h-full', ui?.item)}
 			>
 				<Card
-					class="group relative flex h-full flex-col justify-between p-6 transition-all duration-200 hover:shadow-xl dark:hover:border-neutral-700"
+					class={cn(
+						'group relative flex h-full flex-col justify-between p-6 transition-all duration-200 hover:shadow-xl dark:hover:border-neutral-700',
+						ui?.card
+					)}
 				>
 					<div>
 						<!-- Icon & Tag Row -->
 						<div class="mb-4 flex items-center justify-between">
 							{#if feature.icon}
 								<div
-									class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-white dark:bg-primary-950/60 dark:text-primary-400"
+									data-slot="icon"
+									class={cn(
+										'flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-white dark:bg-primary-950/60 dark:text-primary-400',
+										ui?.icon
+									)}
 								>
 									<Icon name={feature.icon} size="sm" />
 								</div>
@@ -108,12 +145,21 @@
 						</div>
 
 						<!-- Title -->
-						<h3 class="text-base font-bold text-neutral-900 dark:text-white">
+						<h3
+							data-slot="item-title"
+							class={cn('text-base font-bold text-neutral-900 dark:text-white', ui?.itemTitle)}
+						>
 							{feature.title}
 						</h3>
 
 						<!-- Description -->
-						<p class="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+						<p
+							data-slot="item-description"
+							class={cn(
+								'mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400',
+								ui?.itemDescription
+							)}
+						>
 							{feature.description}
 						</p>
 					</div>

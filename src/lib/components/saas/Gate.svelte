@@ -1,6 +1,18 @@
 <script module lang="ts">
+	import { cn } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 	import type { AuthUserContext } from '#lib/site/context.js';
+
+	export interface GateSlots {
+		root?: string;
+		blur?: string;
+		locked?: string;
+		icon?: string;
+		title?: string;
+		message?: string;
+		actions?: string;
+		fallback?: string;
+	}
 
 	export interface GateProps {
 		/** Optional feature flag key registered via `defineFlags` or `useFeatureFlag` */
@@ -29,6 +41,8 @@
 		upgradeTitle?: string;
 		/** Description message for preview overlay */
 		upgradeMessage?: string;
+		/** Granular slot class overrides */
+		ui?: GateSlots;
 		/** Optional custom class for the preview wrapper */
 		class?: string;
 		/** Content to render when access is granted */
@@ -43,6 +57,7 @@
 	import { evaluateFeatureFlag } from '#lib/composables/useFeatureFlag.svelte.js';
 	import Icon from '../elements/Icon.svelte';
 	import Button from '../elements/Button.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	const DEFAULT_PLANS_ORDER = ['free', 'starter', 'pro', 'business', 'enterprise'];
 
@@ -60,10 +75,14 @@
 		upgradeUrl = '/pricing',
 		upgradeTitle = 'Feature Locked',
 		upgradeMessage = 'Upgrade your subscription to unlock this feature.',
+		ui: localUi,
 		class: className = '',
 		children,
 		fallback
 	}: GateProps = $props();
+
+	const getGlobalUi = useComponentUi('gate');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const yaxa = useYaxa();
 	const effectiveUser = $derived(user ?? yaxa.user);
@@ -126,15 +145,26 @@
 
 {#if hasAccess}
 	{#if children}
-		{@render children()}
+		<div data-slot="root" class={cn(ui?.root)}>
+			{@render children()}
+		</div>
 	{/if}
 {:else if preview}
 	<div
-		class="relative overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800 {className}"
+		data-slot="root"
+		class={cn(
+			'relative overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800',
+			className,
+			ui?.root
+		)}
 	>
 		<!-- Blurred disabled preview of children -->
 		<div
-			class="pointer-events-none max-h-[380px] opacity-40 blur-[3px] transition-all select-none"
+			data-slot="blur"
+			class={cn(
+				'pointer-events-none max-h-[380px] opacity-40 blur-[3px] transition-all select-none',
+				ui?.blur
+			)}
 			aria-hidden="true"
 			tabindex="-1"
 		>
@@ -145,23 +175,37 @@
 
 		<!-- Centered Upgrade Callout Overlay -->
 		<div
-			class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/75 p-6 text-center backdrop-blur-xs transition-colors dark:bg-neutral-950/75"
+			data-slot="locked"
+			class={cn(
+				'absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/75 p-6 text-center backdrop-blur-xs transition-colors dark:bg-neutral-950/75',
+				ui?.locked
+			)}
 		>
 			<div
-				class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 shadow-xs dark:bg-primary-950/60 dark:text-primary-400"
+				data-slot="icon"
+				class={cn(
+					'flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 shadow-xs dark:bg-primary-950/60 dark:text-primary-400',
+					ui?.icon
+				)}
 			>
 				<Icon name="lock" class="h-5 w-5" />
 			</div>
 
-			<h4 class="mt-3 text-base font-semibold text-neutral-900 dark:text-neutral-100">
+			<h4
+				data-slot="title"
+				class={cn('mt-3 text-base font-semibold text-neutral-900 dark:text-neutral-100', ui?.title)}
+			>
 				{upgradeTitle}
 			</h4>
 
-			<p class="mt-1 max-w-sm text-xs text-neutral-600 dark:text-neutral-400">
+			<p
+				data-slot="message"
+				class={cn('mt-1 max-w-sm text-xs text-neutral-600 dark:text-neutral-400', ui?.message)}
+			>
 				{upgradeMessage}
 			</p>
 
-			<div class="mt-4 flex items-center gap-3">
+			<div data-slot="actions" class={cn('mt-4 flex items-center gap-3', ui?.actions)}>
 				{#if upgradeUrl}
 					<Button
 						href={upgradeUrl}
@@ -178,5 +222,9 @@
 		</div>
 	</div>
 {:else if fallback}
-	{@render fallback()}
+	<div data-slot="root" class={cn(ui?.root)}>
+		<div data-slot="fallback" class={cn(ui?.fallback)}>
+			{@render fallback()}
+		</div>
+	</div>
 {/if}

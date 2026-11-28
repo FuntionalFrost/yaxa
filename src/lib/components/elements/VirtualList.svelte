@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 
 	export const virtualListVariants = tv({
@@ -15,6 +15,14 @@
 		}
 	});
 
+	export interface VirtualListSlots {
+		root?: string;
+		empty?: string;
+		spacer?: string;
+		row?: string;
+		item?: string;
+	}
+
 	export type VirtualListProps<T> = VariantProps<typeof virtualListVariants> & {
 		items: T[];
 		itemHeight?: number;
@@ -23,11 +31,14 @@
 		emptyText?: string;
 		item?: Snippet<[T, number]>;
 		empty?: Snippet;
+		ui?: VirtualListSlots;
 		class?: string;
 	};
 </script>
 
 <script lang="ts" generics="T">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		items = [],
 		itemHeight = 48,
@@ -37,8 +48,12 @@
 		item,
 		empty,
 		bordered = true,
+		ui: localUi,
 		class: className = ''
 	}: VirtualListProps<T> = $props();
+
+	const getGlobalUi = useComponentUi('virtualList');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let scrollTop = $state(0);
 	let measuredHeight = $state<number | null>(null);
@@ -73,15 +88,26 @@
 </script>
 
 <div
-	class="{virtualListVariants({ bordered, class: className })} h-[var(--yaxa-vl-height)]"
+	data-slot="root"
+	class={cn(
+		virtualListVariants({ bordered, class: className }),
+		'h-[var(--yaxa-vl-height)]',
+		ui?.root
+	)}
 	style="--yaxa-vl-height: {heightStyle};"
 	onscroll={onScroll}
-	role="feed"
+	role="region"
+	aria-label="Virtual list"
+	tabindex={0}
 	aria-busy={false}
 >
 	{#if items.length === 0}
 		<div
-			class="flex h-full min-h-32 items-center justify-center p-6 text-sm text-neutral-500 dark:text-neutral-400"
+			data-slot="empty"
+			class={cn(
+				'flex h-full min-h-32 items-center justify-center p-6 text-sm text-neutral-600 dark:text-neutral-400',
+				ui?.empty
+			)}
 		>
 			{#if empty}
 				{@render empty()}
@@ -91,17 +117,31 @@
 		</div>
 	{:else}
 		<!-- Total virtual space height holder -->
-		<div class="relative h-[var(--yaxa-vl-total)] w-full" style="--yaxa-vl-total: {totalHeight}px;">
+		<div
+			data-slot="spacer"
+			role="list"
+			class={cn('relative h-[var(--yaxa-vl-total)] w-full', ui?.spacer)}
+			style="--yaxa-vl-total: {totalHeight}px;"
+		>
 			{#each visibleItems as { data, index, top } (index)}
 				<div
-					class="yaxa-virtual-row absolute right-0 left-0 h-[var(--yaxa-vl-item-height)] w-full"
+					data-slot="row"
+					role="listitem"
+					class={cn(
+						'yaxa-virtual-row absolute right-0 left-0 h-[var(--yaxa-vl-item-height)] w-full',
+						ui?.row
+					)}
 					style="--yaxa-vl-top: {top}px; --yaxa-vl-item-height: {itemHeight}px;"
 				>
 					{#if item}
 						{@render item(data, index)}
 					{:else}
 						<div
-							class="flex h-full items-center border-b border-neutral-100 px-4 text-sm text-neutral-700 dark:border-neutral-800 dark:text-neutral-300"
+							data-slot="item"
+							class={cn(
+								'flex h-full items-center border-b border-neutral-100 px-4 text-sm text-neutral-700 dark:border-neutral-800 dark:text-neutral-300',
+								ui?.item
+							)}
 						>
 							{String(data)}
 						</div>

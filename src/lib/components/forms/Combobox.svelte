@@ -159,7 +159,7 @@
 	}
 </script>
 
-<div data-slot="root" class={cn('w-full', ui?.root)}>
+<div data-slot="root" class={cn('relative w-full', ui?.root)}>
 	{#if effectiveName}
 		<input type="hidden" name={effectiveName} {value} />
 	{/if}
@@ -169,7 +169,11 @@
 			id={effectiveId}
 			{disabled}
 			data-slot="trigger"
-			class={cn(comboboxVariants({ size, status: effectiveStatus, class: className }), ui?.trigger)}
+			class={cn(
+				comboboxVariants({ size, status: effectiveStatus, class: className }),
+				clearable && value && !disabled ? 'pr-13' : '',
+				ui?.trigger
+			)}
 			aria-haspopup="listbox"
 			aria-expanded={open}
 			aria-label={effectiveAriaLabel}
@@ -190,28 +194,30 @@
 				{#if selectedOption}
 					<span class="truncate font-medium">{selectedOption.label}</span>
 				{:else}
-					<span class="truncate text-neutral-400 dark:text-neutral-500">{placeholder}</span>
+					<span class="truncate text-neutral-500 dark:text-neutral-400">{placeholder}</span>
 				{/if}
 			</div>
 
 			<div class="flex shrink-0 items-center gap-1">
-				{#if clearable && value && !disabled}
-					<button
-						type="button"
-						onclick={handleClear}
-						class="rounded p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-						aria-label="Clear selection"
-					>
-						<Icon name="cross" size="xs" />
-					</button>
-				{/if}
 				<Icon
 					name="chevron-down"
 					size="xs"
-					class="text-neutral-400 transition-transform duration-200 {open ? 'rotate-180' : ''}"
+					class="text-neutral-500 transition-transform duration-200 dark:text-neutral-400 {open
+						? 'rotate-180'
+						: ''}"
 				/>
 			</div>
 		</Popover.Trigger>
+		{#if clearable && value && !disabled}
+			<button
+				type="button"
+				onclick={handleClear}
+				class="absolute top-1/2 right-8 z-10 -translate-y-1/2 rounded p-0.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+				aria-label="Clear selection"
+			>
+				<Icon name="cross" size="xs" />
+			</button>
+		{/if}
 
 		<Popover.Portal>
 			<Popover.Content

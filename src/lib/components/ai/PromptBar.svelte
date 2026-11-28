@@ -5,6 +5,19 @@
 		icon?: string;
 	}
 
+	export interface PromptBarSlots {
+		root?: string;
+		commands?: string;
+		command?: string;
+		container?: string;
+		attachments?: string;
+		attachment?: string;
+		input?: string;
+		toolbar?: string;
+		actions?: string;
+		submit?: string;
+	}
+
 	export interface PromptBarProps {
 		value?: string;
 		placeholder?: string;
@@ -14,6 +27,7 @@
 		attachments?: File[];
 		commands?: SlashCommand[];
 		audioRecording?: boolean;
+		ui?: PromptBarSlots;
 		class?: string;
 		onsubmit?: (text: string, files?: File[]) => void;
 		onstop?: () => void;
@@ -25,7 +39,8 @@
 	import { autosize } from '../../actions';
 	import Button from '../elements/Button.svelte';
 	import Icon from '../elements/Icon.svelte';
-	import { cn } from '../../utils/cn';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		value = $bindable(''),
@@ -40,11 +55,15 @@
 			{ name: '/summarize', description: 'Summarize key points' }
 		],
 		audioRecording = $bindable(false),
+		ui: localUi,
 		class: className = '',
 		onsubmit,
 		onstop,
 		ontoggleAudio
 	}: PromptBarProps = $props();
+
+	const getGlobalUi = useComponentUi('promptBar');
+	let ui = $derived(mergeUi(getGlobalUi() as PromptBarSlots | undefined, localUi));
 
 	let fileInputEl: HTMLInputElement | null = $state(null);
 	let selectedCommandIdx = $state(0);
@@ -136,11 +155,15 @@
 	}
 </script>
 
-<div class={cn('relative w-full', className)}>
+<div data-slot="root" class={cn('relative w-full', className, ui?.root)}>
 	<!-- Slash Command Autocomplete Menu -->
 	{#if showCommands}
 		<div
-			class="absolute bottom-full left-0 mb-2 w-full max-w-sm overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+			data-slot="commands"
+			class={cn(
+				'absolute bottom-full left-0 mb-2 w-full max-w-sm overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900',
+				ui?.commands
+			)}
 		>
 			<div class="px-2.5 py-1 text-[11px] font-semibold text-neutral-400 uppercase">
 				Quick Commands
@@ -148,12 +171,14 @@
 			{#each filteredCommands as cmd, i (cmd.name)}
 				<button
 					type="button"
+					data-slot="command"
 					onclick={() => selectCommand(cmd)}
 					class={cn(
 						'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
 						i === selectedCommandIdx
 							? 'bg-primary-50 text-primary-900 dark:bg-primary-950/60 dark:text-primary-100'
-							: 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
+							: 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60',
+						ui?.command
 					)}
 				>
 					<div class="flex min-w-0 items-center gap-2">
@@ -178,14 +203,25 @@
 
 	<!-- Main Input Container -->
 	<div
-		class="flex flex-col rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-md transition-all focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20 dark:border-neutral-800 dark:bg-neutral-900"
+		data-slot="container"
+		class={cn(
+			'flex flex-col rounded-2xl border border-neutral-200 bg-white p-2.5 shadow-md transition-all focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-500/20 dark:border-neutral-800 dark:bg-neutral-900',
+			ui?.container
+		)}
 	>
 		<!-- Attached Files List -->
 		{#if attachments.length > 0}
-			<div class="mb-2 flex flex-wrap gap-1.5 px-1.5 pt-1">
+			<div
+				data-slot="attachments"
+				class={cn('mb-2 flex flex-wrap gap-1.5 px-1.5 pt-1', ui?.attachments)}
+			>
 				{#each attachments as file, idx (file.name + idx)}
 					<div
-						class="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-200"
+						data-slot="attachment"
+						class={cn(
+							'flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs text-neutral-700 dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-200',
+							ui?.attachment
+						)}
 					>
 						<Icon name="paperclip" size="xs" class="text-neutral-400" />
 						<span class="max-w-[140px] truncate">{file.name}</span>
@@ -204,18 +240,21 @@
 
 		<!-- Textarea -->
 		<textarea
+			data-slot="input"
 			bind:value
 			{placeholder}
 			{disabled}
 			rows={1}
 			onkeydown={handleKeydown}
 			use:autosize={{ maxHeight }}
-			class="w-full resize-none bg-transparent px-2 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white"
-		></textarea>
+			class={cn(
+				'w-full resize-none bg-transparent px-2 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white',
+				ui?.input
+			)}></textarea>
 
 		<!-- Bottom Toolbar Actions -->
-		<div class="mt-2 flex items-center justify-between pt-1">
-			<div class="flex items-center gap-1">
+		<div data-slot="toolbar" class={cn('mt-2 flex items-center justify-between pt-1', ui?.toolbar)}>
+			<div data-slot="actions" class={cn('flex items-center gap-1', ui?.actions)}>
 				<!-- File Attachment Button -->
 				<Button
 					type="button"
@@ -266,11 +305,12 @@
 				<!-- Submit or Stop Button -->
 				<Button
 					type="button"
+					data-slot="submit"
 					variant="solid"
 					size="xs"
 					onclick={handleSubmit}
 					disabled={!loading && !value.trim() && attachments.length === 0}
-					class="h-8 rounded-lg px-3 transition-transform active:scale-95"
+					class={cn('h-8 rounded-lg px-3 transition-transform active:scale-95', ui?.submit)}
 				>
 					{#if loading}
 						<Icon name="square" size="xs" class="mr-1 fill-current" />

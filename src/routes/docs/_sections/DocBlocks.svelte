@@ -329,7 +329,9 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 	<DocSandbox title="High-Performance DOM Windowing (<VirtualList />)">
 		<div class="w-full">
 			<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-				<div class="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+				<div
+					class="text-xs font-semibold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
+				>
 					500 Virtualized Audit Records (Zero DOM Lag)
 				</div>
 				<Badge color="success" size="sm">Virtual Window Active</Badge>
@@ -340,13 +342,15 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 						class="flex h-full items-center justify-between border-b border-neutral-100 px-4 text-xs dark:border-neutral-800/60"
 					>
 						<div class="flex min-w-0 flex-1 items-center gap-3">
-							<span class="font-mono text-neutral-400">#{index + 1}</span>
+							<span class="font-mono text-neutral-600 dark:text-neutral-400">#{index + 1}</span>
 							<span class="truncate font-medium text-neutral-900 dark:text-neutral-200"
 								>{log.name}</span
 							>
 						</div>
 						<div class="flex shrink-0 items-center gap-2 sm:gap-4">
-							<span class="hidden font-mono text-neutral-400 sm:inline">{log.latency}</span>
+							<span class="hidden font-mono text-neutral-600 sm:inline dark:text-neutral-400"
+								>{log.latency}</span
+							>
 							<Badge
 								color={log.status === 'Delivered'
 									? 'success'
@@ -357,7 +361,8 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 							>
 								{log.status}
 							</Badge>
-							<span class="hidden text-neutral-400 sm:inline">{log.time}</span>
+							<span class="hidden text-neutral-600 sm:inline dark:text-neutral-400">{log.time}</span
+							>
 						</div>
 					</div>
 				{/snippet}
@@ -377,7 +382,7 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 							<Icon name="code-bracket" size="sm" class="text-primary-500" />
 							<span>Left Split Pane</span>
 						</div>
-						<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+						<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
 							Drag the center divider handle left or right to resize dynamically. Supports keyboard
 							arrows (Left / Right) and double-click to reset.
 						</p>
@@ -391,7 +396,7 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 							<Icon name="eye" size="sm" class="text-emerald-500" />
 							<span>Right Preview Pane</span>
 						</div>
-						<p class="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+						<p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
 							Fluid percentage-based layout with local storage persistence and min/max constraints.
 						</p>
 					</div>
@@ -408,7 +413,7 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 					<h2 class="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">
 						Revenue Overview
 					</h2>
-					<p class="text-sm text-neutral-500 dark:text-neutral-400">
+					<p class="text-sm text-neutral-600 dark:text-neutral-400">
 						Real-time subscription metrics powered by Polar.sh.
 					</p>
 				</div>

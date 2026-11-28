@@ -1,5 +1,15 @@
 <script module lang="ts">
+	export interface ThemeStudioSlots {
+		root?: string;
+		header?: string;
+		actions?: string;
+		grid?: string;
+		controls?: string;
+		preview?: string;
+	}
+
 	export interface ThemeStudioProps {
+		ui?: ThemeStudioSlots;
 		class?: string;
 		showHeader?: boolean;
 	}
@@ -19,6 +29,8 @@
 		type FontFamily,
 		type BaseFontSize
 	} from '#lib/theme/theme.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 	import Button from '../elements/Button.svelte';
 	import Badge from '../elements/Badge.svelte';
 	import Card from '../layout/Card.svelte';
@@ -31,7 +43,10 @@
 	import Modal from '../overlays/Modal.svelte';
 	import { useToast } from '#lib/composables/useToast.svelte.js';
 
-	let { class: className = '', showHeader = true }: ThemeStudioProps = $props();
+	let { ui: localUi, class: className = '', showHeader = true }: ThemeStudioProps = $props();
+
+	const getGlobalUi = useComponentUi('themeStudio');
+	let ui = $derived(mergeUi(getGlobalUi() as ThemeStudioSlots | undefined, localUi));
 
 	const toast = useToast();
 	let exportModalOpen = $state(false);
@@ -87,11 +102,15 @@
 	}
 </script>
 
-<div class="space-y-8 {className}">
+<div data-slot="root" class={cn('space-y-8', className, ui?.root)}>
 	{#if showHeader}
 		<!-- Top Bar -->
 		<div
-			class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6 dark:border-neutral-800 dark:bg-neutral-900"
+			data-slot="header"
+			class={cn(
+				'flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-6 dark:border-neutral-800 dark:bg-neutral-900',
+				ui?.header
+			)}
 		>
 			<div class="min-w-0 flex-1">
 				<h1 class="text-lg font-bold text-neutral-900 sm:text-xl dark:text-white">
@@ -103,7 +122,10 @@
 				</p>
 			</div>
 
-			<div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+			<div
+				data-slot="actions"
+				class={cn('flex w-full flex-wrap items-center gap-2 sm:w-auto', ui?.actions)}
+			>
 				<Button
 					variant="outline"
 					size="sm"
@@ -142,7 +164,10 @@
 			</div>
 		</div>
 	{:else}
-		<div class="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+		<div
+			data-slot="actions"
+			class={cn('flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto', ui?.actions)}
+		>
 			<Button
 				variant="outline"
 				size="sm"
@@ -182,9 +207,9 @@
 	{/if}
 
 	<!-- Main Studio Grid -->
-	<div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+	<div data-slot="grid" class={cn('grid grid-cols-1 gap-6 xl:grid-cols-12', ui?.grid)}>
 		<!-- Left Controls Sidebar (5 cols on xl, 4 cols on 2xl) -->
-		<div class="space-y-5 xl:col-span-5 2xl:col-span-4">
+		<div data-slot="controls" class={cn('space-y-5 xl:col-span-5 2xl:col-span-4', ui?.controls)}>
 			<!-- Color Mode -->
 			<Card padding="sm" class="space-y-2.5">
 				<div class="text-xs font-bold tracking-wider text-neutral-900 uppercase dark:text-white">
@@ -388,7 +413,7 @@
 		</div>
 
 		<!-- Right Live Sandbox Canvas (7 cols on xl, 8 cols on 2xl) -->
-		<div class="space-y-6 xl:col-span-7 2xl:col-span-8">
+		<div data-slot="preview" class={cn('space-y-6 xl:col-span-7 2xl:col-span-8', ui?.preview)}>
 			<!-- Elements Preview Card -->
 			<Card ui={{ header: 'p-4 sm:p-6', body: 'p-4 sm:p-6 space-y-6' }}>
 				{#snippet header()}

@@ -1,7 +1,14 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
 
-	interface Props {
+	export interface ChipSlots {
+		root?: string;
+		badge?: string;
+		pulse?: string;
+		text?: string;
+	}
+
+	export interface ChipProps {
 		text?: string | number;
 		color?: 'primary' | 'success' | 'warning' | 'error' | 'neutral';
 		position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
@@ -9,9 +16,15 @@
 		pulse?: boolean;
 		show?: boolean;
 		inset?: boolean;
+		ui?: ChipSlots;
 		class?: string;
 		children?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		text,
@@ -21,9 +34,13 @@
 		pulse = false,
 		show = true,
 		inset = false,
+		ui: localUi,
 		class: className = '',
 		children
-	}: Props = $props();
+	}: ChipProps = $props();
+
+	const getGlobalUi = useComponentUi('chip');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let positionClasses = $derived.by(() => {
 		switch (position) {
@@ -95,22 +112,34 @@
 	});
 </script>
 
-<div class="relative inline-flex shrink-0 {className}">
+<div data-slot="root" class={cn('relative inline-flex shrink-0', className, ui?.root)}>
 	{#if children}
 		{@render children()}
 	{/if}
 
 	{#if show}
 		<span
-			class="absolute z-10 flex items-center justify-center rounded-full font-mono leading-none ring-2 {positionClasses} {colorClasses} {sizeClasses}"
+			data-slot="badge"
+			class={cn(
+				'absolute z-10 flex items-center justify-center rounded-full font-mono leading-none ring-2',
+				positionClasses,
+				colorClasses,
+				sizeClasses,
+				ui?.badge
+			)}
 		>
 			{#if pulse}
 				<span
-					class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 {colorClasses}"
+					data-slot="pulse"
+					class={cn(
+						'absolute inline-flex h-full w-full animate-ping rounded-full opacity-75',
+						colorClasses,
+						ui?.pulse
+					)}
 				></span>
 			{/if}
 			{#if text !== undefined}
-				<span>{text}</span>
+				<span data-slot="text" class={ui?.text}>{text}</span>
 			{/if}
 		</span>
 	{/if}

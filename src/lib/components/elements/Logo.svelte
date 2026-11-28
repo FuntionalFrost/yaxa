@@ -1,12 +1,33 @@
-<script lang="ts">
-	interface Props {
+<script module lang="ts">
+	export interface LogoSlots {
+		root?: string;
+		mark?: string;
+		text?: string;
+	}
+
+	export interface LogoProps {
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
 		showText?: boolean;
 		text?: string;
+		ui?: LogoSlots;
 		class?: string;
 	}
+</script>
 
-	let { size = 'md', showText = false, text = 'Yaxa', class: className = '' }: Props = $props();
+<script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
+	let {
+		size = 'md',
+		showText = false,
+		text = 'Yaxa',
+		ui: localUi,
+		class: className = ''
+	}: LogoProps = $props();
+
+	const getGlobalUi = useComponentUi('logo');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let sizeClasses = $derived.by(() => {
 		if (typeof size === 'number') {
@@ -31,9 +52,10 @@
 	});
 </script>
 
-<div class="inline-flex items-center gap-2.5 {className}">
+<div data-slot="root" class={cn('inline-flex items-center gap-2.5', className, ui?.root)}>
 	<svg
-		class="shrink-0 transition-transform hover:scale-105 {sizeClasses.svg}"
+		data-slot="mark"
+		class={cn('shrink-0 transition-transform hover:scale-105', sizeClasses.svg, ui?.mark)}
 		viewBox="0 0 100 100"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
@@ -70,7 +92,10 @@
 		/>
 	</svg>
 	{#if showText}
-		<span class="tracking-tight text-neutral-900 dark:text-white {sizeClasses.text}">
+		<span
+			data-slot="text"
+			class={cn('tracking-tight text-neutral-900 dark:text-white', sizeClasses.text, ui?.text)}
+		>
 			{text}
 		</span>
 	{/if}

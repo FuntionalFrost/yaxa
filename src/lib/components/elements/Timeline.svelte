@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 	import type { IconSource } from './Icon.svelte';
 
@@ -27,9 +27,21 @@
 		}
 	});
 
+	export interface TimelineSlots {
+		root?: string;
+		connector?: string;
+		item?: string;
+		indicator?: string;
+		content?: string;
+		title?: string;
+		timestamp?: string;
+		description?: string;
+	}
+
 	export type TimelineProps = VariantProps<typeof timelineVariants> & {
 		items?: TimelineItem[];
 		itemSnippet?: Snippet<[TimelineItem]>;
+		ui?: TimelineSlots;
 		class?: string;
 	};
 </script>
@@ -37,8 +49,18 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import Badge from './Badge.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	let { items = [], size = 'md', itemSnippet, class: className = '' }: TimelineProps = $props();
+	let {
+		items = [],
+		size = 'md',
+		itemSnippet,
+		ui: localUi,
+		class: className = ''
+	}: TimelineProps = $props();
+
+	const getGlobalUi = useComponentUi('timeline');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	function getBadgeClasses(color: TimelineItem['color'] = 'primary') {
 		switch (color) {
@@ -59,21 +81,28 @@
 	}
 </script>
 
-<div class={timelineVariants({ size, class: className })}>
+<div data-slot="root" class={cn(timelineVariants({ size, class: className }), ui?.root)}>
 	{#if items.length > 0}
 		<!-- Vertical Connector Line -->
 		<div
-			class="absolute top-4 bottom-4 left-4 -ml-px w-0.5 bg-neutral-200 dark:bg-neutral-800"
+			data-slot="connector"
+			class={cn(
+				'absolute top-4 bottom-4 left-4 -ml-px w-0.5 bg-neutral-200 dark:bg-neutral-800',
+				ui?.connector
+			)}
 			aria-hidden="true"
 		></div>
 
 		{#each items as item (item.id)}
-			<div class="relative flex items-start gap-4">
+			<div data-slot="item" class={cn('relative flex items-start gap-4', ui?.item)}>
 				<!-- Icon / Dot Node -->
 				<div
-					class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm {getBadgeClasses(
-						item.color
-					)}"
+					data-slot="indicator"
+					class={cn(
+						'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm',
+						getBadgeClasses(item.color),
+						ui?.indicator
+					)}
 				>
 					{#if item.icon}
 						<Icon name={item.icon} size="xs" />
@@ -83,13 +112,16 @@
 				</div>
 
 				<!-- Content Body -->
-				<div class="min-w-0 flex-1 pt-0.5">
+				<div data-slot="content" class={cn('min-w-0 flex-1 pt-0.5', ui?.content)}>
 					{#if itemSnippet}
 						{@render itemSnippet(item)}
 					{:else}
 						<div class="flex flex-wrap items-center justify-between gap-2">
 							<div class="flex items-center gap-2">
-								<span class="font-semibold text-neutral-900 dark:text-white">
+								<span
+									data-slot="title"
+									class={cn('font-semibold text-neutral-900 dark:text-white', ui?.title)}
+								>
 									{item.title}
 								</span>
 								{#if item.tag}
@@ -99,14 +131,23 @@
 								{/if}
 							</div>
 							{#if item.timestamp}
-								<time class="text-xs text-neutral-400 dark:text-neutral-500">
+								<time
+									data-slot="timestamp"
+									class={cn('text-xs text-neutral-600 dark:text-neutral-400', ui?.timestamp)}
+								>
 									{item.timestamp}
 								</time>
 							{/if}
 						</div>
 
 						{#if item.description}
-							<p class="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+							<p
+								data-slot="description"
+								class={cn(
+									'mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400',
+									ui?.description
+								)}
+							>
 								{item.description}
 							</p>
 						{/if}

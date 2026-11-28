@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 
 	export const kbdVariants = tv({
@@ -17,10 +17,16 @@
 		}
 	});
 
+	export interface KbdSlots {
+		root?: string;
+		key?: string;
+	}
+
 	export type KbdProps = VariantProps<typeof kbdVariants> & {
 		value?: string;
 		keys?: string[];
 		combo?: string[] | string;
+		ui?: KbdSlots;
 		class?: string;
 		children?: Snippet;
 	};
@@ -58,8 +64,20 @@
 
 <script lang="ts">
 	import { browser } from '$app/env';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	let { value, keys, combo, size = 'sm', class: className = '', children }: KbdProps = $props();
+	let {
+		value,
+		keys,
+		combo,
+		size = 'sm',
+		ui: localUi,
+		class: className = '',
+		children
+	}: KbdProps = $props();
+
+	const getGlobalUi = useComponentUi('kbd');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	function checkApplePlatform(): boolean {
 		if (!browser) return false;
@@ -79,15 +97,15 @@
 </script>
 
 {#if resolvedKeys.length > 0}
-	<span class="inline-flex items-center gap-1">
+	<span data-slot="root" class={cn('inline-flex items-center gap-1', className, ui?.root)}>
 		{#each resolvedKeys as k, i (i)}
-			<kbd class={kbdVariants({ size, class: className })}>
+			<kbd data-slot="key" class={cn(kbdVariants({ size }), ui?.key)}>
 				{formatKbdKey(k, isApple)}
 			</kbd>
 		{/each}
 	</span>
 {:else}
-	<kbd class={kbdVariants({ size, class: className })}>
+	<kbd data-slot="root" class={cn(kbdVariants({ size, class: className }), ui?.root, ui?.key)}>
 		{#if value}
 			{KEY_MAP[value.trim().toLowerCase()] ? formatKbdKey(value, isApple) : value}
 		{:else if children}

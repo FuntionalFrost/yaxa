@@ -1,7 +1,18 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const AUDIT_ROUTES = ['/', '/docs/intro', '/docs/comp-buttons', '/docs/comp-overlays', '/theme'];
+const AUDIT_ROUTES = [
+	'/',
+	'/docs/intro',
+	'/docs/theming',
+	'/docs/blocks',
+	'/docs/charts',
+	'/docs/comp-buttons',
+	'/docs/comp-forms',
+	'/docs/comp-overlays',
+	'/theme',
+	'/saas'
+];
 
 for (const mode of ['light', 'dark'] as const) {
 	test.describe(`Real-CSS axe-core Contrast & WCAG 2 AA (${mode} mode)`, () => {

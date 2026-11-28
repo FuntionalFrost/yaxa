@@ -89,7 +89,7 @@ Never use Svelte 4 `on:click`. Use modern HTML/runes event handlers:
 * `onchange={(e) => ...}`
 
 ### D. Universal Compound `ui` Prop, Global Defaults & Semantic `data-slot`
-To achieve full Nuxt UI v4 parity, all **71** core primitives across Elements (`Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Spinner`, `Progress`, `EmptyState`, `MetricCard`, `DataTable`, `Calendar`, `CopyButton`, `KanbanBoard`, `Marquee`, `ScrollArea`), Forms (all 21 form controls, each also wired into `<FormField>`/`<Form>` `form-context`), Layout (all 9 layout components including `YaxaApp`, `Header`, `Footer`, `DashboardShell`, `ResizablePanels`, `Section`, `Card`, `Container`, `Divider`), Navigation (all 6), Overlays (12), Content (all 5), and Charts (`AreaChart`, `RadarChart`, `Sparkline`) accept a typed `ui` slot-override prop and render semantic `data-slot="..."` attributes on internal DOM elements.
+To achieve full Nuxt UI v4 parity, all **112** visual components across Elements, Forms (all 21 form controls, each also wired into `<FormField>`/`<Form>` `form-context`), Layout (all 9 layout components including `YaxaApp`, `Header`, `Footer`, `DashboardShell`, `ResizablePanels`, `Section`, `Card`, `Container`, `Divider`), Navigation (all 6), Overlays (all 14), Content (all 5), Charts (all 6), AI (all 4), Blocks (all 3), Legal/Theme (2), and SaaS/Auth (6 SaaS + 6 `yaxa-svelte/auth`) accept a typed `ui` slot-override prop and render semantic `data-slot="..."` attributes on internal DOM elements.
 
 You can also define global defaults once via `<YaxaApp ui={...}>` (or `setYaxaUiConfig`), while overriding per component cleanly via `mergeUi`:
 ```svelte
@@ -215,5 +215,5 @@ When adding or refactoring code in a Yaxa project, always run the automated veri
 2. **Type Check**: `pnpm check` (Runs `svelte-kit sync && svelte-check`)
 3. **Lint & Formatting**: `pnpm lint` (Runs ESLint and Prettier)
 4. **Production Build**: `pnpm build`
-5. **Real-Browser E2E & WCAG 2 AA Contrast**: `pnpm test:e2e` (Runs Playwright Chromium smoke, keyboard focus-trap, and light/dark `@axe-core/playwright` contrast audits)
+5. **Real-Browser E2E & WCAG 2 AA Contrast**: `pnpm test:e2e` (Runs Playwright Chromium route smoke, widget interactions, `375x812` mobile viewport, keyboard focus-trap, and light/dark `@axe-core/playwright` contrast audits)
 6. **Package Validation**: `pnpm package && pnpm publint` (Builds distribution package and validates `package.json` exports)

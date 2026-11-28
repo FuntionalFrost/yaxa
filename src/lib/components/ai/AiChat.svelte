@@ -25,6 +25,17 @@
 		isStreaming?: boolean;
 	}
 
+	export interface AiChatSlots {
+		root?: string;
+		header?: string;
+		messages?: string;
+		empty?: string;
+		message?: string;
+		bubble?: string;
+		actions?: string;
+		footer?: string;
+	}
+
 	export interface AiChatProps {
 		messages?: AiMessage[];
 		loading?: boolean;
@@ -39,6 +50,7 @@
 		 * @default true
 		 */
 		markdown?: boolean;
+		ui?: AiChatSlots;
 		class?: string;
 		onsend?: (text: string, files?: File[]) => void;
 		onstop?: () => void;
@@ -57,7 +69,8 @@
 	import AiToolCall from './AiToolCall.svelte';
 	import Markdown from '../content/Markdown.svelte';
 	import { useToast } from '../../composables/useToast.svelte';
-	import { cn } from '../../utils/cn';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		messages = [],
@@ -68,6 +81,7 @@
 		placeholder = 'Ask a question or type / for commands...',
 		autoScroll = true,
 		markdown = true,
+		ui: localUi,
 		class: className = '',
 		onsend,
 		onstop,
@@ -77,12 +91,15 @@
 		footer
 	}: AiChatProps = $props();
 
+	const getGlobalUi = useComponentUi('aiChat');
+	let ui = $derived(mergeUi(getGlobalUi() as AiChatSlots | undefined, localUi));
+
 	let promptValue = $state('');
 	const toast = useToast();
 
 	function autoScrollBottom(node: HTMLDivElement) {
 		if (autoScroll && messages.length > 0) {
-			node.scrollTo({
+			node.scrollTo?.({
 				top: node.scrollHeight,
 				behavior: 'smooth'
 			});
@@ -98,14 +115,20 @@
 </script>
 
 <div
+	data-slot="root"
 	class={cn(
 		'flex h-full min-h-[500px] w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-md dark:border-neutral-800 dark:bg-neutral-950',
-		className
+		className,
+		ui?.root
 	)}
 >
 	<!-- Chat Header Bar -->
 	<div
-		class="flex items-center justify-between border-b border-neutral-200/80 bg-neutral-50/50 px-4 py-3 dark:border-neutral-800/80 dark:bg-neutral-900/50"
+		data-slot="header"
+		class={cn(
+			'flex items-center justify-between border-b border-neutral-200/80 bg-neutral-50/50 px-4 py-3 dark:border-neutral-800/80 dark:bg-neutral-900/50',
+			ui?.header
+		)}
 	>
 		{#if header}
 			{@render header()}
@@ -137,10 +160,17 @@
 	<!-- Scrollable Messages Container -->
 	<div
 		{@attach autoScrollBottom}
-		class="flex-1 yaxa-scrollbar space-y-6 overflow-y-auto p-4 sm:p-6"
+		data-slot="messages"
+		class={cn('flex-1 yaxa-scrollbar space-y-6 overflow-y-auto p-4 sm:p-6', ui?.messages)}
 	>
 		{#if messages.length === 0}
-			<div class="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
+			<div
+				data-slot="empty"
+				class={cn(
+					'flex h-full min-h-[300px] flex-col items-center justify-center text-center',
+					ui?.empty
+				)}
+			>
 				<div
 					class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-primary-600 dark:bg-primary-950/60 dark:text-primary-400"
 				>
@@ -158,7 +188,14 @@
 				{#if messageSlot}
 					{@render messageSlot(msg)}
 				{:else}
-					<div class={cn('flex gap-3.5', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+					<div
+						data-slot="message"
+						class={cn(
+							'flex gap-3.5',
+							msg.role === 'user' ? 'justify-end' : 'justify-start',
+							ui?.message
+						)}
+					>
 						{#if msg.role === 'assistant'}
 							<Avatar
 								src={assistantAvatar}
@@ -204,11 +241,13 @@
 
 							<!-- Message Bubble -->
 							<div
+								data-slot="bubble"
 								class={cn(
 									'relative rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-xs',
 									msg.role === 'user'
 										? 'bg-primary-500 text-white dark:bg-primary-600'
-										: 'border border-neutral-200/80 bg-neutral-50 text-neutral-900 dark:border-neutral-800/80 dark:bg-neutral-900 dark:text-neutral-100'
+										: 'border border-neutral-200/80 bg-neutral-50 text-neutral-900 dark:border-neutral-800/80 dark:bg-neutral-900 dark:text-neutral-100',
+									ui?.bubble
 								)}
 							>
 								{#if markdown && msg.role !== 'user'}
@@ -223,7 +262,13 @@
 							</div>
 
 							<!-- Action Buttons -->
-							<div class="mt-1 flex items-center gap-1.5 px-1 text-[11px] text-neutral-400">
+							<div
+								data-slot="actions"
+								class={cn(
+									'mt-1 flex items-center gap-1.5 px-1 text-[11px] text-neutral-400',
+									ui?.actions
+								)}
+							>
 								<button
 									type="button"
 									onclick={() => copyMessage(msg.content)}
@@ -257,7 +302,11 @@
 
 	<!-- Bottom Prompt Input Bar -->
 	<div
-		class="border-t border-neutral-200/80 bg-neutral-50/50 p-3 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-900/50"
+		data-slot="footer"
+		class={cn(
+			'border-t border-neutral-200/80 bg-neutral-50/50 p-3 sm:p-4 dark:border-neutral-800/80 dark:bg-neutral-900/50',
+			ui?.footer
+		)}
 	>
 		{#if footer}
 			{@render footer()}

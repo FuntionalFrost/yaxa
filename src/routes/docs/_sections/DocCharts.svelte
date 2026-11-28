@@ -64,7 +64,7 @@
 		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
 			Smooth Line Chart (&lt;LineChart /&gt;)
 		</h2>
-		<p class="text-xs text-neutral-500">
+		<p class="text-xs text-neutral-600 dark:text-neutral-400">
 			Bézier curve interpolation with gradient area fills, dashed series, and responsive hover
 			crosshair tooltips.
 		</p>
@@ -157,7 +157,7 @@
 		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
 			Inline KPI Sparkline (&lt;Sparkline /&gt;)
 		</h2>
-		<p class="text-xs text-neutral-500">
+		<p class="text-xs text-neutral-600 dark:text-neutral-400">
 			Compact SVG trend line with automatic directional color detection (<code class="font-mono"
 				>color="auto"</code
 			>), area gradient fill, and end-point indicator dot for DataTable cells and MetricCards.
@@ -173,8 +173,8 @@
 					class="flex items-center justify-between rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
 				>
 					<div>
-						<div class="text-xs text-neutral-500">MRR Growth</div>
-						<div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">+28.4%</div>
+						<div class="text-xs text-neutral-600 dark:text-neutral-400">MRR Growth</div>
+						<div class="text-lg font-bold text-emerald-700 dark:text-emerald-400">+28.4%</div>
 					</div>
 					<Sparkline data={[12, 18, 15, 29, 34, 48]} />
 				</div>
@@ -182,7 +182,7 @@
 					class="flex items-center justify-between rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
 				>
 					<div>
-						<div class="text-xs text-neutral-500">Churn Rate</div>
+						<div class="text-xs text-neutral-600 dark:text-neutral-400">Churn Rate</div>
 						<div class="text-lg font-bold text-rose-600 dark:text-rose-400">-1.2%</div>
 					</div>
 					<Sparkline data={[45, 38, 42, 24, 19, 14]} />
@@ -191,7 +191,7 @@
 					class="flex items-center justify-between rounded-xl border border-neutral-200 p-4 dark:border-neutral-800"
 				>
 					<div>
-						<div class="text-xs text-neutral-500">Active Sessions</div>
+						<div class="text-xs text-neutral-600 dark:text-neutral-400">Active Sessions</div>
 						<div class="text-lg font-bold text-neutral-900 dark:text-neutral-100">1,420</div>
 					</div>
 					<Sparkline data={[20, 28, 25, 39, 44, 52]} color="primary" />
@@ -205,7 +205,7 @@
 		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
 			Stacked &amp; Smooth Area Chart (&lt;AreaChart /&gt;)
 		</h2>
-		<p class="text-xs text-neutral-500">
+		<p class="text-xs text-neutral-600 dark:text-neutral-400">
 			Responsive multi-series area chart supporting stacked bands, smooth splines, linear segments,
 			and unique scoped gradient definitions.
 		</p>
@@ -259,7 +259,7 @@
 		<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
 			Multi-Axis Spider / Radar Chart (&lt;RadarChart /&gt;)
 		</h2>
-		<p class="text-xs text-neutral-500">
+		<p class="text-xs text-neutral-600 dark:text-neutral-400">
 			Compare capability scores or multi-dimensional metrics across polygonal rings and spokes.
 		</p>
 

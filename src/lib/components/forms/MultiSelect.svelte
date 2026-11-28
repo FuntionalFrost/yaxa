@@ -197,28 +197,30 @@
 			aria-invalid={ariaInvalid || undefined}
 			aria-describedby={ariaDescribedBy}
 		>
-			<span class="truncate text-xs text-neutral-400 dark:text-neutral-500">
+			<span class="truncate text-xs text-neutral-500 dark:text-neutral-400">
 				{values.length === 0 ? placeholder : ''}
 			</span>
 
 			<div class="ml-auto flex shrink-0 items-center gap-1">
-				{#if clearable && values.length > 0 && !disabled}
-					<button
-						type="button"
-						onclick={clearAll}
-						class="rounded p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-						aria-label="Clear all selections"
-					>
-						<Icon name="cross" size="xs" />
-					</button>
-				{/if}
 				<Icon
 					name="chevron-down"
 					size="xs"
-					class="text-neutral-400 transition-transform duration-200 {open ? 'rotate-180' : ''}"
+					class="text-neutral-500 transition-transform duration-200 dark:text-neutral-400 {open
+						? 'rotate-180'
+						: ''}"
 				/>
 			</div>
 		</Popover.Trigger>
+		{#if clearable && values.length > 0 && !disabled}
+			<button
+				type="button"
+				onclick={clearAll}
+				class="shrink-0 rounded p-0.5 text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+				aria-label="Clear all selections"
+			>
+				<Icon name="cross" size="xs" />
+			</button>
+		{/if}
 	</div>
 
 	<Popover.Portal>

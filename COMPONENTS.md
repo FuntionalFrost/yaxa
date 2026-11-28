@@ -67,9 +67,9 @@ Components map directly to Tailwind CSS v4 `@theme` custom properties and dynami
 
 ### 2.2 Compound `ui` Prop, Global Defaults (`<YaxaApp ui={...}>`) & Semantic `data-slot`
 
-All **71** core UI, form, layout, navigation, overlay, content, and chart primitives implement:
+All **112** visual UI, form, layout, navigation, overlay, content, chart, block, AI, theme, legal, and SaaS components implement:
 
-1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` / `<Name>Slots` for type-safe granular slot class overrides (`Button`, `ButtonGroup`, `Badge`, `Avatar`, `AvatarGroup`, `Spinner`, `Progress`, `EmptyState`, `MetricCard`, `DataTable`, `Calendar`, `CopyButton`, `KanbanBoard`, `Marquee`, `ScrollArea`, all 21 Form primitives, all 9 Layout primitives, all 6 Navigation primitives, all 12 Overlay primitives, all 5 Content primitives, and `AreaChart` / `RadarChart` / `Sparkline`).
+1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` / `<Name>Slots` for type-safe granular slot class overrides across every visual component (34 Elements, 21 Form controls, 9 Layout primitives, 6 Navigation primitives, 14 Overlay primitives, 5 Content primitives, 6 SVG Charts, 4 AI primitives, 3 Blocks, 2 Legal/Theme primitives, and 12 SaaS/Auth components — `106` root exports + `6` `yaxa-svelte/auth` cards).
 2. **Global App-Wide Component Defaults**: Pass `ui={defineYaxaUi({ button: { root: 'rounded-full' }, card: { root: 'rounded-2xl' } })}` to `<YaxaApp>` (or call `setYaxaUiConfig`) to set global slot defaults across every descendant component, with local `ui` props merging via `tailwind-merge` (`mergeUi`).
 3. **Semantic `data-slot="..."` DOM Attributes**: Enables parent or global CSS targeting (e.g., `class="[&_[data-slot=header]]:border-b"`).
 4. **Elevated Surfaces**: Elevated overlays leverage `.yaxa-surface-elevated` for subtle 1px inner rim lighting and depth in dark mode.

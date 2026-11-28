@@ -57,7 +57,7 @@ ${'<'}/script>
 		<div class="flex flex-wrap items-center justify-between gap-4">
 			<div>
 				<h2 class="text-lg font-bold text-neutral-900 dark:text-white">Interactive Theme Studio</h2>
-				<p class="mt-1 text-xs text-neutral-500">
+				<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
 					You can embed the <code>&lt;ThemeStudio /&gt;</code> component anywhere in your app or
 					access the standalone full-screen studio at <code>/theme</code>.
 				</p>
@@ -77,7 +77,7 @@ ${'<'}/script>
 			<h2 class="text-lg font-bold text-neutral-900 dark:text-white">
 				Atmospheric Background Utilities
 			</h2>
-			<p class="mt-1 text-xs text-neutral-500">
+			<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
 				Lightweight Tailwind CSS v4 <code>@utility</code> classes built into <code>theme.css</code> to
 				add tactile texture and ambient depth without runtime dependencies or external assets.
 			</p>
@@ -93,7 +93,9 @@ ${'<'}/script>
 					<div class="relative z-10 space-y-2">
 						<div class="flex items-center justify-between">
 							<Badge color="primary" variant="subtle" size="xs">.yaxa-grain</Badge>
-							<span class="font-mono text-[11px] text-neutral-400">Inline SVG Filter</span>
+							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400"
+								>Inline SVG Filter</span
+							>
 						</div>
 						<h3 class="text-sm font-bold text-neutral-900 dark:text-white">
 							Tactile Analog Noise Texture
@@ -112,7 +114,9 @@ ${'<'}/script>
 					<div class="relative z-10 space-y-2">
 						<div class="flex items-center justify-between">
 							<Badge color="success" variant="subtle" size="xs">.yaxa-mesh-glow</Badge>
-							<span class="font-mono text-[11px] text-neutral-400">Pure CSS Gradient</span>
+							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400"
+								>Pure CSS Gradient</span
+							>
 						</div>
 						<h3 class="text-sm font-bold text-neutral-900 dark:text-white">Ambient Radial Glow</h3>
 						<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -132,7 +136,7 @@ ${'<'}/script>
 			</h2>
 			<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
 				Define design-system overrides once at root with <code>defineYaxaUi(...)</code> or
-				<code>setYaxaUiConfig(...)</code> across all 71 slot-themed primitives. Per-component
+				<code>setYaxaUiConfig(...)</code> across all 112 slot-themed primitives. Per-component
 				<code>ui</code> props merge cleanly via <code>tailwind-merge</code> (<code>mergeUi</code>).
 			</p>
 		</div>
@@ -157,7 +161,7 @@ ${'<'}/script>
 								size="xs"
 								ui={{ root: 'tracking-wide uppercase' }}
 							>
-								71 Primitives
+								112 Primitives
 							</Badge>
 						</div>
 					{/snippet}

@@ -5,6 +5,15 @@
 		color?: string;
 	}
 
+	export interface DonutChartSlots {
+		root?: string;
+		chart?: string;
+		svg?: string;
+		center?: string;
+		legend?: string;
+		legendItem?: string;
+	}
+
 	export interface DonutChartProps {
 		data: DonutDataItem[];
 		size?: number;
@@ -13,11 +22,15 @@
 		centerValue?: string | number;
 		showLegend?: boolean;
 		showTooltip?: boolean;
+		ui?: DonutChartSlots;
 		class?: string;
 	}
 </script>
 
 <script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	const DEFAULT_COLORS = [
 		'var(--color-chart-1, #ff3e00)',
 		'var(--color-chart-2, #3b82f6)',
@@ -34,8 +47,12 @@
 		centerValue,
 		showLegend = true,
 		showTooltip = true,
+		ui: localUi,
 		class: className = ''
 	}: DonutChartProps = $props();
+
+	const getGlobalUi = useComponentUi('donutChart');
+	let ui = $derived(mergeUi(getGlobalUi() as DonutChartSlots | undefined, localUi));
 
 	let hoveredIdx = $state<number | null>(null);
 
@@ -64,11 +81,16 @@
 	});
 </script>
 
-<div class="flex flex-col items-center {className}">
-	<div class="relative" style="width: {size}px; height: {size}px;">
+<div data-slot="root" class={cn('flex flex-col items-center', className, ui?.root)}>
+	<div
+		data-slot="chart"
+		class={cn('relative', ui?.chart)}
+		style="width: {size}px; height: {size}px;"
+	>
 		<svg
+			data-slot="svg"
 			viewBox="0 0 {size} {size}"
-			class="h-full w-full -rotate-90 transform overflow-visible"
+			class={cn('h-full w-full -rotate-90 transform overflow-visible', ui?.svg)}
 			role="img"
 			aria-label="Interactive Donut Chart"
 		>
@@ -104,7 +126,11 @@
 
 		<!-- Center KPI Metric -->
 		<div
-			class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center select-none"
+			data-slot="center"
+			class={cn(
+				'pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center select-none',
+				ui?.center
+			)}
 		>
 			{#if showTooltip && hoveredIdx !== null && segments[hoveredIdx]}
 				{@const active = segments[hoveredIdx]}
@@ -131,17 +157,23 @@
 	<!-- Legend -->
 	{#if showLegend && data.length > 0}
 		<div
-			class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-[11px] text-neutral-600 sm:gap-x-4 sm:gap-y-2 sm:text-xs dark:text-neutral-300"
+			data-slot="legend"
+			class={cn(
+				'mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-[11px] text-neutral-600 sm:gap-x-4 sm:gap-y-2 sm:text-xs dark:text-neutral-300',
+				ui?.legend
+			)}
 		>
 			{#each segments as seg, idx (seg.item.label)}
 				<button
 					type="button"
+					data-slot="legend-item"
 					onmouseenter={() => (hoveredIdx = idx)}
 					onmouseleave={() => (hoveredIdx = null)}
-					class="flex items-center gap-1.5 transition-opacity hover:opacity-80 {hoveredIdx !==
-						null && hoveredIdx !== idx
-						? 'opacity-40'
-						: 'opacity-100'}"
+					class={cn(
+						'flex items-center gap-1.5 transition-opacity hover:opacity-80',
+						hoveredIdx !== null && hoveredIdx !== idx ? 'opacity-40' : 'opacity-100',
+						ui?.legendItem
+					)}
 				>
 					<span class="h-2.5 w-2.5 rounded-full" style="background-color: {seg.color}"></span>
 					<span>{seg.item.label}</span>

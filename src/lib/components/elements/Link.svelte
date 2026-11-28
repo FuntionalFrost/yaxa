@@ -1,19 +1,30 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes } from 'svelte/elements';
-	import { page } from '$app/state';
-	import Icon from './Icon.svelte';
 
-	interface Props extends HTMLAnchorAttributes {
+	export interface LinkSlots {
+		root?: string;
+		icon?: string;
+	}
+
+	export interface LinkProps extends HTMLAnchorAttributes {
 		href: string;
 		activeClass?: string;
 		inactiveClass?: string;
 		exact?: boolean;
 		external?: boolean;
 		showExternalIcon?: boolean;
+		ui?: LinkSlots;
 		class?: string;
 		children?: Snippet;
 	}
+</script>
+
+<script lang="ts">
+	import { page } from '$app/state';
+	import Icon from './Icon.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		href,
@@ -22,10 +33,14 @@
 		exact = false,
 		external,
 		showExternalIcon = false,
+		ui: localUi,
 		class: className = '',
 		children,
 		...restProps
-	}: Props = $props();
+	}: LinkProps = $props();
+
+	const getGlobalUi = useComponentUi('link');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let isExternal = $derived(
 		external ?? (href.startsWith('http://') || href.startsWith('https://') || href.startsWith('//'))
@@ -45,9 +60,13 @@
 
 <a
 	{href}
-	class="inline-flex items-center gap-1 transition-colors duration-150 {isActive
-		? activeClass
-		: inactiveClass} {className}"
+	data-slot="root"
+	class={cn(
+		'inline-flex items-center gap-1 transition-colors duration-150',
+		isActive ? activeClass : inactiveClass,
+		className,
+		ui?.root
+	)}
 	aria-current={isActive ? 'page' : undefined}
 	target={isExternal ? '_blank' : undefined}
 	rel={isExternal ? 'noopener noreferrer' : undefined}
@@ -58,6 +77,6 @@
 	{/if}
 
 	{#if isExternal && showExternalIcon}
-		<Icon name="external-link" size="xs" />
+		<Icon data-slot="icon" name="external-link" size="xs" class={ui?.icon} />
 	{/if}
 </a>

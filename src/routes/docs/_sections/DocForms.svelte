@@ -222,6 +222,7 @@ ${'<'}/script>
 	>
 		<div class="w-full max-w-lg space-y-4">
 			<FormField
+				name="workEmail"
 				label="Work Email Address"
 				required={formRequired}
 				hint="We'll send your activation key here"
@@ -235,11 +236,12 @@ ${'<'}/script>
 				/>
 			</FormField>
 
-			<FormField label="Select Role" required={formRequired}>
+			<FormField name="role" label="Select Role" required={formRequired}>
 				<Select options={roleOptions} bind:value={sampleRole} disabled={formDisabled} />
 			</FormField>
 
 			<FormField
+				name="bio"
 				label="Developer Bio (Auto-Sizing Height)"
 				hint="Expands automatically without scrollbars as you type"
 			>
@@ -252,6 +254,7 @@ ${'<'}/script>
 	<DocSandbox title="Combobox, MultiSelect & NumberInput" code={comboboxSnippet}>
 		<div class="w-full max-w-lg space-y-6">
 			<FormField
+				name="framework"
 				label="Searchable Framework (Combobox)"
 				hint="Filterable options with keyboard navigation and clear button"
 			>
@@ -264,6 +267,7 @@ ${'<'}/script>
 			</FormField>
 
 			<FormField
+				name="skills"
 				label="Team Tech Stack (MultiSelect)"
 				hint="Chip-based multi-selection with backspace removal"
 			>
@@ -274,7 +278,11 @@ ${'<'}/script>
 				/>
 			</FormField>
 
-			<FormField label="Team Seats (NumberInput)" hint="Numeric stepper with min=1, max=50, step=1">
+			<FormField
+				name="seats"
+				label="Team Seats (NumberInput)"
+				hint="Numeric stepper with min=1, max=50, step=1"
+			>
 				<NumberInput bind:value={itemQuantity} min={1} max={50} step={1} />
 			</FormField>
 		</div>
@@ -287,7 +295,7 @@ ${'<'}/script>
 				<div class="text-sm font-semibold text-neutral-900 dark:text-white">
 					Cloud File Upload Target
 				</div>
-				<p class="text-xs text-neutral-500">
+				<p class="text-xs text-neutral-600 dark:text-neutral-400">
 					Direct drag-and-drop target with file previews, size limits, and S3 / Cloudflare R2
 					presigned uploads.
 				</p>
@@ -310,7 +318,7 @@ ${'<'}/script>
 				<div class="text-sm font-semibold text-neutral-900 dark:text-white">
 					Two-Factor Authentication Code
 				</div>
-				<p class="text-xs text-neutral-500">
+				<p class="text-xs text-neutral-600 dark:text-neutral-400">
 					Supports auto-paste, backspace focus navigation, and mobile numeric keyboard.
 				</p>
 			</div>
@@ -382,7 +390,9 @@ ${'<'}/script>
 					<div class="text-sm font-semibold text-neutral-900 dark:text-white">
 						Telemetry & Analytics
 					</div>
-					<div class="text-xs text-neutral-500">Allow anonymous usage telemetry</div>
+					<div class="text-xs text-neutral-600 dark:text-neutral-400">
+						Allow anonymous usage telemetry
+					</div>
 				</div>
 				<Switch bind:checked={enableTelemetry} />
 			</div>

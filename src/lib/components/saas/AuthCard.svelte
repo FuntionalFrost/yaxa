@@ -10,6 +10,20 @@
 		| '2fa-verify'
 		| 'email-change';
 
+	export interface AuthCardSlots {
+		root?: string;
+		header?: string;
+		title?: string;
+		description?: string;
+		error?: string;
+		success?: string;
+		passkey?: string;
+		social?: string;
+		form?: string;
+		submit?: string;
+		footer?: string;
+	}
+
 	export interface AuthCardProps {
 		title?: string;
 		subtitle?: string;
@@ -21,6 +35,7 @@
 		showForgotPassword?: boolean;
 		resetToken?: string;
 		callbackURL?: string;
+		ui?: AuthCardSlots;
 		class?: string;
 		onsuccess?: () => void;
 		onerror?: (err: string) => void;
@@ -37,6 +52,8 @@
 	import Alert from '../overlays/Alert.svelte';
 	import Icon from '../elements/Icon.svelte';
 	import { useAuth } from '../../composables/useAuth.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		title,
@@ -49,10 +66,14 @@
 		showForgotPassword = true,
 		resetToken = '',
 		callbackURL = '/dashboard',
+		ui: localUi,
 		class: className = '',
 		onsuccess,
 		onerror
 	}: AuthCardProps = $props();
+
+	const getGlobalUi = useComponentUi('authCard');
+	let ui = $derived(mergeUi(getGlobalUi() as AuthCardSlots | undefined, localUi));
 
 	const auth = useAuth();
 
@@ -183,11 +204,18 @@
 </script>
 
 <Card
-	class="mx-auto w-full max-w-md space-y-6 border-zinc-200 p-6 shadow-xl sm:p-8 dark:border-zinc-800 {className}"
+	ui={{ root: ui?.root }}
+	class={cn(
+		'mx-auto w-full max-w-md space-y-6 border-zinc-200 p-6 shadow-xl sm:p-8 dark:border-zinc-800',
+		className
+	)}
 >
 	<!-- Header -->
-	<div class="space-y-1.5 text-center">
-		<h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+	<div data-slot="header" class={cn('space-y-1.5 text-center', ui?.header)}>
+		<h2
+			data-slot="title"
+			class={cn('text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50', ui?.title)}
+		>
 			{#if title}
 				{title}
 			{:else if currentMode === 'signup'}
@@ -206,7 +234,10 @@
 				Welcome back
 			{/if}
 		</h2>
-		<p class="text-sm text-zinc-500 dark:text-zinc-400">
+		<p
+			data-slot="description"
+			class={cn('text-sm text-zinc-600 dark:text-zinc-400', ui?.description)}
+		>
 			{#if subtitle}
 				{subtitle}
 			{:else if currentMode === 'signup'}
@@ -229,17 +260,23 @@
 
 	<!-- Error Alert -->
 	{#if localError || auth.error}
-		<Alert
-			color="error"
-			title="Authentication Error"
-			description={localError || auth.error || ''}
-		/>
+		<div data-slot="error" class={ui?.error}>
+			<Alert
+				color="error"
+				title="Authentication Error"
+				description={localError || auth.error || ''}
+			/>
+		</div>
 	{/if}
 
 	<!-- Magic Link Success State -->
 	{#if magicLinkSent}
 		<div
-			class="space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20"
+			data-slot="success"
+			class={cn(
+				'space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20',
+				ui?.success
+			)}
 		>
 			<div class="flex justify-center text-emerald-600 dark:text-emerald-400">
 				<Icon name="check" class="h-8 w-8" />
@@ -264,7 +301,11 @@
 		<!-- Forgot Password Success State -->
 	{:else if forgotPasswordSent}
 		<div
-			class="space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20"
+			data-slot="success"
+			class={cn(
+				'space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20',
+				ui?.success
+			)}
 		>
 			<div class="flex justify-center text-emerald-600 dark:text-emerald-400">
 				<Icon name="check" class="h-8 w-8" />
@@ -290,7 +331,11 @@
 		<!-- Reset Password Success State -->
 	{:else if resetSuccess}
 		<div
-			class="space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20"
+			data-slot="success"
+			class={cn(
+				'space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20',
+				ui?.success
+			)}
 		>
 			<div class="flex justify-center text-emerald-600 dark:text-emerald-400">
 				<Icon name="check" class="h-8 w-8" />
@@ -316,7 +361,11 @@
 		<!-- Email Change Requested State -->
 	{:else if emailChangeRequested}
 		<div
-			class="space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20"
+			data-slot="success"
+			class={cn(
+				'space-y-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-5 text-center dark:bg-emerald-950/20',
+				ui?.success
+			)}
 		>
 			<div class="flex justify-center text-emerald-600 dark:text-emerald-400">
 				<Icon name="check" class="h-8 w-8" />
@@ -345,7 +394,11 @@
 		{#if currentMode === 'signin' && showPasskey}
 			<Button
 				variant="outline"
-				class="w-full justify-center gap-2.5 border-neutral-300 font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+				data-slot="passkey"
+				class={cn(
+					'w-full justify-center gap-2.5 border-neutral-300 font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800',
+					ui?.passkey
+				)}
 				loading={auth.isLoading}
 				onclick={handlePasskeyLogin}
 			>
@@ -358,7 +411,7 @@
 
 		<!-- Social Login Buttons -->
 		{#if showSocial && (currentMode === 'signin' || currentMode === 'signup') && providers.length > 0}
-			<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+			<div data-slot="social" class={cn('grid grid-cols-1 gap-2.5 sm:grid-cols-2', ui?.social)}>
 				{#each providers as provider (provider)}
 					<Button
 						variant="outline"
@@ -383,7 +436,7 @@
 		{/if}
 
 		<!-- Main Form Body -->
-		<form onsubmit={handleSubmit} class="space-y-4">
+		<form data-slot="form" onsubmit={handleSubmit} class={cn('space-y-4', ui?.form)}>
 			{#if currentMode === 'signup'}
 				<FormField label="Full Name" required>
 					<Input type="text" placeholder="Alex Johnson" bind:value={name} required />
@@ -452,7 +505,8 @@
 				type="submit"
 				variant="solid"
 				color="primary"
-				class="w-full justify-center font-semibold shadow-md"
+				data-slot="submit"
+				class={cn('w-full justify-center font-semibold shadow-md', ui?.submit)}
 				loading={auth.isLoading}
 			>
 				{#if currentMode === 'signup'}
@@ -474,7 +528,13 @@
 		</form>
 
 		<!-- Mode Switchers & Navigation Links -->
-		<div class="flex flex-col items-center gap-2 pt-2 text-xs text-zinc-500 dark:text-zinc-400">
+		<div
+			data-slot="footer"
+			class={cn(
+				'flex flex-col items-center gap-2 pt-2 text-xs text-zinc-600 dark:text-zinc-400',
+				ui?.footer
+			)}
+		>
 			{#if currentMode === 'signin'}
 				<div class="flex w-full flex-wrap items-center justify-between gap-2">
 					{#if showForgotPassword}
@@ -506,7 +566,7 @@
 				{#if showMagicLinkToggle}
 					<button
 						type="button"
-						class="mt-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+						class="mt-1 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
 						onclick={() => {
 							customMode = 'magic-link';
 							localError = null;

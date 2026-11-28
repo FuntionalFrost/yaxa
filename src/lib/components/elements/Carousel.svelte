@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 	import type { Snippet } from 'svelte';
 
 	export const carouselVariants = tv({
@@ -16,6 +16,18 @@
 		}
 	});
 
+	export interface CarouselSlots {
+		root?: string;
+		empty?: string;
+		viewport?: string;
+		track?: string;
+		slide?: string;
+		controls?: string;
+		arrowBtn?: string;
+		dots?: string;
+		dotBtn?: string;
+	}
+
 	export type CarouselProps<T> = VariantProps<typeof carouselVariants> & {
 		items: T[];
 		currentIndex?: number;
@@ -27,12 +39,14 @@
 		pauseOnHover?: boolean;
 		item?: Snippet<[T, number]>;
 		empty?: Snippet;
+		ui?: CarouselSlots;
 		class?: string;
 	};
 </script>
 
 <script lang="ts" generics="T">
 	import Icon from './Icon.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		items = [],
@@ -45,8 +59,12 @@
 		pauseOnHover = true,
 		item,
 		empty,
+		ui: localUi,
 		class: className = ''
 	}: CarouselProps<T> = $props();
+
+	const getGlobalUi = useComponentUi('carousel');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let isHovered = $state(false);
 	let touchStartX = $state(0);
@@ -107,7 +125,8 @@
 </script>
 
 <div
-	class="{slots.root()} {className}"
+	data-slot="root"
+	class={cn(slots.root(), className, ui?.root)}
 	role="region"
 	aria-roledescription="carousel"
 	aria-label="Image and Card Slider"
@@ -118,7 +137,11 @@
 >
 	{#if items.length === 0}
 		<div
-			class="flex min-h-64 items-center justify-center p-8 text-neutral-500 dark:text-neutral-400"
+			data-slot="empty"
+			class={cn(
+				'flex min-h-64 items-center justify-center p-8 text-neutral-500 dark:text-neutral-400',
+				ui?.empty
+			)}
 		>
 			{#if empty}
 				{@render empty()}
@@ -128,14 +151,19 @@
 		</div>
 	{:else}
 		<!-- Viewport -->
-		<div class="{slots.viewport()} yaxa-carousel-viewport">
+		<div data-slot="viewport" class={cn(slots.viewport(), 'yaxa-carousel-viewport', ui?.viewport)}>
 			<div
-				class="yaxa-carousel-track flex w-full transition-transform duration-500 ease-out"
+				data-slot="track"
+				class={cn(
+					'yaxa-carousel-track flex w-full transition-transform duration-500 ease-out',
+					ui?.track
+				)}
 				style="--yaxa-carousel-offset: -{currentIndex * 100}%;"
 			>
 				{#each items as slide, index (index)}
 					<div
-						class="min-w-full flex-shrink-0"
+						data-slot="slide"
+						class={cn('min-w-full flex-shrink-0', ui?.slide)}
 						role="group"
 						aria-roledescription="slide"
 						aria-label="Slide {index + 1} of {items.length}"
@@ -154,11 +182,12 @@
 
 		<!-- Navigation Arrows -->
 		{#if showArrows && items.length > 1}
-			<div class={slots.controls()}>
+			<div data-slot="controls" class={cn(slots.controls(), ui?.controls)}>
 				<button
 					type="button"
+					data-slot="arrowBtn"
 					onclick={prev}
-					class={slots.arrowBtn()}
+					class={cn(slots.arrowBtn(), ui?.arrowBtn)}
 					aria-label="Previous slide"
 					disabled={!loop && currentIndex === 0}
 				>
@@ -167,8 +196,9 @@
 
 				<button
 					type="button"
+					data-slot="arrowBtn"
 					onclick={next}
-					class={slots.arrowBtn()}
+					class={cn(slots.arrowBtn(), ui?.arrowBtn)}
 					aria-label="Next slide"
 					disabled={!loop && currentIndex === items.length - 1}
 				>
@@ -179,14 +209,19 @@
 
 		<!-- Indicator Dots -->
 		{#if showDots && items.length > 1}
-			<div class={slots.dots()}>
+			<div data-slot="dots" class={cn(slots.dots(), ui?.dots)}>
 				{#each items as slide, index (index)}
 					<button
 						type="button"
+						data-slot="dotBtn"
 						onclick={() => goTo(index)}
-						class="{slots.dotBtn()} {currentIndex === index
-							? 'w-6 bg-primary-600 dark:bg-primary-400'
-							: 'w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600'}"
+						class={cn(
+							slots.dotBtn(),
+							currentIndex === index
+								? 'w-6 bg-primary-600 dark:bg-primary-400'
+								: 'w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600',
+							ui?.dotBtn
+						)}
 						aria-label="Go to slide {index + 1}: {typeof slide === 'object' &&
 						slide &&
 						'title' in slide

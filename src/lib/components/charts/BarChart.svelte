@@ -8,6 +8,13 @@
 		stacked?: boolean;
 	}
 
+	export interface BarChartSlots {
+		root?: string;
+		svg?: string;
+		tooltip?: string;
+		legend?: string;
+	}
+
 	export interface BarChartProps {
 		data: ChartDataPoint[];
 		series: BarSeries[];
@@ -18,11 +25,15 @@
 		showLegend?: boolean;
 		yAxisFormat?: (val: number) => string;
 		xAxisFormat?: (label: string) => string;
+		ui?: BarChartSlots;
 		class?: string;
 	}
 </script>
 
 <script lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	const DEFAULT_COLORS = [
 		'var(--color-chart-1, #ff3e00)',
 		'var(--color-chart-2, #3b82f6)',
@@ -41,8 +52,12 @@
 		showLegend = true,
 		yAxisFormat = (v) => String(v),
 		xAxisFormat = (l) => l,
+		ui: localUi,
 		class: className = ''
 	}: BarChartProps = $props();
+
+	const getGlobalUi = useComponentUi('barChart');
+	let ui = $derived(mergeUi(getGlobalUi() as BarChartSlots | undefined, localUi));
 
 	let hoveredIdx = $state<number | null>(null);
 
@@ -91,11 +106,12 @@
 	}
 </script>
 
-<div class="relative w-full overflow-hidden {className}">
+<div data-slot="root" class={cn('relative w-full overflow-hidden', className, ui?.root)}>
 	<!-- SVG Bar Viewport -->
 	<svg
+		data-slot="svg"
 		viewBox="0 0 {width} {height}"
-		class="h-auto w-full overflow-visible"
+		class={cn('h-auto w-full overflow-visible', ui?.svg)}
 		role="img"
 		aria-label="Interactive Bar Chart"
 	>
@@ -211,7 +227,11 @@
 		{@const activeItem = data[hoveredIdx]}
 		{@const activeX = padding.left + hoveredIdx * groupWidth + groupWidth / 2}
 		<div
-			class="pointer-events-none absolute top-2 rounded-xl border border-neutral-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-xs transition-all dark:border-neutral-800 dark:bg-neutral-900/95"
+			data-slot="tooltip"
+			class={cn(
+				'pointer-events-none absolute top-2 rounded-xl border border-neutral-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-xs transition-all dark:border-neutral-800 dark:bg-neutral-900/95',
+				ui?.tooltip
+			)}
 			style="left: clamp(70px, {(activeX / width) *
 				100}%, calc(100% - 70px)); transform: translateX(-50%);"
 		>
@@ -239,7 +259,11 @@
 	<!-- Legend List -->
 	{#if showLegend && series.length > 0}
 		<div
-			class="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-neutral-600 dark:text-neutral-300"
+			data-slot="legend"
+			class={cn(
+				'mt-3 flex flex-wrap items-center justify-center gap-4 text-xs text-neutral-600 dark:text-neutral-300',
+				ui?.legend
+			)}
 		>
 			{#each series as s, sIdx (`${s.key}-${sIdx}`)}
 				{@const color = s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length]}

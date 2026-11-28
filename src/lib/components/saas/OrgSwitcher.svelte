@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 
 	export interface OrgItem {
 		id: string;
@@ -13,12 +13,24 @@
 		base: 'inline-flex'
 	});
 
+	export interface OrgSwitcherSlots {
+		root?: string;
+		trigger?: string;
+		content?: string;
+		label?: string;
+		list?: string;
+		item?: string;
+		footer?: string;
+		createButton?: string;
+	}
+
 	export type OrgSwitcherProps = VariantProps<typeof orgSwitcherVariants> & {
 		organizations?: OrgItem[];
 		currentOrgId?: string;
 		onselect?: (org: OrgItem) => void;
 		oncreate?: () => void;
 		createLabel?: string;
+		ui?: OrgSwitcherSlots;
 		class?: string;
 	};
 </script>
@@ -28,6 +40,7 @@
 	import Icon from '../elements/Icon.svelte';
 	import Badge from '../elements/Badge.svelte';
 	import Avatar from '../elements/Avatar.svelte';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		organizations = [],
@@ -35,8 +48,12 @@
 		onselect,
 		oncreate,
 		createLabel = 'Create new organization',
+		ui: localUi,
 		class: className = ''
 	}: OrgSwitcherProps = $props();
+
+	const getGlobalUi = useComponentUi('orgSwitcher');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let open = $state(false);
 
@@ -56,10 +73,14 @@
 	}
 </script>
 
-<div class={orgSwitcherVariants({ class: className })}>
+<div data-slot="root" class={cn(orgSwitcherVariants({ class: className }), ui?.root)}>
 	<Popover.Root bind:open>
 		<Popover.Trigger
-			class="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-left text-xs shadow-xs transition-colors hover:bg-neutral-50 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/60"
+			data-slot="trigger"
+			class={cn(
+				'flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-left text-xs shadow-xs transition-colors hover:bg-neutral-50 focus:outline-none dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/60',
+				ui?.trigger
+			)}
 			aria-label="Select organization"
 		>
 			{#if currentOrg}
@@ -84,7 +105,7 @@
 			<Icon
 				name="chevron-down"
 				size="xs"
-				class="text-neutral-400 transition-transform duration-200 {open ? 'rotate-180' : ''}"
+				class={cn('text-neutral-400 transition-transform duration-200', open ? 'rotate-180' : '')}
 			/>
 		</Popover.Trigger>
 
@@ -93,24 +114,37 @@
 				sideOffset={6}
 				collisionPadding={8}
 				align="start"
-				class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900"
+				data-slot="content"
+				class={cn(
+					'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-50 w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-neutral-800 dark:bg-neutral-900',
+					ui?.content
+				)}
 			>
 				<div
-					class="px-2 py-1.5 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase"
+					data-slot="label"
+					class={cn(
+						'px-2 py-1.5 text-[10px] font-semibold tracking-wider text-neutral-400 uppercase',
+						ui?.label
+					)}
 				>
 					Organizations
 				</div>
 
-				<div class="space-y-0.5">
+				<div data-slot="list" class={cn('space-y-0.5', ui?.list)}>
 					{#each organizations as org (org.id)}
 						{@const isSelected = org.id === currentOrg?.id}
 
 						<button
 							type="button"
+							data-slot="item"
 							onclick={() => selectOrg(org)}
-							class="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors {isSelected
-								? 'bg-primary-50 font-semibold text-primary-900 dark:bg-primary-950/60 dark:text-primary-100'
-								: 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60'}"
+							class={cn(
+								'flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors',
+								isSelected
+									? 'bg-primary-50 font-semibold text-primary-900 dark:bg-primary-950/60 dark:text-primary-100'
+									: 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/60',
+								ui?.item
+							)}
 						>
 							<div class="flex items-center gap-2 overflow-hidden">
 								<Avatar alt={org.name} src={org.avatar} size="xs" />
@@ -130,11 +164,18 @@
 				</div>
 
 				{#if oncreate}
-					<div class="mt-1 border-t border-neutral-100 pt-1 dark:border-neutral-800">
+					<div
+						data-slot="footer"
+						class={cn('mt-1 border-t border-neutral-100 pt-1 dark:border-neutral-800', ui?.footer)}
+					>
 						<button
 							type="button"
+							data-slot="createButton"
 							onclick={handleCreate}
-							class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-primary-600 transition-colors hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-950/50"
+							class={cn(
+								'flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-primary-600 transition-colors hover:bg-primary-50 dark:text-primary-400 dark:hover:bg-primary-950/50',
+								ui?.createButton
+							)}
 						>
 							<Icon name="lightning" size="xs" />
 							<span>{createLabel}</span>

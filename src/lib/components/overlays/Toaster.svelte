@@ -1,5 +1,11 @@
 <script module lang="ts">
+	import { cn } from '#lib/utils/cn.js';
 	import type { ToastPosition } from '#lib/composables/useToast.svelte.js';
+
+	export interface ToasterSlots {
+		root?: string;
+		item?: string;
+	}
 
 	export interface ToasterProps {
 		position?: ToastPosition;
@@ -8,6 +14,7 @@
 		duration?: number;
 		closeButton?: boolean;
 		expand?: boolean;
+		ui?: ToasterSlots;
 		class?: string;
 	}
 </script>
@@ -17,14 +24,19 @@
 	import Toast from './Toast.svelte';
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		position = 'top-right',
 		maxToasts = 5,
 		closeButton = true,
+		ui: localUi,
 		class: className = '',
 		...restProps
 	}: ToasterProps = $props();
+
+	const getGlobalUi = useComponentUi('toaster');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let positionClasses = $derived.by(() => {
 		switch (position) {
@@ -55,15 +67,22 @@
 
 {#if visibleToasts.length > 0}
 	<div
-		class="yaxa-toaster pointer-events-none fixed z-[9999] flex max-w-md flex-col gap-2.5 sm:w-full {positionClasses} {className}"
+		data-slot="root"
+		class={cn(
+			'yaxa-toaster pointer-events-none fixed z-[9999] flex max-w-md flex-col gap-2.5 sm:w-full',
+			positionClasses,
+			className,
+			ui?.root
+		)}
 		aria-label="Notifications"
 		data-rich-colors={restProps.richColors ?? true}
 		data-expand={restProps.expand ?? false}
 	>
 		{#each visibleToasts as item (item.id)}
 			<div
+				data-slot="item"
 				transition:fly={{ y: yOffset, duration: 250, easing: cubicOut }}
-				class="pointer-events-auto w-full max-w-sm"
+				class={cn('pointer-events-auto w-full max-w-sm', ui?.item)}
 			>
 				<Toast {item} closable={closeButton} />
 			</div>

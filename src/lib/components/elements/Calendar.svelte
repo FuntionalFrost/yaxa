@@ -10,7 +10,7 @@
 			title: 'text-base font-bold text-neutral-900 dark:text-neutral-100',
 			navGroup: 'flex items-center gap-1.5',
 			weekdayRow:
-				'grid grid-cols-7 border-b border-neutral-200 bg-neutral-50/70 text-center text-[11px] font-semibold tracking-wider text-neutral-500 uppercase dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400',
+				'grid grid-cols-7 border-b border-neutral-200 bg-neutral-50/70 text-center text-[11px] font-semibold tracking-wider text-neutral-600 uppercase dark:border-neutral-800 dark:bg-neutral-950/50 dark:text-neutral-400',
 			weekdayCell: 'py-2',
 			grid: 'divide-y divide-neutral-200/80 dark:divide-neutral-800/80',
 			dayCell:
@@ -330,7 +330,7 @@
 						}}
 						class={cn(
 							slots.dayCell({ class: ui?.dayCell }),
-							!cell.inCurrentMonth && 'bg-neutral-50/40 opacity-50 dark:bg-neutral-950/30',
+							!cell.inCurrentMonth && 'bg-neutral-50/70 dark:bg-neutral-950/40',
 							cell.isSelected &&
 								'bg-primary-50/20 ring-1 ring-primary-500/60 ring-inset dark:bg-primary-950/20'
 						)}
@@ -340,7 +340,9 @@
 								data-slot="dayNumber"
 								class={cn(
 									slots.dayNumber({ class: ui?.dayNumber }),
-									cell.isToday && 'bg-primary-600 font-bold text-white dark:bg-primary-500'
+									!cell.inCurrentMonth && !cell.isToday && 'text-neutral-600 dark:text-neutral-400',
+									cell.isToday &&
+										'bg-primary-600 font-bold text-white dark:bg-primary-600 dark:text-white'
 								)}
 							>
 								{cell.dayNumber}
@@ -363,7 +365,7 @@
 										)}
 									>
 										{#if ev.time}
-											<span class="shrink-0 opacity-75">{ev.time}</span>
+											<span class="shrink-0 font-normal">{ev.time}</span>
 										{/if}
 										<span class="truncate">{ev.title}</span>
 									</button>

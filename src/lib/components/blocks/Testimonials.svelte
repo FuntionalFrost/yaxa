@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv, type VariantProps } from '#lib/utils/cn.js';
+	import { tv, cn, type VariantProps } from '#lib/utils/cn.js';
 
 	export interface TestimonialItem {
 		id: string | number;
@@ -15,6 +15,18 @@
 		base: 'w-full py-12'
 	});
 
+	export interface TestimonialsSlots {
+		root?: string;
+		header?: string;
+		title?: string;
+		description?: string;
+		grid?: string;
+		item?: string;
+		card?: string;
+		quote?: string;
+		author?: string;
+	}
+
 	export type TestimonialsProps = VariantProps<typeof testimonialsVariants> & {
 		title?: string;
 		description?: string;
@@ -22,6 +34,7 @@
 		items?: TestimonialItem[];
 		columns?: 1 | 2 | 3;
 		interactive?: boolean;
+		ui?: TestimonialsSlots;
 		class?: string;
 	};
 </script>
@@ -33,6 +46,7 @@
 	import Avatar from '../elements/Avatar.svelte';
 	import { springTilt } from '../../actions/springTilt';
 	import { staggerFly } from '../../motion/transitions';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		title = 'Loved by solo founders & engineering teams',
@@ -41,8 +55,12 @@
 		items = [],
 		columns = 3,
 		interactive = true,
+		ui: localUi,
 		class: className = ''
 	}: TestimonialsProps = $props();
+
+	const getGlobalUi = useComponentUi('testimonials');
+	let ui = $derived(mergeUi(getGlobalUi() as TestimonialsSlots | undefined, localUi));
 
 	let gridCols = $derived(
 		columns === 1
@@ -53,9 +71,9 @@
 	);
 </script>
 
-<section class={testimonialsVariants({ class: className })}>
+<section data-slot="root" class={cn(testimonialsVariants({ class: className }), ui?.root)}>
 	{#if title || description || badge}
-		<div class="mb-10 space-y-3 text-center">
+		<div data-slot="header" class={cn('mb-10 space-y-3 text-center', ui?.header)}>
 			{#if badge}
 				<div class="inline-flex">
 					<Badge variant="subtle" color="primary" size="sm">
@@ -66,29 +84,43 @@
 
 			{#if title}
 				<h2
-					class="text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-white"
+					data-slot="title"
+					class={cn(
+						'text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl dark:text-white',
+						ui?.title
+					)}
 				>
 					{title}
 				</h2>
 			{/if}
 
 			{#if description}
-				<p class="mx-auto max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+				<p
+					data-slot="description"
+					class={cn(
+						'mx-auto max-w-2xl text-sm text-neutral-600 dark:text-neutral-400',
+						ui?.description
+					)}
+				>
 					{description}
 				</p>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="grid gap-6 {gridCols}">
+	<div data-slot="grid" class={cn('grid gap-6', gridCols, ui?.grid)}>
 		{#each items as item, idx (item.id)}
 			<div
+				data-slot="item"
 				in:staggerFly={{ index: idx, y: 20, duration: 300 }}
 				use:springTilt={{ disabled: !interactive, max: 6, scale: 1.01 }}
-				class="h-full"
+				class={cn('h-full', ui?.item)}
 			>
 				<Card
-					class="flex h-full flex-col justify-between p-6 transition-all duration-200 hover:shadow-lg dark:hover:border-neutral-700"
+					class={cn(
+						'flex h-full flex-col justify-between p-6 transition-all duration-200 hover:shadow-lg dark:hover:border-neutral-700',
+						ui?.card
+					)}
 				>
 					<div>
 						<!-- Star Rating -->
@@ -102,7 +134,11 @@
 
 						<!-- Quote Text -->
 						<blockquote
-							class="text-sm leading-relaxed text-neutral-700 italic dark:text-neutral-300"
+							data-slot="quote"
+							class={cn(
+								'text-sm leading-relaxed text-neutral-700 italic dark:text-neutral-300',
+								ui?.quote
+							)}
 						>
 							"{item.quote}"
 						</blockquote>
@@ -110,7 +146,11 @@
 
 					<!-- Author Info -->
 					<div
-						class="mt-6 flex items-center gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800"
+						data-slot="author"
+						class={cn(
+							'mt-6 flex items-center gap-3 border-t border-neutral-100 pt-4 dark:border-neutral-800',
+							ui?.author
+						)}
 					>
 						<Avatar src={item.avatar} alt={item.author} size="sm" />
 

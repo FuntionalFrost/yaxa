@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { tv } from '#lib/utils/cn.js';
+	import { tv, cn } from '#lib/utils/cn.js';
 	import type { Component, Snippet } from 'svelte';
 
 	export const iconVariants = tv({
@@ -21,10 +21,15 @@
 	export type IconSource =
 		string | Component<{ class?: string; size?: string | number; [key: string]: any }>;
 
+	export interface IconSlots {
+		root?: string;
+	}
+
 	export interface IconProps {
 		name?: IconSource;
 		icon?: IconSource;
 		size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
+		ui?: IconSlots;
 		class?: string;
 		children?: Snippet;
 		[key: string]: unknown;
@@ -32,19 +37,32 @@
 </script>
 
 <script lang="ts">
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
+
 	let {
 		name,
 		icon,
 		size = 'md',
+		ui: localUi,
 		class: className = '',
 		children,
 		...restProps
 	}: IconProps = $props();
 
+	const getGlobalUi = useComponentUi('icon');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
+
 	let classes = $derived(
 		typeof size === 'number'
-			? `inline-flex shrink-0 items-center justify-center w-[${size}px] h-[${size}px] ${className}`
-			: iconVariants({ size: size as 'xs' | 'sm' | 'md' | 'lg' | 'xl', class: className })
+			? cn(
+					`inline-flex shrink-0 items-center justify-center w-[${size}px] h-[${size}px]`,
+					className,
+					ui?.root
+				)
+			: cn(
+					iconVariants({ size: size as 'xs' | 'sm' | 'md' | 'lg' | 'xl', class: className }),
+					ui?.root
+				)
 	);
 
 	let IconComponent = $derived.by(() => {
@@ -253,18 +271,32 @@
 </script>
 
 {#if children}
-	<span class={classes}>
+	<span data-slot="root" class={classes} {...restProps}>
 		{@render children()}
 	</span>
 {:else if IconComponent}
 	{@const RenderIcon = IconComponent}
-	<RenderIcon class={classes} {...restProps} />
+	<RenderIcon data-slot="root" class={classes} {...restProps} />
 {:else if resolvedIconName && builtInIcons[resolvedIconName]}
-	<svg class={classes} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...restProps}>
+	<svg
+		data-slot="root"
+		class={classes}
+		viewBox="0 0 24 24"
+		fill="none"
+		aria-hidden="true"
+		{...restProps}
+	>
 		{@html builtInIcons[resolvedIconName]}
 	</svg>
 {:else}
-	<svg class={classes} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...restProps}>
+	<svg
+		data-slot="root"
+		class={classes}
+		viewBox="0 0 24 24"
+		fill="none"
+		aria-hidden="true"
+		{...restProps}
+	>
 		<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" />
 	</svg>
 {/if}

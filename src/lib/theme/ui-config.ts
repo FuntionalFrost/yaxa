@@ -1,7 +1,19 @@
 import { getContext, setContext } from 'svelte';
 import { cn } from '#lib/utils/cn.js';
 
+import type { AiChatSlots } from '#lib/components/ai/AiChat.svelte';
+import type { AiThoughtSlots } from '#lib/components/ai/AiThought.svelte';
+import type { AiToolCallSlots } from '#lib/components/ai/AiToolCall.svelte';
+import type { PromptBarSlots } from '#lib/components/ai/PromptBar.svelte';
+
+import type { FAQSlots } from '#lib/components/blocks/FAQ.svelte';
+import type { FeatureGridSlots } from '#lib/components/blocks/FeatureGrid.svelte';
+import type { TestimonialsSlots } from '#lib/components/blocks/Testimonials.svelte';
+
 import type { AreaChartSlots } from '#lib/components/charts/AreaChart.svelte';
+import type { BarChartSlots } from '#lib/components/charts/BarChart.svelte';
+import type { DonutChartSlots } from '#lib/components/charts/DonutChart.svelte';
+import type { LineChartSlots } from '#lib/components/charts/LineChart.svelte';
 import type { RadarChartSlots } from '#lib/components/charts/RadarChart.svelte';
 import type { SparklineSlots } from '#lib/components/charts/Sparkline.svelte';
 
@@ -17,15 +29,30 @@ import type { BadgeSlots } from '#lib/components/elements/Badge.svelte';
 import type { ButtonSlots } from '#lib/components/elements/Button.svelte';
 import type { ButtonGroupSlots } from '#lib/components/elements/ButtonGroup.svelte';
 import type { CalendarSlots } from '#lib/components/elements/Calendar.svelte';
+import type { CarouselSlots } from '#lib/components/elements/Carousel.svelte';
+import type { ChipSlots } from '#lib/components/elements/Chip.svelte';
+import type { CodeBlockSlots } from '#lib/components/elements/CodeBlock.svelte';
+import type { CodeDiffSlots } from '#lib/components/elements/CodeDiff.svelte';
 import type { CopyButtonSlots } from '#lib/components/elements/CopyButton.svelte';
 import type { DataTableSlots } from '#lib/components/elements/DataTable.svelte';
 import type { EmptyStateSlots } from '#lib/components/elements/EmptyState.svelte';
+import type { IconSlots } from '#lib/components/elements/Icon.svelte';
 import type { KanbanBoardSlots } from '#lib/components/elements/KanbanBoard.svelte';
+import type { KbdSlots } from '#lib/components/elements/Kbd.svelte';
+import type { LinkSlots } from '#lib/components/elements/Link.svelte';
+import type { LogoSlots } from '#lib/components/elements/Logo.svelte';
 import type { MarqueeSlots } from '#lib/components/elements/Marquee.svelte';
+import type { MeterSlots } from '#lib/components/elements/Meter.svelte';
 import type { MetricCardSlots } from '#lib/components/elements/MetricCard.svelte';
 import type { ProgressSlots } from '#lib/components/elements/Progress.svelte';
 import type { ScrollAreaSlots } from '#lib/components/elements/ScrollArea.svelte';
+import type { SkeletonSlots } from '#lib/components/elements/Skeleton.svelte';
+import type { SortableListSlots } from '#lib/components/elements/SortableList.svelte';
 import type { SpinnerSlots } from '#lib/components/elements/Spinner.svelte';
+import type { TerminalSlots } from '#lib/components/elements/Terminal.svelte';
+import type { TimelineSlots } from '#lib/components/elements/Timeline.svelte';
+import type { TreeSlots } from '#lib/components/elements/Tree.svelte';
+import type { VirtualListSlots } from '#lib/components/elements/VirtualList.svelte';
 
 import type { CheckboxSlots } from '#lib/components/forms/Checkbox.svelte';
 import type { ColorPickerSlots } from '#lib/components/forms/ColorPicker.svelte';
@@ -66,6 +93,8 @@ import type { PaginationSlots } from '#lib/components/navigation/Pagination.svel
 import type { StepperSlots } from '#lib/components/navigation/Stepper.svelte';
 import type { TabsSlots } from '#lib/components/navigation/Tabs.svelte';
 
+import type { LegalDocumentSlots } from '#lib/components/legal/LegalDocument.svelte';
+
 import type { AccordionSlots } from '#lib/components/overlays/Accordion.svelte';
 import type { ActionBarSlots } from '#lib/components/overlays/ActionBar.svelte';
 import type { AlertSlots } from '#lib/components/overlays/Alert.svelte';
@@ -73,11 +102,28 @@ import type { BannerSlots } from '#lib/components/overlays/Banner.svelte';
 import type { ContextMenuSlots } from '#lib/components/overlays/ContextMenu.svelte';
 import type { DrawerSlots } from '#lib/components/overlays/Drawer.svelte';
 import type { ModalSlots } from '#lib/components/overlays/Modal.svelte';
+import type { NotificationCenterSlots } from '#lib/components/overlays/NotificationCenter.svelte';
 import type { PopoverSlots } from '#lib/components/overlays/Popover.svelte';
 import type { SlideoverSlots } from '#lib/components/overlays/Slideover.svelte';
 import type { ToastSlots } from '#lib/components/overlays/Toast.svelte';
+import type { ToasterSlots } from '#lib/components/overlays/Toaster.svelte';
 import type { TooltipSlots } from '#lib/components/overlays/Tooltip.svelte';
 import type { TourSlots } from '#lib/components/overlays/Tour.svelte';
+
+import type { AuthCardSlots } from '#lib/components/saas/AuthCard.svelte';
+import type { GateSlots } from '#lib/components/saas/Gate.svelte';
+import type { OrgSwitcherSlots } from '#lib/components/saas/OrgSwitcher.svelte';
+import type { PasskeyUiSlots } from '#lib/components/saas/PasskeyUI.svelte';
+import type { PricingCardSlots } from '#lib/components/saas/PricingCard.svelte';
+import type { PricingTableSlots } from '#lib/components/saas/PricingTable.svelte';
+import type { ResetPasswordCardSlots } from '#lib/components/saas/ResetPasswordCard.svelte';
+import type { SignInCardSlots } from '#lib/components/saas/SignInCard.svelte';
+import type { SignUpCardSlots } from '#lib/components/saas/SignUpCard.svelte';
+import type { SubscriptionCardSlots } from '#lib/components/saas/SubscriptionCard.svelte';
+import type { TwoFactorModalSlots } from '#lib/components/saas/TwoFactorModal.svelte';
+import type { UserMenuSlots } from '#lib/components/saas/UserMenu.svelte';
+
+import type { ThemeStudioSlots } from '#lib/components/theme/ThemeStudio.svelte';
 
 export type UiSlotMap = Record<string, string | undefined>;
 
@@ -85,6 +131,17 @@ export type UiSlotMap = Record<string, string | undefined>;
  * Global component slot class defaults, passed to `<YaxaApp ui={...}>` or `setYaxaUiConfig(...)`.
  */
 export interface YaxaUiConfig {
+	// AI
+	aiChat?: AiChatSlots;
+	aiThought?: AiThoughtSlots;
+	aiToolCall?: AiToolCallSlots;
+	promptBar?: PromptBarSlots;
+
+	// Blocks
+	faq?: FAQSlots;
+	featureGrid?: FeatureGridSlots;
+	testimonials?: TestimonialsSlots;
+
 	// Elements
 	avatar?: AvatarSlots;
 	avatarGroup?: AvatarGroupSlots;
@@ -92,15 +149,30 @@ export interface YaxaUiConfig {
 	button?: ButtonSlots;
 	buttonGroup?: ButtonGroupSlots;
 	calendar?: Partial<Record<CalendarSlots, string>>;
+	carousel?: CarouselSlots;
+	chip?: ChipSlots;
+	codeBlock?: CodeBlockSlots;
+	codeDiff?: CodeDiffSlots;
 	copyButton?: Partial<Record<CopyButtonSlots, string>>;
 	dataTable?: DataTableSlots;
 	emptyState?: EmptyStateSlots;
+	icon?: IconSlots;
 	kanbanBoard?: Partial<Record<KanbanBoardSlots, string>>;
+	kbd?: KbdSlots;
+	link?: LinkSlots;
+	logo?: LogoSlots;
 	marquee?: Partial<Record<MarqueeSlots, string>>;
+	meter?: MeterSlots;
 	metricCard?: MetricCardSlots;
 	progress?: ProgressSlots;
 	scrollArea?: Partial<Record<ScrollAreaSlots, string>>;
+	skeleton?: SkeletonSlots;
+	sortableList?: SortableListSlots;
 	spinner?: SpinnerSlots;
+	terminal?: TerminalSlots;
+	timeline?: TimelineSlots;
+	tree?: TreeSlots;
+	virtualList?: VirtualListSlots;
 
 	// Forms
 	checkbox?: CheckboxSlots;
@@ -152,9 +224,11 @@ export interface YaxaUiConfig {
 	contextMenu?: ContextMenuSlots;
 	drawer?: DrawerSlots;
 	modal?: ModalSlots;
+	notificationCenter?: NotificationCenterSlots;
 	popover?: PopoverSlots;
 	slideover?: SlideoverSlots;
 	toast?: ToastSlots;
+	toaster?: ToasterSlots;
 	tooltip?: TooltipSlots;
 	tour?: Partial<Record<TourSlots, string>>;
 
@@ -167,8 +241,29 @@ export interface YaxaUiConfig {
 
 	// Charts
 	areaChart?: Partial<Record<AreaChartSlots, string>>;
+	barChart?: BarChartSlots;
+	donutChart?: DonutChartSlots;
+	lineChart?: LineChartSlots;
 	radarChart?: Partial<Record<RadarChartSlots, string>>;
 	sparkline?: Partial<Record<SparklineSlots, string>>;
+
+	// SaaS
+	authCard?: AuthCardSlots;
+	gate?: GateSlots;
+	orgSwitcher?: OrgSwitcherSlots;
+	passkeyUI?: PasskeyUiSlots;
+	pricingCard?: PricingCardSlots;
+	pricingTable?: PricingTableSlots;
+	resetPasswordCard?: ResetPasswordCardSlots;
+	signInCard?: SignInCardSlots;
+	signUpCard?: SignUpCardSlots;
+	subscriptionCard?: SubscriptionCardSlots;
+	twoFactorModal?: TwoFactorModalSlots;
+	userMenu?: UserMenuSlots;
+
+	// Legal & Theme
+	legalDocument?: LegalDocumentSlots;
+	themeStudio?: ThemeStudioSlots;
 
 	[componentName: string]: object | undefined;
 }

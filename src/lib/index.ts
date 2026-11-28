@@ -12,16 +12,19 @@ export type { AvatarProps, AvatarSlots } from './components/elements/Avatar.svel
 export { default as AvatarGroup } from './components/elements/AvatarGroup.svelte';
 export type { AvatarGroupProps, AvatarGroupSlots } from './components/elements/AvatarGroup.svelte';
 export { default as Kbd } from './components/elements/Kbd.svelte';
+export type { KbdProps, KbdSlots } from './components/elements/Kbd.svelte';
 export { default as Icon, iconVariants } from './components/elements/Icon.svelte';
-export type { IconProps, IconSource } from './components/elements/Icon.svelte';
+export type { IconProps, IconSlots, IconSource } from './components/elements/Icon.svelte';
 export { default as Spinner } from './components/elements/Spinner.svelte';
 export type { SpinnerProps, SpinnerSlots } from './components/elements/Spinner.svelte';
 export { default as Progress } from './components/elements/Progress.svelte';
 export type { ProgressProps, ProgressSlots } from './components/elements/Progress.svelte';
 export { default as Skeleton, skeletonVariants } from './components/elements/Skeleton.svelte';
-export type { SkeletonProps } from './components/elements/Skeleton.svelte';
+export type { SkeletonProps, SkeletonSlots } from './components/elements/Skeleton.svelte';
 export { default as Link } from './components/elements/Link.svelte';
+export type { LinkProps, LinkSlots } from './components/elements/Link.svelte';
 export { default as Logo } from './components/elements/Logo.svelte';
+export type { LogoProps, LogoSlots } from './components/elements/Logo.svelte';
 export { default as DataTable } from './components/elements/DataTable.svelte';
 export type {
 	Column,
@@ -29,14 +32,17 @@ export type {
 	DataTableSlots
 } from './components/elements/DataTable.svelte';
 export { default as Chip } from './components/elements/Chip.svelte';
+export type { ChipProps, ChipSlots } from './components/elements/Chip.svelte';
 export { default as Meter } from './components/elements/Meter.svelte';
+export type { MeterProps, MeterSlots } from './components/elements/Meter.svelte';
 export { default as MetricCard } from './components/elements/MetricCard.svelte';
 export type { MetricCardProps, MetricCardSlots } from './components/elements/MetricCard.svelte';
 export { default as CodeBlock, tokenizeCode } from './components/elements/CodeBlock.svelte';
-export type { CodeBlockProps } from './components/elements/CodeBlock.svelte';
+export type { CodeBlockProps, CodeBlockSlots } from './components/elements/CodeBlock.svelte';
 export { default as CodeDiff, computeDiff } from './components/elements/CodeDiff.svelte';
 export type {
 	CodeDiffProps,
+	CodeDiffSlots,
 	DiffViewMode,
 	DiffLineType,
 	UnifiedDiffLine,
@@ -44,22 +50,33 @@ export type {
 	SplitDiffSide
 } from './components/elements/CodeDiff.svelte';
 export { default as SortableList } from './components/elements/SortableList.svelte';
-export type { SortableListProps } from './components/elements/SortableList.svelte';
+export type {
+	SortableListProps,
+	SortableListSlots
+} from './components/elements/SortableList.svelte';
 export { default as EmptyState, emptyStateVariants } from './components/elements/EmptyState.svelte';
 export type { EmptyStateProps, EmptyStateSlots } from './components/elements/EmptyState.svelte';
 export { default as Timeline, timelineVariants } from './components/elements/Timeline.svelte';
-export type { TimelineProps, TimelineItem } from './components/elements/Timeline.svelte';
+export type {
+	TimelineProps,
+	TimelineSlots,
+	TimelineItem
+} from './components/elements/Timeline.svelte';
 export { default as Tree, treeVariants } from './components/elements/Tree.svelte';
-export type { TreeProps, TreeNode } from './components/elements/Tree.svelte';
+export type { TreeProps, TreeSlots, TreeNode } from './components/elements/Tree.svelte';
 export { default as Terminal, terminalVariants } from './components/elements/Terminal.svelte';
-export type { TerminalProps, TerminalLine } from './components/elements/Terminal.svelte';
+export type {
+	TerminalProps,
+	TerminalSlots,
+	TerminalLine
+} from './components/elements/Terminal.svelte';
 export {
 	default as VirtualList,
 	virtualListVariants
 } from './components/elements/VirtualList.svelte';
-export type { VirtualListProps } from './components/elements/VirtualList.svelte';
+export type { VirtualListProps, VirtualListSlots } from './components/elements/VirtualList.svelte';
 export { default as Carousel, carouselVariants } from './components/elements/Carousel.svelte';
-export type { CarouselProps } from './components/elements/Carousel.svelte';
+export type { CarouselProps, CarouselSlots } from './components/elements/Carousel.svelte';
 export {
 	default as KanbanBoard,
 	kanbanBoardVariants
@@ -108,16 +125,25 @@ export type {
 export { default as AiChat } from './components/ai/AiChat.svelte';
 export type {
 	AiChatProps,
+	AiChatSlots,
 	AiMessage,
 	AiMessageThought,
 	AiMessageTool
 } from './components/ai/AiChat.svelte';
 export { default as PromptBar } from './components/ai/PromptBar.svelte';
-export type { PromptBarProps, SlashCommand } from './components/ai/PromptBar.svelte';
+export type {
+	PromptBarProps,
+	PromptBarSlots,
+	SlashCommand
+} from './components/ai/PromptBar.svelte';
 export { default as AiThought } from './components/ai/AiThought.svelte';
-export type { AiThoughtProps } from './components/ai/AiThought.svelte';
+export type { AiThoughtProps, AiThoughtSlots } from './components/ai/AiThought.svelte';
 export { default as AiToolCall } from './components/ai/AiToolCall.svelte';
-export type { AiToolCallProps, ToolCallStatus } from './components/ai/AiToolCall.svelte';
+export type {
+	AiToolCallProps,
+	AiToolCallSlots,
+	ToolCallStatus
+} from './components/ai/AiToolCall.svelte';
 export { useAiChat } from './components/ai/useAiChat.svelte';
 export type { UseAiChatOptions, UseAiChatReturn } from './components/ai/useAiChat.svelte';
 
@@ -125,13 +151,18 @@ export type { UseAiChatOptions, UseAiChatReturn } from './components/ai/useAiCha
 export { default as LineChart } from './components/charts/LineChart.svelte';
 export type {
 	LineChartProps,
+	LineChartSlots,
 	LineSeries,
 	ChartDataPoint
 } from './components/charts/LineChart.svelte';
 export { default as BarChart } from './components/charts/BarChart.svelte';
-export type { BarChartProps, BarSeries } from './components/charts/BarChart.svelte';
+export type { BarChartProps, BarChartSlots, BarSeries } from './components/charts/BarChart.svelte';
 export { default as DonutChart } from './components/charts/DonutChart.svelte';
-export type { DonutChartProps, DonutDataItem } from './components/charts/DonutChart.svelte';
+export type {
+	DonutChartProps,
+	DonutChartSlots,
+	DonutDataItem
+} from './components/charts/DonutChart.svelte';
 export { default as Sparkline, sparklineVariants } from './components/charts/Sparkline.svelte';
 export type {
 	SparklineProps,
@@ -324,12 +355,13 @@ export {
 } from './components/overlays/NotificationCenter.svelte';
 export type {
 	NotificationCenterProps,
+	NotificationCenterSlots,
 	NotificationItem
 } from './components/overlays/NotificationCenter.svelte';
 export { default as Toast, toastVariants } from './components/overlays/Toast.svelte';
 export type { ToastProps, ToastSlots } from './components/overlays/Toast.svelte';
 export { default as Toaster } from './components/overlays/Toaster.svelte';
-export type { ToasterProps } from './components/overlays/Toaster.svelte';
+export type { ToasterProps, ToasterSlots } from './components/overlays/Toaster.svelte';
 export { default as ActionBar, actionBarVariants } from './components/overlays/ActionBar.svelte';
 export type { ActionBarProps, ActionBarSlots } from './components/overlays/ActionBar.svelte';
 export { default as Banner, bannerVariants } from './components/overlays/Banner.svelte';
@@ -415,7 +447,7 @@ export type {
 
 // Theming & Theme Studio
 export { default as ThemeStudio } from './components/theme/ThemeStudio.svelte';
-export type { ThemeStudioProps } from './components/theme/ThemeStudio.svelte';
+export type { ThemeStudioProps, ThemeStudioSlots } from './components/theme/ThemeStudio.svelte';
 export {
 	theme,
 	themeInitScript,
@@ -452,7 +484,8 @@ export { default as LegalDocument } from './components/legal/LegalDocument.svelt
 export type {
 	LegalDocumentType,
 	LegalClause,
-	LegalDocumentProps
+	LegalDocumentProps,
+	LegalDocumentSlots
 } from './components/legal/LegalDocument.svelte';
 export { defineSiteConfig, computeProjectBadge, DEFAULT_SITE_CONFIG } from './site/config';
 export type {
@@ -509,13 +542,24 @@ export type { YaxaPluginOptions } from './vite/index';
 
 // SaaS Suite: UI Components & Composables (Pure UI & Context Runes)
 export { default as Gate } from './components/saas/Gate.svelte';
-export type { GateProps } from './components/saas/Gate.svelte';
+export type { GateProps, GateSlots } from './components/saas/Gate.svelte';
 export { default as UserMenu } from './components/saas/UserMenu.svelte';
+export type { UserMenuProps, UserMenuSlots } from './components/saas/UserMenu.svelte';
 export { default as OrgSwitcher, orgSwitcherVariants } from './components/saas/OrgSwitcher.svelte';
-export type { OrgSwitcherProps, OrgItem } from './components/saas/OrgSwitcher.svelte';
+export type {
+	OrgSwitcherProps,
+	OrgSwitcherSlots,
+	OrgItem
+} from './components/saas/OrgSwitcher.svelte';
 export { default as PricingCard } from './components/saas/PricingCard.svelte';
+export type { PricingCardProps, PricingCardSlots } from './components/saas/PricingCard.svelte';
 export { default as PricingTable } from './components/saas/PricingTable.svelte';
+export type { PricingTableProps, PricingTableSlots } from './components/saas/PricingTable.svelte';
 export { default as SubscriptionCard } from './components/saas/SubscriptionCard.svelte';
+export type {
+	SubscriptionCardProps,
+	SubscriptionCardSlots
+} from './components/saas/SubscriptionCard.svelte';
 export { useGate } from './composables/useGate.svelte';
 export type { UseGateOptions } from './composables/useGate.svelte';
 export {
@@ -541,14 +585,22 @@ export {
 	default as Testimonials,
 	testimonialsVariants
 } from './components/blocks/Testimonials.svelte';
-export type { TestimonialsProps, TestimonialItem } from './components/blocks/Testimonials.svelte';
+export type {
+	TestimonialsProps,
+	TestimonialsSlots,
+	TestimonialItem
+} from './components/blocks/Testimonials.svelte';
 export { default as FAQ, faqVariants } from './components/blocks/FAQ.svelte';
-export type { FAQProps, FAQItem } from './components/blocks/FAQ.svelte';
+export type { FAQProps, FAQSlots, FAQItem } from './components/blocks/FAQ.svelte';
 export {
 	default as FeatureGrid,
 	featureGridVariants
 } from './components/blocks/FeatureGrid.svelte';
-export type { FeatureGridProps, FeatureItem } from './components/blocks/FeatureGrid.svelte';
+export type {
+	FeatureGridProps,
+	FeatureGridSlots,
+	FeatureItem
+} from './components/blocks/FeatureGrid.svelte';
 
 // Docs & Content Primitives (Prose Callouts, Synced CodeGroups, Step Guides, Markdown & Collapsible)
 export {

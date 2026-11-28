@@ -148,7 +148,7 @@
 					{#if step.description}
 						<div
 							data-slot="description"
-							class={cn('text-[11px] text-neutral-400 dark:text-neutral-500', ui?.description)}
+							class={cn('text-[11px] text-neutral-600 dark:text-neutral-400', ui?.description)}
 						>
 							{step.description}
 						</div>

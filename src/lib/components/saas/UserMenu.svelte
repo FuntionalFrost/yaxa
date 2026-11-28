@@ -1,19 +1,37 @@
-<script lang="ts">
-	import Avatar from '../elements/Avatar.svelte';
-	import Badge from '../elements/Badge.svelte';
-	import Icon from '../elements/Icon.svelte';
-	import DropdownMenu, { type MenuItem } from '../navigation/DropdownMenu.svelte';
-	import { useYaxa, type AuthUserContext } from '../../site/context';
+<script module lang="ts">
+	import { cn } from '#lib/utils/cn.js';
+	import type { AuthUserContext } from '#lib/site/context.js';
 
-	interface Props {
+	export interface UserMenuSlots {
+		root?: string;
+		trigger?: string;
+		info?: string;
+		name?: string;
+		email?: string;
+		content?: string;
+		item?: string;
+		separator?: string;
+	}
+
+	export interface UserMenuProps {
 		user?: AuthUserContext | null;
 		tier?: string;
 		dashboardUrl?: string;
 		settingsUrl?: string;
 		billingUrl?: string;
+		ui?: UserMenuSlots;
 		class?: string;
 		onsignout?: () => void | Promise<void>;
 	}
+</script>
+
+<script lang="ts">
+	import Avatar from '../elements/Avatar.svelte';
+	import Badge from '../elements/Badge.svelte';
+	import Icon from '../elements/Icon.svelte';
+	import DropdownMenu, { type MenuItem } from '../navigation/DropdownMenu.svelte';
+	import { useYaxa } from '#lib/site/context.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		user: propUser,
@@ -21,9 +39,13 @@
 		dashboardUrl = '/dashboard',
 		settingsUrl = '/settings',
 		billingUrl = '/billing',
+		ui: localUi,
 		class: className = '',
 		onsignout
-	}: Props = $props();
+	}: UserMenuProps = $props();
+
+	const getGlobalUi = useComponentUi('userMenu');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	const yaxa = useYaxa();
 
@@ -105,19 +127,28 @@
 			size="sm"
 			class="border border-zinc-200 shadow-xs dark:border-zinc-700"
 		/>
-		<div class="hidden text-left sm:block">
-			<div class="flex items-center gap-2">
-				<span class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+		<span data-slot="info" class={cn('hidden text-left sm:block', ui?.info)}>
+			<span class="flex items-center gap-2">
+				<span
+					data-slot="name"
+					class={cn('text-xs font-semibold text-zinc-900 dark:text-zinc-100', ui?.name)}
+				>
 					{currentUser?.name || 'User'}
 				</span>
 				<Badge color="primary" variant="subtle" size="xs">
 					{tier.toUpperCase()}
 				</Badge>
-			</div>
-			<span class="block max-w-[140px] truncate text-[11px] text-zinc-500 dark:text-zinc-400">
+			</span>
+			<span
+				data-slot="email"
+				class={cn(
+					'block max-w-[140px] truncate text-[11px] text-zinc-500 dark:text-zinc-400',
+					ui?.email
+				)}
+			>
 				{currentUser?.email || ''}
 			</span>
-		</div>
+		</span>
 		<Icon
 			name="chevron-down"
 			class="hidden h-3.5 w-3.5 text-zinc-400 transition-transform group-hover:text-zinc-600 sm:block dark:group-hover:text-zinc-200"
@@ -125,6 +156,15 @@
 	</span>
 {/snippet}
 
-<div class="relative inline-flex items-center {className}">
-	<DropdownMenu items={menuItems} trigger={customTrigger} />
+<div data-slot="root" class={cn('relative inline-flex items-center', className, ui?.root)}>
+	<DropdownMenu
+		items={menuItems}
+		trigger={customTrigger}
+		ui={{
+			trigger: ui?.trigger,
+			content: ui?.content,
+			item: ui?.item,
+			separator: ui?.separator
+		}}
+	/>
 </div>

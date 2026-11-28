@@ -10,6 +10,18 @@
 		content?: string;
 	}
 
+	export interface LegalDocumentSlots {
+		root?: string;
+		header?: string;
+		title?: string;
+		description?: string;
+		meta?: string;
+		layout?: string;
+		toc?: string;
+		content?: string;
+		section?: string;
+	}
+
 	export interface LegalDocumentProps {
 		type: LegalDocumentType;
 		config?: SiteConfig;
@@ -17,6 +29,7 @@
 		title?: string;
 		description?: string;
 		customClauses?: LegalClause[];
+		ui?: LegalDocumentSlots;
 		class?: string;
 		children?: Snippet;
 	}
@@ -24,6 +37,8 @@
 
 <script lang="ts">
 	import { useYaxa } from '#lib/site/context.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 	import Container from '../layout/Container.svelte';
 	import Badge from '../elements/Badge.svelte';
 	import Icon from '../elements/Icon.svelte';
@@ -35,9 +50,13 @@
 		title,
 		description,
 		customClauses = [],
+		ui: localUi,
 		class: className = '',
 		children
 	}: LegalDocumentProps = $props();
+
+	const getGlobalUi = useComponentUi('legalDocument');
+	let ui = $derived(mergeUi(getGlobalUi() as LegalDocumentSlots | undefined, localUi));
 
 	const yaxa = useYaxa();
 	let currentConfig = $derived(config || yaxa.config);
@@ -307,9 +326,12 @@
 	let allSections = $derived([...defaultSections, ...customClauses]);
 </script>
 
-<Container size="lg" class="py-12 md:py-20 {className}">
+<Container size="lg" class={cn('py-12 md:py-20', className, ui?.root)}>
 	<!-- Header -->
-	<div class="mb-12 border-b border-neutral-200 pb-8 dark:border-neutral-800">
+	<div
+		data-slot="header"
+		class={cn('mb-12 border-b border-neutral-200 pb-8 dark:border-neutral-800', ui?.header)}
+	>
 		<div class="mb-4 flex flex-wrap items-center gap-3">
 			<Badge color="primary" variant="soft" size="sm">Legal & Compliance</Badge>
 			{#if isEu}
@@ -324,17 +346,28 @@
 		</div>
 
 		<h1
-			class="text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl lg:text-5xl dark:text-white"
+			data-slot="title"
+			class={cn(
+				'text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl lg:text-5xl dark:text-white',
+				ui?.title
+			)}
 		>
 			{docTitle}
 		</h1>
 
-		<p class="mt-4 max-w-3xl text-lg text-neutral-600 dark:text-neutral-300">
+		<p
+			data-slot="description"
+			class={cn('mt-4 max-w-3xl text-lg text-neutral-600 dark:text-neutral-300', ui?.description)}
+		>
 			{docDescription}
 		</p>
 
 		<div
-			class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-neutral-500 dark:text-neutral-400"
+			data-slot="meta"
+			class={cn(
+				'mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-neutral-500 dark:text-neutral-400',
+				ui?.meta
+			)}
 		>
 			<span class="inline-flex items-center gap-1.5">
 				<Icon name="info" size="xs" />
@@ -375,9 +408,9 @@
 	</div>
 
 	<!-- Main Grid: Sidebar Table of Contents + Document Content -->
-	<div class="grid grid-cols-1 gap-12 lg:grid-cols-4">
+	<div data-slot="layout" class={cn('grid grid-cols-1 gap-12 lg:grid-cols-4', ui?.layout)}>
 		<!-- Table of Contents Sidebar -->
-		<aside class="hidden lg:col-span-1 lg:block">
+		<aside data-slot="toc" class={cn('hidden lg:col-span-1 lg:block', ui?.toc)}>
 			<div
 				class="sticky top-24 space-y-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/40"
 			>
@@ -400,11 +433,15 @@
 		</aside>
 
 		<!-- Content Column -->
-		<div class="space-y-12 lg:col-span-3">
+		<div data-slot="content" class={cn('space-y-12 lg:col-span-3', ui?.content)}>
 			{#each allSections as sec, i (`${i}-${sec.id}`)}
 				<section
+					data-slot="section"
 					id={sec.id}
-					class="scroll-mt-24 space-y-4 border-b border-neutral-100 pb-10 last:border-0 dark:border-neutral-900"
+					class={cn(
+						'scroll-mt-24 space-y-4 border-b border-neutral-100 pb-10 last:border-0 dark:border-neutral-900',
+						ui?.section
+					)}
 				>
 					<h2
 						class="text-xl font-bold tracking-tight wrap-break-word text-neutral-900 dark:text-white"

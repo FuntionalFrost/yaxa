@@ -139,7 +139,7 @@
 								<h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
 									Drop-In Authentication
 								</h2>
-								<p class="text-xs text-zinc-500 dark:text-zinc-400">
+								<p class="text-xs text-zinc-600 dark:text-zinc-400">
 									Supports social OAuth, email/password, and passwordless magic links.
 								</p>
 							</div>
@@ -171,7 +171,7 @@
 								<h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
 									Polar.sh Pricing & Checkout
 								</h2>
-								<p class="text-xs text-zinc-500 dark:text-zinc-400">
+								<p class="text-xs text-zinc-600 dark:text-zinc-400">
 									Merchant-of-record hosted checkout with monthly/annual intervals.
 								</p>
 							</div>
@@ -202,7 +202,7 @@
 								<h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
 									Customer Subscription Management
 								</h2>
-								<p class="text-xs text-zinc-500 dark:text-zinc-400">
+								<p class="text-xs text-zinc-600 dark:text-zinc-400">
 									In-dashboard status widget synced directly from Drizzle ORM.
 								</p>
 							</div>
@@ -280,7 +280,7 @@
 								<h2 class="mt-1 text-xl font-bold text-zinc-900 dark:text-zinc-100">
 									Declarative Feature Gating
 								</h2>
-								<p class="text-xs text-zinc-500 dark:text-zinc-400">
+								<p class="text-xs text-zinc-600 dark:text-zinc-400">
 									Lock premium components and pages with declarative tier and role gating.
 								</p>
 							</div>
@@ -331,7 +331,7 @@
 											<h4 class="text-base font-bold text-zinc-900 dark:text-zinc-100">
 												Advanced Analytics & Automated Reports
 											</h4>
-											<p class="text-xs text-zinc-500">
+											<p class="text-xs text-zinc-600 dark:text-zinc-400">
 												Only accessible to Pro and Enterprise customers.
 											</p>
 										</div>
@@ -350,7 +350,7 @@
 						<h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
 							Auth, Passkeys & Two-Factor (2FA)
 						</h2>
-						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+						<p class="text-sm text-zinc-600 dark:text-zinc-400">
 							Polymorphic credentials card, WebAuthn passkey management, and turnkey TOTP 2FA.
 						</p>
 					</div>
@@ -394,7 +394,7 @@
 										<h4 class="text-sm font-bold text-zinc-900 dark:text-zinc-100">
 											Two-Factor Authentication
 										</h4>
-										<p class="text-xs text-zinc-500">
+										<p class="text-xs text-zinc-600 dark:text-zinc-400">
 											Protect account with TOTP authenticator app verification.
 										</p>
 									</div>
@@ -426,7 +426,7 @@
 						<h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
 							Polar.sh Pricing & Checkout
 						</h2>
-						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+						<p class="text-sm text-zinc-600 dark:text-zinc-400">
 							Merchant-of-record hosted checkout with monthly/annual intervals.
 						</p>
 					</div>
@@ -448,7 +448,7 @@
 						<h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
 							Customer Subscription Management
 						</h2>
-						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+						<p class="text-sm text-zinc-600 dark:text-zinc-400">
 							In-dashboard status widget synced directly from Drizzle ORM.
 						</p>
 					</div>
@@ -517,7 +517,7 @@
 						<h2 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
 							Declarative Feature Gating
 						</h2>
-						<p class="text-sm text-zinc-500 dark:text-zinc-400">
+						<p class="text-sm text-zinc-600 dark:text-zinc-400">
 							Lock premium components and pages with declarative tier and role gating.
 						</p>
 					</div>
@@ -563,7 +563,7 @@
 										<h4 class="text-base font-bold text-zinc-900 dark:text-zinc-100">
 											Advanced Analytics & Automated Reports
 										</h4>
-										<p class="text-xs text-zinc-500">
+										<p class="text-xs text-zinc-600 dark:text-zinc-400">
 											Only accessible to Pro and Enterprise customers.
 										</p>
 									</div>

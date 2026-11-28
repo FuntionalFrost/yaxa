@@ -1,4 +1,16 @@
 <script module lang="ts">
+	export interface CodeBlockSlots {
+		root?: string;
+		header?: string;
+		filename?: string;
+		language?: string;
+		copyButton?: string;
+		pre?: string;
+		code?: string;
+		line?: string;
+		lineNumber?: string;
+	}
+
 	export interface CodeBlockProps {
 		code: string;
 		language?: string;
@@ -7,6 +19,7 @@
 		highlightLines?: number[];
 		wrap?: boolean;
 		themeMode?: 'dark' | 'adaptive';
+		ui?: CodeBlockSlots;
 		class?: string;
 	}
 
@@ -710,6 +723,8 @@
 	import Button from './Button.svelte';
 	import Icon from './Icon.svelte';
 	import { useToast } from '#lib/composables/useToast.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		code,
@@ -719,8 +734,12 @@
 		highlightLines = [],
 		wrap = false,
 		themeMode = 'dark',
+		ui: localUi,
 		class: className = ''
 	}: CodeBlockProps = $props();
+
+	const getGlobalUi = useComponentUi('codeBlock');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let copied = $state(false);
 	const toast = useToast();
@@ -783,32 +802,51 @@
 </script>
 
 <div
-	class="my-4 overflow-hidden rounded-xl border transition-all {isAdaptive
-		? 'border-neutral-200 bg-neutral-50 shadow-xs dark:border-neutral-800 dark:bg-neutral-950'
-		: 'border-neutral-200/90 bg-neutral-950 shadow-md dark:border-neutral-800'} {className}"
+	data-slot="root"
+	class={cn(
+		'not-prose my-4 overflow-hidden rounded-xl border transition-all',
+		isAdaptive
+			? 'border-neutral-200 bg-neutral-50 shadow-xs dark:border-neutral-800 dark:bg-neutral-950'
+			: 'border-neutral-200/90 bg-neutral-950 shadow-md dark:border-neutral-800',
+		className,
+		ui?.root
+	)}
 >
 	<!-- Header Bar -->
 	{#if filename || language}
 		<div
-			class="flex items-center justify-between gap-2 border-b px-4 py-2 font-mono text-xs {isAdaptive
-				? 'border-neutral-200 bg-neutral-100/80 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-400'
-				: 'border-neutral-800 bg-neutral-900/80 text-neutral-400'}"
+			data-slot="header"
+			class={cn(
+				'flex items-center justify-between gap-2 border-b px-4 py-2 font-mono text-xs',
+				isAdaptive
+					? 'border-neutral-200 bg-neutral-100/80 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-400'
+					: 'border-neutral-800 bg-neutral-900/80 text-neutral-400',
+				ui?.header
+			)}
 		>
 			<div class="flex min-w-0 items-center gap-2">
 				{#if filename}
 					<span
-						class="flex min-w-0 items-center gap-1.5 truncate font-medium {isAdaptive
-							? 'text-neutral-800 dark:text-neutral-200'
-							: 'text-neutral-200'}"
+						data-slot="filename"
+						class={cn(
+							'flex min-w-0 items-center gap-1.5 truncate font-medium',
+							isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
+							ui?.filename
+						)}
 					>
 						<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
 						<span class="truncate">{filename}</span>
 					</span>
 				{:else}
 					<span
-						class="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase {isAdaptive
-							? 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
-							: 'bg-neutral-800 text-neutral-400'}"
+						data-slot="language"
+						class={cn(
+							'rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase',
+							isAdaptive
+								? 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+								: 'bg-neutral-800 text-neutral-400',
+							ui?.language
+						)}
 					>
 						{language}
 					</span>
@@ -818,20 +856,30 @@
 			<div class="flex shrink-0 items-center gap-2">
 				{#if filename && language}
 					<span
-						class="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase {isAdaptive
-							? 'bg-neutral-200/80 text-neutral-700 dark:bg-neutral-800/80 dark:text-neutral-300'
-							: 'bg-neutral-800/80 text-neutral-400'}"
+						data-slot="language"
+						class={cn(
+							'rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase',
+							isAdaptive
+								? 'bg-neutral-200/80 text-neutral-700 dark:bg-neutral-800/80 dark:text-neutral-300'
+								: 'bg-neutral-800/80 text-neutral-400',
+							ui?.language
+						)}
 					>
 						{language}
 					</span>
 				{/if}
 				<Button
+					data-slot="copyButton"
 					size="xs"
 					variant="ghost"
 					onclick={copyToClipboard}
-					class="h-6 px-2 text-xs {isAdaptive
-						? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-						: 'text-neutral-400 hover:text-white'}"
+					class={cn(
+						'h-6 px-2 text-xs',
+						isAdaptive
+							? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+							: 'text-neutral-400 hover:text-white',
+						ui?.copyButton
+					)}
 					aria-label="Copy code to clipboard"
 				>
 					<Icon name={copied ? 'check' : 'copy'} size="xs" class="mr-1" />
@@ -840,14 +888,19 @@
 			</div>
 		</div>
 	{:else}
-		<div class="flex justify-end p-2 pb-0">
+		<div data-slot="header" class={cn('flex justify-end p-2 pb-0', ui?.header)}>
 			<Button
+				data-slot="copyButton"
 				size="xs"
 				variant="ghost"
 				onclick={copyToClipboard}
-				class="h-6 px-2 text-xs {isAdaptive
-					? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-					: 'text-neutral-400 hover:text-white'}"
+				class={cn(
+					'h-6 px-2 text-xs',
+					isAdaptive
+						? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+						: 'text-neutral-400 hover:text-white',
+					ui?.copyButton
+				)}
 				aria-label="Copy code to clipboard"
 			>
 				<Icon name={copied ? 'check' : 'copy'} size="xs" class="mr-1" />
@@ -858,18 +911,27 @@
 
 	<!-- Code Area -->
 	<pre
-		class="overflow-x-auto p-4 font-mono text-xs leading-relaxed {isAdaptive
-			? 'text-neutral-800 dark:text-neutral-200'
-			: 'text-neutral-200'} {wrap ? 'whitespace-pre-wrap' : 'whitespace-pre'}"><code
-			class="language-{language}"
+		data-slot="pre"
+		class={cn(
+			'overflow-x-auto p-4 font-mono text-xs leading-relaxed',
+			isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
+			wrap ? 'whitespace-pre-wrap' : 'whitespace-pre',
+			ui?.pre
+		)}><code data-slot="code" class={cn(`language-${language}`, ui?.code)}
 			>{#each tokenizedLines as lineTokens, lineIdx (lineIdx)}{@const lineNum =
 					lineIdx + 1}{@const isHighlighted = highlightLines.includes(lineNum)}<div
-					class="table-row {isHighlighted
-						? '-mx-4 block border-l-2 border-primary-500 bg-primary-500/10 px-4'
-						: ''}">{#if showLineNumbers}<span
-							class="table-cell pr-4 text-right select-none {isAdaptive
-								? 'text-neutral-600 dark:text-neutral-400'
-								: 'text-neutral-400'}">{lineNum}</span
+					data-slot="line"
+					class={cn(
+						'table-row',
+						isHighlighted ? '-mx-4 block border-l-2 border-primary-500 bg-primary-500/10 px-4' : '',
+						ui?.line
+					)}>{#if showLineNumbers}<span
+							data-slot="lineNumber"
+							class={cn(
+								'table-cell pr-4 text-right select-none',
+								isAdaptive ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-400',
+								ui?.lineNumber
+							)}>{lineNum}</span
 						>{/if}<span class="table-cell"
 						>{#each lineTokens as token, tokenIdx (tokenIdx)}{@const cls = getTokenClass(
 								token.type,

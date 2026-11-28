@@ -22,6 +22,22 @@
 		right: SplitDiffSide;
 	}
 
+	export interface CodeDiffSlots {
+		root?: string;
+		header?: string;
+		filename?: string;
+		language?: string;
+		stats?: string;
+		viewToggle?: string;
+		viewToggleBtn?: string;
+		copyButton?: string;
+		body?: string;
+		pane?: string;
+		paneHeader?: string;
+		line?: string;
+		lineNumber?: string;
+	}
+
 	export interface CodeDiffProps {
 		original: string;
 		modified: string;
@@ -30,6 +46,7 @@
 		viewMode?: DiffViewMode;
 		showLineNumbers?: boolean;
 		themeMode?: 'dark' | 'adaptive';
+		ui?: CodeDiffSlots;
 		class?: string;
 	}
 
@@ -157,6 +174,8 @@
 	import Icon from './Icon.svelte';
 	import Badge from './Badge.svelte';
 	import { useToast } from '#lib/composables/useToast.svelte.js';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		original = '',
@@ -166,8 +185,12 @@
 		viewMode = $bindable('unified'),
 		showLineNumbers = true,
 		themeMode = 'dark',
+		ui: localUi,
 		class: className = ''
 	}: CodeDiffProps = $props();
+
+	const getGlobalUi = useComponentUi('codeDiff');
+	let ui = $derived(mergeUi(getGlobalUi(), localUi));
 
 	let copied = $state(false);
 	const toast = useToast();
@@ -249,37 +272,56 @@
 {/snippet}
 
 <div
-	class="my-4 overflow-hidden rounded-xl border transition-all {isAdaptive
-		? 'border-neutral-200 bg-neutral-50 shadow-xs dark:border-neutral-800 dark:bg-neutral-950'
-		: 'border-neutral-800 bg-neutral-950 shadow-md'} {className}"
+	data-slot="root"
+	class={cn(
+		'not-prose my-4 overflow-hidden rounded-xl border transition-all',
+		isAdaptive
+			? 'border-neutral-200 bg-neutral-50 shadow-xs dark:border-neutral-800 dark:bg-neutral-950'
+			: 'border-neutral-800 bg-neutral-950 shadow-md',
+		className,
+		ui?.root
+	)}
 >
 	<!-- Header Bar -->
 	<div
-		class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 font-mono text-xs {isAdaptive
-			? 'border-neutral-200 bg-neutral-100/80 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-400'
-			: 'border-neutral-800 bg-neutral-900/80 text-neutral-400'}"
+		data-slot="header"
+		class={cn(
+			'flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 font-mono text-xs',
+			isAdaptive
+				? 'border-neutral-200 bg-neutral-100/80 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/80 dark:text-neutral-400'
+				: 'border-neutral-800 bg-neutral-900/80 text-neutral-400',
+			ui?.header
+		)}
 	>
 		<div class="flex items-center gap-2">
 			{#if filename}
 				<span
-					class="flex items-center gap-1.5 font-medium {isAdaptive
-						? 'text-neutral-800 dark:text-neutral-200'
-						: 'text-neutral-200'}"
+					data-slot="filename"
+					class={cn(
+						'flex items-center gap-1.5 font-medium',
+						isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
+						ui?.filename
+					)}
 				>
 					<Icon name="code" size="xs" class="text-primary-500" />
 					{filename}
 				</span>
 			{:else}
 				<span
-					class="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase {isAdaptive
-						? 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
-						: 'bg-neutral-800 text-neutral-400'}"
+					data-slot="language"
+					class={cn(
+						'rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase',
+						isAdaptive
+							? 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+							: 'bg-neutral-800 text-neutral-400',
+						ui?.language
+					)}
 				>
 					{language}
 				</span>
 			{/if}
 
-			<div class="flex items-center gap-1.5 pl-2">
+			<div data-slot="stats" class={cn('flex items-center gap-1.5 pl-2', ui?.stats)}>
 				{#if diffData.stats.additions > 0}
 					<Badge variant="soft" color="success" size="xs">
 						+{diffData.stats.additions}
@@ -296,36 +338,54 @@
 		<div class="flex items-center gap-2">
 			<!-- View Mode Toggle -->
 			<div
-				class="flex items-center rounded-lg border border-neutral-200 bg-white p-0.5 dark:border-neutral-800 dark:bg-neutral-900"
+				data-slot="viewToggle"
+				class={cn(
+					'flex items-center rounded-lg border border-neutral-200 bg-white p-0.5 dark:border-neutral-800 dark:bg-neutral-900',
+					ui?.viewToggle
+				)}
 			>
 				<button
 					type="button"
+					data-slot="viewToggleBtn"
 					onclick={() => (viewMode = 'unified')}
-					class="rounded px-2 py-0.5 text-[11px] font-medium transition-colors {viewMode ===
-					'unified'
-						? 'bg-primary-600 text-white shadow-xs'
-						: 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'}"
+					class={cn(
+						'rounded px-2 py-0.5 text-[11px] font-medium transition-colors',
+						viewMode === 'unified'
+							? 'bg-primary-600 text-white shadow-xs'
+							: 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white',
+						ui?.viewToggleBtn
+					)}
 				>
 					Unified
 				</button>
 				<button
 					type="button"
+					data-slot="viewToggleBtn"
 					onclick={() => (viewMode = 'split')}
-					class="rounded px-2 py-0.5 text-[11px] font-medium transition-colors {viewMode === 'split'
-						? 'bg-primary-600 text-white shadow-xs'
-						: 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'}"
+					class={cn(
+						'rounded px-2 py-0.5 text-[11px] font-medium transition-colors',
+						viewMode === 'split'
+							? 'bg-primary-600 text-white shadow-xs'
+							: 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white',
+						ui?.viewToggleBtn
+					)}
 				>
 					Split
 				</button>
 			</div>
 
 			<Button
+				data-slot="copyButton"
 				size="xs"
 				variant="ghost"
 				onclick={copyModified}
-				class="h-6 px-2 text-xs {isAdaptive
-					? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-					: 'text-neutral-400 hover:text-white'}"
+				class={cn(
+					'h-6 px-2 text-xs',
+					isAdaptive
+						? 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+						: 'text-neutral-400 hover:text-white',
+					ui?.copyButton
+				)}
 				aria-label="Copy modified code"
 			>
 				<Icon name={copied ? 'check' : 'copy'} size="xs" class="mr-1" />
@@ -338,17 +398,25 @@
 	{#if viewMode === 'unified'}
 		<!-- Unified View -->
 		<pre
-			class="overflow-x-auto p-2 font-mono text-xs leading-relaxed {isAdaptive
-				? 'text-neutral-800 dark:text-neutral-200'
-				: 'text-neutral-200'}"><code
+			data-slot="body"
+			class={cn(
+				'overflow-x-auto p-2 font-mono text-xs leading-relaxed',
+				isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
+				ui?.body
+			)}><code
 				>{#each diffData.unified as line, idx (idx)}<div
-						class="flex w-full items-center font-mono transition-colors {diffRowClass(
-							line.type,
-							isAdaptive
-						)}">{#if showLineNumbers}<div
-								class="flex w-16 shrink-0 text-right text-[11px] select-none {isAdaptive
-									? 'text-neutral-700 dark:text-neutral-300'
-									: 'text-neutral-300'}">
+						data-slot="line"
+						class={cn(
+							'flex w-full items-center font-mono transition-colors',
+							diffRowClass(line.type, isAdaptive),
+							ui?.line
+						)}>{#if showLineNumbers}<div
+								data-slot="lineNumber"
+								class={cn(
+									'flex w-16 shrink-0 text-right text-[11px] select-none',
+									isAdaptive ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-300',
+									ui?.lineNumber
+								)}>
 							<span class="w-8 pr-2">{line.type === 'added' ? '' : (line.oldLineNumber ?? '')}</span>
 							<span class="w-8 pr-2">{line.type === 'removed' ? '' : (line.newLineNumber ?? '')}</span>
 						</div>{/if}<span
@@ -365,26 +433,42 @@
 	{:else}
 		<!-- Split Side-by-Side View -->
 		<div
-			class="grid grid-cols-1 divide-y divide-neutral-200 overflow-x-auto p-2 font-mono text-xs leading-relaxed md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-neutral-800 {isAdaptive
-				? 'text-neutral-800 dark:text-neutral-200'
-				: 'text-neutral-200'}"
+			data-slot="body"
+			class={cn(
+				'grid grid-cols-1 divide-y divide-neutral-200 overflow-x-auto p-2 font-mono text-xs leading-relaxed md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-neutral-800',
+				isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
+				ui?.body
+			)}
 		>
 			<!-- Left (Original / Removed) -->
-			<div class="space-y-0.5 pr-1">
+			<div data-slot="pane" class={cn('space-y-0.5 pr-1', ui?.pane)}>
 				<div
-					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800 {isAdaptive
-						? 'text-neutral-600 dark:text-neutral-400'
-						: 'text-neutral-400'}"
+					data-slot="paneHeader"
+					class={cn(
+						'border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800',
+						isAdaptive ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-400',
+						ui?.paneHeader
+					)}
 				>
 					Original (Before)
 				</div>
 				{#each diffData.splitRows as row, idx (idx)}
-					<div class="flex w-full items-center {diffRowClass(row.left.type, isAdaptive)}">
+					<div
+						data-slot="line"
+						class={cn(
+							'flex w-full items-center',
+							diffRowClass(row.left.type, isAdaptive),
+							ui?.line
+						)}
+					>
 						{#if showLineNumbers}
 							<span
-								class="w-8 shrink-0 pr-2 text-right text-[11px] select-none {isAdaptive
-									? 'text-neutral-700 dark:text-neutral-300'
-									: 'text-neutral-300'}"
+								data-slot="lineNumber"
+								class={cn(
+									'w-8 shrink-0 pr-2 text-right text-[11px] select-none',
+									isAdaptive ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-300',
+									ui?.lineNumber
+								)}
 							>
 								{row.left.lineNumber ?? ''}
 							</span>
@@ -404,21 +488,34 @@
 			</div>
 
 			<!-- Right (Modified / Added) -->
-			<div class="space-y-0.5 pl-1">
+			<div data-slot="pane" class={cn('space-y-0.5 pl-1', ui?.pane)}>
 				<div
-					class="border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800 {isAdaptive
-						? 'text-neutral-600 dark:text-neutral-400'
-						: 'text-neutral-400'}"
+					data-slot="paneHeader"
+					class={cn(
+						'border-b border-neutral-200 px-2 py-1 text-[11px] font-bold uppercase select-none dark:border-neutral-800',
+						isAdaptive ? 'text-neutral-600 dark:text-neutral-400' : 'text-neutral-400',
+						ui?.paneHeader
+					)}
 				>
 					Modified (After)
 				</div>
 				{#each diffData.splitRows as row, idx (idx)}
-					<div class="flex w-full items-center {diffRowClass(row.right.type, isAdaptive)}">
+					<div
+						data-slot="line"
+						class={cn(
+							'flex w-full items-center',
+							diffRowClass(row.right.type, isAdaptive),
+							ui?.line
+						)}
+					>
 						{#if showLineNumbers}
 							<span
-								class="w-8 shrink-0 pr-2 text-right text-[11px] select-none {isAdaptive
-									? 'text-neutral-700 dark:text-neutral-300'
-									: 'text-neutral-300'}"
+								data-slot="lineNumber"
+								class={cn(
+									'w-8 shrink-0 pr-2 text-right text-[11px] select-none',
+									isAdaptive ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-300',
+									ui?.lineNumber
+								)}
 							>
 								{row.right.lineNumber ?? ''}
 							</span>

@@ -1,3 +1,27 @@
+<script module lang="ts">
+	export interface TwoFactorModalSlots {
+		root?: string;
+		error?: string;
+		body?: string;
+		form?: string;
+		qrBox?: string;
+		secret?: string;
+		otp?: string;
+		success?: string;
+		backupCodes?: string;
+		backupCodeItem?: string;
+		footer?: string;
+	}
+
+	export interface TwoFactorModalProps {
+		open?: boolean;
+		ui?: TwoFactorModalSlots;
+		class?: string;
+		onclose?: () => void;
+		onsuccess?: () => void;
+	}
+</script>
+
 <script lang="ts">
 	import Modal from '../overlays/Modal.svelte';
 	import Button from '../elements/Button.svelte';
@@ -8,15 +32,19 @@
 	import Icon from '../elements/Icon.svelte';
 	import { useAuth } from '../../composables/useAuth.svelte';
 	import { useClipboard } from '../../composables/useClipboard.svelte';
+	import { cn } from '#lib/utils/cn.js';
+	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
-	interface Props {
-		open?: boolean;
-		class?: string;
-		onclose?: () => void;
-		onsuccess?: () => void;
-	}
+	let {
+		open = $bindable(false),
+		ui: localUi,
+		class: className = '',
+		onclose,
+		onsuccess
+	}: TwoFactorModalProps = $props();
 
-	let { open = $bindable(false), class: className = '', onclose, onsuccess }: Props = $props();
+	const getGlobalUi = useComponentUi('twoFactorModal');
+	let ui = $derived(mergeUi(getGlobalUi() as TwoFactorModalSlots | undefined, localUi));
 
 	const auth = useAuth();
 	const clipboard = useClipboard();
@@ -106,17 +134,18 @@
 <Modal
 	bind:open
 	title={step === 3 ? '2FA Enabled Successfully!' : 'Setup Two-Factor Authentication (2FA)'}
-	class="max-w-md {className}"
+	ui={{ content: ui?.root }}
+	class={cn('max-w-md', className)}
 >
 	{#if localError || auth.error}
-		<div class="mb-4">
+		<div data-slot="error" class={cn('mb-4', ui?.error)}>
 			<Alert color="error" title="Error" description={localError || auth.error || ''} />
 		</div>
 	{/if}
 
 	<!-- Step 1: Confirm Password -->
 	{#if step === 1}
-		<form onsubmit={handleStep1Password} class="space-y-4">
+		<form data-slot="form" onsubmit={handleStep1Password} class={cn('space-y-4', ui?.form)}>
 			<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 				To start setting up an authenticator app (such as Google Authenticator, 1Password, or Apple
 				Passwords), please confirm your current account password.
@@ -132,7 +161,7 @@
 				/>
 			</FormField>
 
-			<div class="flex justify-end gap-2 pt-2">
+			<div data-slot="footer" class={cn('flex justify-end gap-2 pt-2', ui?.footer)}>
 				<Button type="button" variant="ghost" size="sm" onclick={handleModalClose}>Cancel</Button>
 				<Button type="submit" variant="solid" color="primary" size="sm" loading={isProcessing}>
 					Continue
@@ -142,14 +171,18 @@
 
 		<!-- Step 2: Scan QR Code & Enter Verification Code -->
 	{:else if step === 2}
-		<div class="space-y-5">
+		<div data-slot="body" class={cn('space-y-5', ui?.body)}>
 			<p class="text-xs text-neutral-600 dark:text-neutral-400">
 				Scan the QR code below with your authenticator app, or copy the setup key manually:
 			</p>
 
 			<!-- QR Code Box -->
 			<div
-				class="flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800"
+				data-slot="qrBox"
+				class={cn(
+					'flex flex-col items-center justify-center rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800',
+					ui?.qrBox
+				)}
 			>
 				{#if qrCodeUrl}
 					<img src={qrCodeUrl} alt="2FA TOTP QR Code" class="h-44 w-44 rounded-lg object-contain" />
@@ -158,7 +191,11 @@
 				{#if secretKey}
 					<div class="mt-3 flex max-w-full items-center gap-2">
 						<code
-							class="truncate rounded bg-neutral-100 px-2 py-1 font-mono text-[11px] text-neutral-800 select-all dark:bg-neutral-800 dark:text-neutral-200"
+							data-slot="secret"
+							class={cn(
+								'truncate rounded bg-neutral-100 px-2 py-1 font-mono text-[11px] text-neutral-800 select-all dark:bg-neutral-800 dark:text-neutral-200',
+								ui?.secret
+							)}
 						>
 							{secretKey}
 						</code>
@@ -175,7 +212,7 @@
 			</div>
 
 			<!-- Input OTP -->
-			<div class="space-y-2">
+			<div data-slot="otp" class={cn('space-y-2', ui?.otp)}>
 				<p class="block text-center text-xs font-semibold text-neutral-700 dark:text-neutral-300">
 					Enter the 6-digit code from your authenticator app:
 				</p>
@@ -184,7 +221,7 @@
 				</div>
 			</div>
 
-			<div class="flex items-center justify-between pt-2">
+			<div data-slot="footer" class={cn('flex items-center justify-between pt-2', ui?.footer)}>
 				<Button type="button" variant="ghost" size="sm" onclick={() => (step = 1)}>← Back</Button>
 				<Button
 					type="button"
@@ -202,9 +239,13 @@
 
 		<!-- Step 3: Emergency Backup Codes -->
 	{:else if step === 3}
-		<div class="space-y-4">
+		<div data-slot="body" class={cn('space-y-4', ui?.body)}>
 			<div
-				class="rounded-xl border border-emerald-500/30 bg-emerald-50/50 p-4 text-center dark:bg-emerald-950/20"
+				data-slot="success"
+				class={cn(
+					'rounded-xl border border-emerald-500/30 bg-emerald-50/50 p-4 text-center dark:bg-emerald-950/20',
+					ui?.success
+				)}
 			>
 				<Icon name="check" size="md" class="mx-auto mb-1 text-emerald-600 dark:text-emerald-400" />
 				<h4 class="text-xs font-bold text-neutral-900 dark:text-white">
@@ -218,18 +259,29 @@
 
 			<!-- Backup Codes Grid -->
 			<div
-				class="grid grid-cols-2 gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-center font-mono text-xs select-all dark:border-neutral-800 dark:bg-neutral-900/80"
+				data-slot="backupCodes"
+				class={cn(
+					'grid grid-cols-2 gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-center font-mono text-xs select-all dark:border-neutral-800 dark:bg-neutral-900/80',
+					ui?.backupCodes
+				)}
 			>
 				{#each backupCodes as code, i (`${i}-${code}`)}
 					<span
-						class="rounded border border-neutral-200/60 bg-white p-1.5 font-semibold tracking-wider text-neutral-800 dark:border-neutral-700/60 dark:bg-neutral-800 dark:text-neutral-200"
+						data-slot="backupCodeItem"
+						class={cn(
+							'rounded border border-neutral-200/60 bg-white p-1.5 font-semibold tracking-wider text-neutral-800 dark:border-neutral-700/60 dark:bg-neutral-800 dark:text-neutral-200',
+							ui?.backupCodeItem
+						)}
 					>
 						{code}
 					</span>
 				{/each}
 			</div>
 
-			<div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+			<div
+				data-slot="footer"
+				class={cn('flex flex-wrap items-center justify-between gap-2 pt-2', ui?.footer)}
+			>
 				<div class="flex gap-2">
 					<Button
 						variant="outline"
