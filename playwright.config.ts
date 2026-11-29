@@ -16,7 +16,19 @@ export default defineConfig({
 		{
 			name: 'chromium',
 			use: { ...devices['Desktop Chrome'] }
-		}
+		},
+		...(process.env.PLAYWRIGHT_ALL_BROWSERS === '1'
+			? [
+					{
+						name: 'firefox',
+						use: { ...devices['Desktop Firefox'] }
+					},
+					{
+						name: 'webkit',
+						use: { ...devices['Desktop Safari'] }
+					}
+				]
+			: [])
 	],
 	webServer: {
 		command: 'pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort',

@@ -80,5 +80,5 @@ export async function createPolarCustomerPortalSession(
 	};
 }
 
-export { createPolarWebhookHandler } from './webhook';
-export type { PolarWebhookOptions } from './webhook';
+export { createPolarWebhookHandler } from './webhook.js';
+export type { PolarWebhookOptions } from './webhook.js';

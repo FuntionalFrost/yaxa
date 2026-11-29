@@ -1,6 +1,6 @@
 import { createContext } from 'svelte';
-import { type SiteConfig, DEFAULT_SITE_CONFIG } from './config';
-import type { PageSeoConfig } from './seo-helpers';
+import { type SiteConfig, DEFAULT_SITE_CONFIG } from './config.js';
+import type { PageSeoConfig } from './seo-helpers.js';
 
 export interface AuthUserContext {
 	id?: string;

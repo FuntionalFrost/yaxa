@@ -1,7 +1,7 @@
-export { generateOpenApiSpec } from './generator';
-export { createApiDocsHandler } from './handler';
-export { ApiRegistry, createApiRegistry, globalApiRegistry } from './registry';
-export { convertToJsonSchema } from './schema';
+export { generateOpenApiSpec } from './generator.js';
+export { createApiDocsHandler } from './handler.js';
+export { ApiRegistry, createApiRegistry, globalApiRegistry } from './registry.js';
+export { convertToJsonSchema } from './schema.js';
 export type {
 	OpenApiSpec31,
 	OpenApiOperation,
@@ -13,4 +13,4 @@ export type {
 	ApiDocsTheme,
 	EndpointLike,
 	EndpointMap
-} from './types';
+} from './types.js';

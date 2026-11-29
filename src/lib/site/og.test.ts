@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateOgSvg } from './og';
+import { generateOgSvg } from './og.js';
 
 describe('generateOgSvg', () => {
 	it('generates a valid 1200x630 SVG element', () => {

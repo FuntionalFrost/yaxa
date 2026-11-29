@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import type { Guard } from '../endpoint/types';
+import type { Guard } from '../endpoint/types.js';
 import type { AiMessage, AiMessageThought, AiMessageTool } from '../../components/ai/AiChat.svelte';
 
 export type { AiMessage, AiMessageThought, AiMessageTool };

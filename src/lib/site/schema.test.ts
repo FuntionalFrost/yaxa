@@ -7,8 +7,8 @@ import {
 	generateSoftwareSourceCodeSchema,
 	generateArticleSchema,
 	generateBreadcrumbSchema
-} from './schema';
-import { defineSiteConfig } from './config';
+} from './schema.js';
+import { defineSiteConfig } from './config.js';
 
 const testConfig = defineSiteConfig({
 	name: 'Yaxa App',

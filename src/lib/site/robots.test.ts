@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createRobotsHandler } from './robots';
-import { defineSiteConfig } from './config';
+import { createRobotsHandler } from './robots.js';
+import { defineSiteConfig } from './config.js';
 
 const config = defineSiteConfig({
 	name: 'Yaxa',

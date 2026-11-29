@@ -11,7 +11,12 @@ import {
 	asc
 } from 'drizzle-orm';
 import type { RequestEvent } from '@sveltejs/kit';
-import type { AdminColumnInfo, AdminTableData, AdminTableInfo, DrizzleAdminConfig } from './types';
+import type {
+	AdminColumnInfo,
+	AdminTableData,
+	AdminTableInfo,
+	DrizzleAdminConfig
+} from './types.js';
 
 /**
  * Typed view of Drizzle ORM column internals accessed during table introspection.

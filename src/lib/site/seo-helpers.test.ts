@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { definePageSeo } from './seo-helpers';
+import { definePageSeo } from './seo-helpers.js';
 
 describe('definePageSeo', () => {
 	it('returns the exact SEO configuration object passed to it', () => {

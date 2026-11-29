@@ -4,9 +4,9 @@ import {
 	resolveTraceContext,
 	createServerTiming,
 	createRequestLogger
-} from './index';
-import { yaxaEndpoint } from '../endpoint/index';
-import type { LogEntry } from './types';
+} from './index.js';
+import { yaxaEndpoint } from '../endpoint/index.js';
+import type { LogEntry } from './types.js';
 
 describe('Zero-Dependency Observability Suite (Milestone 4)', () => {
 	describe('W3C Trace Context (traceparent & requestId)', () => {

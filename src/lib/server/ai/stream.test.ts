@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createAiStreamHandler } from './stream';
+import { createAiStreamHandler } from './stream.js';
 
 describe('createAiStreamHandler (Server-Side AI Stream Bridge)', () => {
 	it('handles mock AI streaming with thought deltas and text chunks', async () => {

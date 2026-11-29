@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { type SiteConfig, DEFAULT_SITE_CONFIG } from './config';
+import { type SiteConfig, DEFAULT_SITE_CONFIG } from './config.js';
 
 export interface ManifestOptions {
 	config?: SiteConfig;

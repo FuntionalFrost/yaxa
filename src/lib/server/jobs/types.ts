@@ -1,5 +1,5 @@
-import type { AnyDb } from '../db';
-import type { JobStatus } from '../db/types';
+import type { AnyDb } from '../db/index.js';
+import type { JobStatus } from '../db/types.js';
 
 /**
  * Persisted Job record structure.

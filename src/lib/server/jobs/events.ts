@@ -1,4 +1,4 @@
-import type { EventHandler, EventSubscription, IEventBus } from './types';
+import type { EventHandler, EventSubscription, IEventBus } from './types.js';
 
 interface SubscriberRecord {
 	id: string;

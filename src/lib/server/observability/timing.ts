@@ -1,4 +1,4 @@
-import type { ServerTimingTracker, TimingMetric } from './types';
+import type { ServerTimingTracker, TimingMetric } from './types.js';
 
 function nowMs(): number {
 	if (typeof performance !== 'undefined' && typeof performance.now === 'function') {

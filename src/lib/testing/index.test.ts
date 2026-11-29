@@ -10,7 +10,7 @@ import {
 	createMockToast,
 	createMockClipboard,
 	renderComponent
-} from './index';
+} from './index.js';
 import Badge from '../components/elements/Badge.svelte';
 
 describe('Yaxa Testing Utilities', () => {

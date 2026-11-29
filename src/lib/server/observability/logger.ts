@@ -1,4 +1,4 @@
-import type { LogEntry, LogLevel, YaxaLogger, YaxaLoggerOptions } from './types';
+import type { LogEntry, LogLevel, YaxaLogger, YaxaLoggerOptions } from './types.js';
 
 const LEVEL_PRIORITY: Record<LogLevel, number> = {
 	debug: 10,

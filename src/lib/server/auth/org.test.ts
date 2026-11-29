@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { schemaPg, schemaSqlite } from '../db';
+import { schemaPg, schemaSqlite } from '../db/index.js';
 
 describe('Multi-Tenant Organization Database Schemas', () => {
 	it('defines Postgres organization, member, and invitation tables with correct columns', () => {

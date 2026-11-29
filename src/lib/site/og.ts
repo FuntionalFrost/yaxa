@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { computeProjectBadge, type SiteConfig } from './config';
+import { computeProjectBadge, type SiteConfig } from './config.js';
 
 export interface OgImageOptions {
 	config?: SiteConfig;

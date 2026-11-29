@@ -1,4 +1,4 @@
-import type { EndpointLike, EndpointMap } from './types';
+import type { EndpointLike, EndpointMap } from './types.js';
 
 /**
  * Route & Endpoint Registry for OpenAPI discovery and introspection.

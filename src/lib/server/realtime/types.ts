@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import type { Guard } from '../endpoint/types';
+import type { Guard } from '../endpoint/types.js';
 
 /**
  * Structured Server-Sent Event message payload.

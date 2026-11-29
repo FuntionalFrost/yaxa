@@ -1,7 +1,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
-import { problemResponse } from './problem';
-import type { Guard } from './types';
+import { problemResponse } from './problem.js';
+import type { Guard } from './types.js';
 
 export interface RequireAuthOptions {
 	/**

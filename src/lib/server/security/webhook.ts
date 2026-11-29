@@ -1,7 +1,7 @@
 import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
-import { problemResponse } from '../endpoint/problem';
-import { validateData } from '../endpoint/validate';
-import type { AnyValidator, InferValidatorOutput } from '../endpoint/types';
+import { problemResponse } from '../endpoint/problem.js';
+import { validateData } from '../endpoint/validate.js';
+import type { AnyValidator, InferValidatorOutput } from '../endpoint/types.js';
 
 export interface VerifyWebhookSignatureOptions {
 	/**

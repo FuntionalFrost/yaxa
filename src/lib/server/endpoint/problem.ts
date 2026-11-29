@@ -1,4 +1,4 @@
-import type { ProblemDetails } from './types';
+import type { ProblemDetails } from './types.js';
 
 /**
  * Standard HTTP error status code to human-readable RFC 7807 titles.

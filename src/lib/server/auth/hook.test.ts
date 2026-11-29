@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createYaxaAuthHook } from './hook';
+import { createYaxaAuthHook } from './hook.js';
 
 describe('createYaxaAuthHook', () => {
 	const mockAuth = {

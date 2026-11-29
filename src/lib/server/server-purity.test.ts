@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import * as serverExports from './index';
+import * as serverExports from './index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -77,6 +77,9 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 			const base = path.resolve(path.dirname(fromFile), specifier);
 			const candidates = [
 				base,
+				...(base.endsWith('.js')
+					? [base.replace(/\.js$/, '.ts'), base.replace(/\.js$/, '.svelte.ts')]
+					: []),
 				`${base}.ts`,
 				`${base}.js`,
 				path.join(base, 'index.ts'),

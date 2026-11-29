@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { yaxa, scanSvelteKitRoutes } from './index';
+import { yaxa, scanSvelteKitRoutes } from './index.js';
 import type { ResolvedConfig } from 'vite';
 
 describe('yaxa Vite plugin', () => {

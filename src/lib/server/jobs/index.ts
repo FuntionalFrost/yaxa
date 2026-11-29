@@ -1,6 +1,6 @@
-export { enqueueJob, parseJobDelay, memoryJobStore } from './queue';
-export { defineWorker, createJobRunner } from './runner';
-export { EventBus, eventBus } from './events';
+export { enqueueJob, parseJobDelay, memoryJobStore } from './queue.js';
+export { defineWorker, createJobRunner } from './runner.js';
+export { EventBus, eventBus } from './events.js';
 export type {
 	JobRecord,
 	JobDelay,
@@ -14,4 +14,4 @@ export type {
 	EventHandler,
 	EventSubscription,
 	IEventBus
-} from './types';
+} from './types.js';

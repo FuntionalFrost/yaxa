@@ -23,5 +23,5 @@ export type {
 } from '../components/saas/TwoFactorModal.svelte';
 export { useAuth } from '../composables/useAuth.svelte';
 export type { UseAuthOptions, SocialProvider, PasskeyInfo } from '../composables/useAuth.svelte';
-export { createYaxaAuth, createYaxaAuthHook } from '../server/auth/index';
-export type { YaxaAuthConfig, YaxaAuth, YaxaAuthHookOptions } from '../server/auth/index';
+export { createYaxaAuth, createYaxaAuthHook } from '../server/auth/index.js';
+export type { YaxaAuthConfig, YaxaAuth, YaxaAuthHookOptions } from '../server/auth/index.js';

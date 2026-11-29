@@ -614,7 +614,7 @@ Contributions are always welcome! Please read our [Contributing Guidelines](CONT
 1. Fork the repository: `git clone https://github.com/FuntionalFrost/yaxa.git`
 2. Install dependencies: `pnpm install`
 3. Start development server: `pnpm dev`
-4. Run verification gates: `pnpm lint && pnpm check && pnpm test && pnpm build && pnpm test:e2e` (plus `pnpm package && pnpm publint` before publishing)
+4. Run verification gates: `pnpm lint && pnpm check && pnpm test && pnpm build && pnpm test:e2e` (plus `pnpm package && pnpm publint && pnpm test:pack` before publishing)
 
 ---
 

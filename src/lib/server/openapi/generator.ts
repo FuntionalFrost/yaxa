@@ -5,10 +5,10 @@ import type {
 	OpenApiSpec31,
 	OpenApiResponse,
 	EndpointLike
-} from './types';
-import { convertToJsonSchema } from './schema';
-import { globalApiRegistry } from './registry';
-import type { YaxaEndpointConfig } from '../endpoint/types';
+} from './types.js';
+import { convertToJsonSchema } from './schema.js';
+import { globalApiRegistry } from './registry.js';
+import type { YaxaEndpointConfig } from '../endpoint/types.js';
 
 /**
  * Standard RFC 7807 Problem Details Schema for OpenAPI Components.

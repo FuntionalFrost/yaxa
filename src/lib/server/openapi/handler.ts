@@ -1,6 +1,6 @@
 import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
-import type { ApiDocsOptions, ApiDocsTheme } from './types';
-import { generateOpenApiSpec } from './generator';
+import type { ApiDocsOptions, ApiDocsTheme } from './types.js';
+import { generateOpenApiSpec } from './generator.js';
 
 interface DocMeta {
 	title: string;

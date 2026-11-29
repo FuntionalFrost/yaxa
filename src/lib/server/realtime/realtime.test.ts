@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { formatSSEFrame, yaxaSSE } from './sse';
-import { MemoryBroadcaster, broadcast } from './broadcaster';
-import { requireAuth } from '../endpoint/guards';
+import { formatSSEFrame, yaxaSSE } from './sse.js';
+import { MemoryBroadcaster, broadcast } from './broadcaster.js';
+import { requireAuth } from '../endpoint/guards.js';
 import { createMockRequestEvent } from '#lib/testing/index.js';
 
 describe('formatSSEFrame', () => {

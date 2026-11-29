@@ -32,6 +32,8 @@ jobs:
           pnpm check
           pnpm test
           pnpm package
+          pnpm publint
+          pnpm test:pack
         env:
           PUBLIC_APP_URL: https://yaxa.vercel.app
           BETTER_AUTH_SECRET: ci-dummy-secret-key-123456789-production

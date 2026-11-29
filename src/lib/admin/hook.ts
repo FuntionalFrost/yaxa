@@ -1,8 +1,8 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { DrizzleAdminService } from './handler';
-import { sendMagicLinkEmail, sendWelcomeEmail } from '../server/email/index';
-import { createPresignedUploadUrl } from '../server/storage/index';
-import type { YaxaAdminHookOptions } from './types';
+import { DrizzleAdminService } from './handler.js';
+import { sendMagicLinkEmail, sendWelcomeEmail } from '../server/email/index.js';
+import { createPresignedUploadUrl } from '../server/storage/index.js';
+import type { YaxaAdminHookOptions } from './types.js';
 
 /**
  * Creates a SvelteKit Handle hook for zero-file route interception and automatic Drizzle admin dashboard.

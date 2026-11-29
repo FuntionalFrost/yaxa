@@ -1,11 +1,11 @@
 import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
-import { isProblemDetails, problemResponse } from './problem';
-import { validateData } from './validate';
-import { globalApiRegistry } from '../openapi/registry';
-import { resolveTraceContext } from '../observability/trace';
-import { createServerTiming } from '../observability/timing';
-import { createRequestLogger } from '../observability/logger';
-import type { YaxaEndpointConfig, YaxaEndpointContext, InferValidatorOutput } from './types';
+import { isProblemDetails, problemResponse } from './problem.js';
+import { validateData } from './validate.js';
+import { globalApiRegistry } from '../openapi/registry.js';
+import { resolveTraceContext } from '../observability/trace.js';
+import { createServerTiming } from '../observability/timing.js';
+import { createRequestLogger } from '../observability/logger.js';
+import type { YaxaEndpointConfig, YaxaEndpointContext, InferValidatorOutput } from './types.js';
 
 /**
  * Parses URLSearchParams into a plain key-value object.
@@ -370,7 +370,7 @@ export function yaxaEndpoint<
 	return handler as RequestHandler & { _yaxaConfig: typeof config };
 }
 
-export * from './types';
-export * from './problem';
-export * from './guards';
-export * from './validate';
+export * from './types.js';
+export * from './problem.js';
+export * from './guards.js';
+export * from './validate.js';

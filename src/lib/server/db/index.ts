@@ -2,14 +2,18 @@ import { drizzle as drizzleNeon } from 'drizzle-orm/neon-http';
 import { drizzle as drizzleLibsql } from 'drizzle-orm/libsql';
 import { neon } from '@neondatabase/serverless';
 import { createClient } from '@libsql/client';
-import * as schemaPg from './schema-pg';
-import * as schemaSqlite from './schema-sqlite';
-import type { DbDriver } from './types';
+import * as schemaPg from './schema-pg.js';
+import * as schemaSqlite from './schema-sqlite.js';
+import type { DbDriver } from './types.js';
 
-export * from './types';
+export * from './types.js';
 export { schemaPg, schemaSqlite };
-export { parseDataTableQuery, createDataTableResponse } from './pagination';
-export type { DataTableQueryParams, DataTableQueryOptions, DataTableResponse } from './pagination';
+export { parseDataTableQuery, createDataTableResponse } from './pagination.js';
+export type {
+	DataTableQueryParams,
+	DataTableQueryOptions,
+	DataTableResponse
+} from './pagination.js';
 
 export interface DbConfig {
 	driver?: DbDriver;

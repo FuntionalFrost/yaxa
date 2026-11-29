@@ -1,6 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
-import type { YaxaAuth } from './index';
+import type { YaxaAuth } from './index.js';
 
 export interface YaxaAuthHookOptions {
 	auth: YaxaAuth;

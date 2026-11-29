@@ -1,5 +1,5 @@
 import type { RequestEvent } from '@sveltejs/kit';
-import type { YaxaLogger, YaxaLoggerOptions, ServerTimingTracker } from '../observability/types';
+import type { YaxaLogger, YaxaLoggerOptions, ServerTimingTracker } from '../observability/types.js';
 
 /**
  * Standard RFC 7807 Problem Details representation.

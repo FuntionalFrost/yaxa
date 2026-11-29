@@ -2,28 +2,28 @@
 // Optional SDK integrations live in dedicated subpaths: yaxa-svelte/auth, yaxa-svelte/db, yaxa-svelte/polar, yaxa-svelte/email, yaxa-svelte/storage
 
 // Server Hooks & SEO Endpoints
-export { createYaxaHook } from '../site/hook';
-export type { YaxaHookOptions } from '../site/hook';
-export { createRobotsHandler } from '../site/robots';
-export type { RobotsOptions } from '../site/robots';
-export { createSitemapHandler } from '../site/sitemap';
-export type { SitemapRoute, SitemapOptions } from '../site/sitemap';
-export { createSitemapXslHandler, generateSitemapXsl } from '../site/sitemap-xsl';
-export { createOgImageHandler, generateOgSvg } from '../site/og';
-export type { OgImageOptions } from '../site/og';
-export { createManifestHandler } from '../site/manifest';
-export { createLlmsTxtHandler, generateLlmsTxt } from '../site/llms';
-export type { LlmsTxtOptions, LlmsSection, LlmsLink } from '../site/llms';
-export { createSkillHandler, generateSkillMd } from '../site/skill';
-export type { SkillOptions, SkillAction } from '../site/skill';
+export { createYaxaHook } from '../site/hook.js';
+export type { YaxaHookOptions } from '../site/hook.js';
+export { createRobotsHandler } from '../site/robots.js';
+export type { RobotsOptions } from '../site/robots.js';
+export { createSitemapHandler } from '../site/sitemap.js';
+export type { SitemapRoute, SitemapOptions } from '../site/sitemap.js';
+export { createSitemapXslHandler, generateSitemapXsl } from '../site/sitemap-xsl.js';
+export { createOgImageHandler, generateOgSvg } from '../site/og.js';
+export type { OgImageOptions } from '../site/og.js';
+export { createManifestHandler } from '../site/manifest.js';
+export { createLlmsTxtHandler, generateLlmsTxt } from '../site/llms.js';
+export type { LlmsTxtOptions, LlmsSection, LlmsLink } from '../site/llms.js';
+export { createSkillHandler, generateSkillMd } from '../site/skill.js';
+export type { SkillOptions, SkillAction } from '../site/skill.js';
 
 // Server DataTable Pagination & Pure SaaS Domain Types
-export { parseDataTableQuery, createDataTableResponse } from './db/pagination';
+export { parseDataTableQuery, createDataTableResponse } from './db/pagination.js';
 export type {
 	DataTableQueryParams,
 	DataTableQueryOptions,
 	DataTableResponse
-} from './db/pagination';
+} from './db/pagination.js';
 export type {
 	DbDriver,
 	SaasUser,
@@ -35,11 +35,11 @@ export type {
 	SubscriptionStatus,
 	PricingTier,
 	PricingFeature
-} from './db/types';
+} from './db/types.js';
 
 // Zero-Dependency Auth Route Protection Hook (for createYaxaAuth factory, import from 'yaxa-svelte/auth')
-export { createYaxaAuthHook } from './auth/hook';
-export type { YaxaAuthHookOptions } from './auth/hook';
+export { createYaxaAuthHook } from './auth/hook.js';
+export type { YaxaAuthHookOptions } from './auth/hook.js';
 
 // Endpoint Pipeline, Guards & RFC 7807 Validation (Milestone 1)
 export {
@@ -53,7 +53,7 @@ export {
 	csrfGuard,
 	composeGuards,
 	validateData
-} from './endpoint/index';
+} from './endpoint/index.js';
 export type {
 	YaxaEndpointConfig,
 	YaxaEndpointContext,
@@ -72,7 +72,7 @@ export type {
 	ValidationOutcome,
 	ValidationSuccess,
 	ValidationFailure
-} from './endpoint/index';
+} from './endpoint/index.js';
 
 // Auto-Generated OpenAPI 3.1 & Interactive Docs (Milestone 3)
 export {
@@ -81,7 +81,7 @@ export {
 	createApiRegistry,
 	globalApiRegistry,
 	convertToJsonSchema
-} from './openapi/index';
+} from './openapi/index.js';
 export type {
 	OpenApiSpec31,
 	OpenApiOperation,
@@ -93,7 +93,7 @@ export type {
 	ApiDocsTheme,
 	EndpointLike,
 	EndpointMap
-} from './openapi/index';
+} from './openapi/index.js';
 
 // Embedded Background Workflows, Job Queue & Domain Events (Milestone 6)
 export {
@@ -103,7 +103,7 @@ export {
 	eventBus,
 	EventBus,
 	parseJobDelay
-} from './jobs/index';
+} from './jobs/index.js';
 export type {
 	JobRecord,
 	JobDelay,
@@ -117,7 +117,7 @@ export type {
 	EventHandler,
 	EventSubscription,
 	IEventBus
-} from './jobs/index';
+} from './jobs/index.js';
 
 // Adapter-Agnostic Real-Time Abstractions & Server-Sent Events (Milestone 5)
 export {
@@ -127,7 +127,7 @@ export {
 	createBroadcaster,
 	globalBroadcaster,
 	MemoryBroadcaster
-} from './realtime/index';
+} from './realtime/index.js';
 export type {
 	SSEMessage,
 	SSEClientContext,
@@ -135,16 +135,16 @@ export type {
 	BroadcastMessage,
 	BroadcastSubscriber,
 	Broadcaster
-} from './realtime/index';
+} from './realtime/index.js';
 
 // AI Streaming & Real-Time Reasoning Engine
-export { createAiStreamHandler } from './ai/index';
+export { createAiStreamHandler } from './ai/index.js';
 export type {
 	AiStreamChunk,
 	AiStreamContext,
 	AiStreamHandlerFn,
 	CreateAiStreamHandlerOptions
-} from './ai/index';
+} from './ai/index.js';
 
 // Zero-Dependency Observability, W3C Distributed Tracing & Server-Timing (Milestone 4)
 export {
@@ -153,7 +153,7 @@ export {
 	randomHex,
 	createServerTiming,
 	createRequestLogger
-} from './observability/index';
+} from './observability/index.js';
 export type {
 	LogLevel,
 	LogEntry,
@@ -162,7 +162,7 @@ export type {
 	TraceContext,
 	TimingMetric,
 	ServerTimingTracker
-} from './observability/index';
+} from './observability/index.js';
 
 // Zero-Dependency HTTP Security Headers & HMAC Webhook Verifier
 export {
@@ -171,9 +171,9 @@ export {
 	computeHmacSha256Hex,
 	verifyWebhookSignature,
 	createWebhookHandler
-} from './security/index';
+} from './security/index.js';
 export type {
 	SecurityHeadersOptions,
 	VerifyWebhookSignatureOptions,
 	CreateWebhookHandlerOptions
-} from './security/index';
+} from './security/index.js';

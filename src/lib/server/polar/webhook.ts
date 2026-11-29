@@ -1,7 +1,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { webhooks } from '@polar-sh/sdk/2026-10';
 import { eq } from 'drizzle-orm';
-import { getDb, schemaPg, schemaSqlite, type AnyDb } from '../db';
+import { getDb, schemaPg, schemaSqlite, type AnyDb } from '../db/index.js';
 
 export interface PolarWebhookOptions {
 	webhookSecret?: string;

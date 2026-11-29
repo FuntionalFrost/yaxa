@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseDataTableQuery, createDataTableResponse } from './pagination';
+import { parseDataTableQuery, createDataTableResponse } from './pagination.js';
 
 describe('DataTable Server Pagination Helpers', () => {
 	it('parses default query parameters when none are supplied', () => {

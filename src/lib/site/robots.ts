@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import type { SiteConfig } from './config';
+import type { SiteConfig } from './config.js';
 
 export interface RobotsOptions {
 	config: SiteConfig;

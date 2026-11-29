@@ -1,7 +1,7 @@
 import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
-import type { SSEClientContext, SSEMessage, YaxaSSEOptions } from './types';
-import { globalBroadcaster } from './broadcaster';
-import { problemResponse } from '../endpoint/problem';
+import type { SSEClientContext, SSEMessage, YaxaSSEOptions } from './types.js';
+import { globalBroadcaster } from './broadcaster.js';
+import { problemResponse } from '../endpoint/problem.js';
 
 /**
  * Formats a payload into a valid Server-Sent Events text frame.

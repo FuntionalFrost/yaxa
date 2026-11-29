@@ -7,8 +7,8 @@ export { default as DevSandbox } from './components/DevSandbox.svelte';
 export { default as ImpersonationBanner } from './components/ImpersonationBanner.svelte';
 
 // Server Handlers & Hooks
-export { createYaxaAdminHook } from './hook';
-export { createDrizzleAdmin, DrizzleAdminService, introspectTables } from './handler';
+export { createYaxaAdminHook } from './hook.js';
+export { createDrizzleAdmin, DrizzleAdminService, introspectTables } from './handler.js';
 
 // Types
 export type {
@@ -17,4 +17,4 @@ export type {
 	AdminTableData,
 	DrizzleAdminConfig,
 	YaxaAdminHookOptions
-} from './types';
+} from './types.js';

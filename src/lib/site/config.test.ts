@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { defineSiteConfig, computeProjectBadge } from './config';
+import { defineSiteConfig, computeProjectBadge } from './config.js';
 
 describe('computeProjectBadge', () => {
 	it('returns fallback badge when no project is provided', () => {

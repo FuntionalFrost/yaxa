@@ -1,7 +1,7 @@
 import { mount, unmount, flushSync, type Component } from 'svelte';
 import type { RequestEvent } from '@sveltejs/kit';
-import { defineSiteConfig, type SiteConfig } from '../site/config';
-import type { AuthUserContext } from '../site/context';
+import { defineSiteConfig, type SiteConfig } from '../site/config.js';
+import type { AuthUserContext } from '../site/context.js';
 import type { ThemeMode } from '../theme/theme.svelte';
 
 export interface YaxaTestOptions {
@@ -174,7 +174,11 @@ export function createMockRequestEvent(options: MockRequestEventOptions = {}): R
 
 	let bodyContent: BodyInit | null = null;
 	if (options.body !== undefined && options.body !== null) {
-		if (typeof options.body === 'string') {
+		if (
+			typeof options.body === 'string' ||
+			(typeof FormData !== 'undefined' && options.body instanceof FormData) ||
+			options.body instanceof URLSearchParams
+		) {
 			bodyContent = options.body;
 		} else {
 			bodyContent = JSON.stringify(options.body);

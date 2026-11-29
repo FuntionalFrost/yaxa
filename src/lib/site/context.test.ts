@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { YaxaState, useYaxa, useSiteConfig, useAuthUser } from './context';
-import { DEFAULT_SITE_CONFIG } from './config';
+import { YaxaState, useYaxa, useSiteConfig, useAuthUser } from './context.js';
+import { DEFAULT_SITE_CONFIG } from './config.js';
 
 describe('YaxaState & Svelte 5 Context', () => {
 	it('creates a default state instance with standard config and null user', () => {

@@ -1,4 +1,4 @@
-import type { Broadcaster, BroadcastMessage, BroadcastSubscriber } from './types';
+import type { Broadcaster, BroadcastMessage, BroadcastSubscriber } from './types.js';
 
 /**
  * In-memory channel broadcaster suitable for single-node deployments and local development.

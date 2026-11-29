@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { csrfGuard } from '../endpoint/guards';
+import { csrfGuard } from '../endpoint/guards.js';
 import {
 	buildSecurityHeaders,
 	createSecurityHeadersHook,
 	computeHmacSha256Hex,
 	verifyWebhookSignature,
 	createWebhookHandler
-} from './index';
+} from './index.js';
 
 describe('Server Security & Webhooks (yaxa-svelte/server)', () => {
 	describe('csrfGuard', () => {

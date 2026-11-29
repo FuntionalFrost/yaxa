@@ -1,13 +1,13 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
-import type { SiteConfig } from './config';
-import { createRobotsHandler, type RobotsOptions } from './robots';
-import { createSitemapHandler, type SitemapOptions } from './sitemap';
-import { createSitemapXslHandler } from './sitemap-xsl';
-import { createManifestHandler } from './manifest';
-import { createOgImageHandler } from './og';
-import { createLlmsTxtHandler, type LlmsTxtOptions } from './llms';
-import { createSkillHandler, type SkillOptions } from './skill';
+import type { SiteConfig } from './config.js';
+import { createRobotsHandler, type RobotsOptions } from './robots.js';
+import { createSitemapHandler, type SitemapOptions } from './sitemap.js';
+import { createSitemapXslHandler } from './sitemap-xsl.js';
+import { createManifestHandler } from './manifest.js';
+import { createOgImageHandler } from './og.js';
+import { createLlmsTxtHandler, type LlmsTxtOptions } from './llms.js';
+import { createSkillHandler, type SkillOptions } from './skill.js';
 
 export const YAXA_HOOK_ROUTES = [
 	'/robots.txt',

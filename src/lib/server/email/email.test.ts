@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sendMagicLinkEmail, sendWelcomeEmail } from './index';
+import { sendMagicLinkEmail, sendWelcomeEmail } from './index.js';
 
 describe('Server Email Dispatcher', () => {
 	it('dispatches magic link email in dev mock mode without errors', async () => {

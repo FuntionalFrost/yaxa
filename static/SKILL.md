@@ -216,4 +216,4 @@ When adding or refactoring code in a Yaxa project, always run the automated veri
 3. **Lint & Formatting**: `pnpm lint` (Runs ESLint and Prettier)
 4. **Production Build**: `pnpm build`
 5. **Real-Browser E2E & WCAG 2 AA Contrast**: `pnpm test:e2e` (Runs Playwright Chromium route smoke, widget interactions, `375x812` mobile viewport, keyboard focus-trap, and light/dark `@axe-core/playwright` contrast audits)
-6. **Package Validation**: `pnpm package && pnpm publint` (Builds distribution package and validates `package.json` exports)
+6. **Package & Consumer Smoke Validation**: `pnpm package && pnpm publint && pnpm test:pack` (Builds `dist/`, validates `package.json` exports, and verifies a packed `.tgz` in an isolated client + SSR consumer build)

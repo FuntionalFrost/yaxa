@@ -1,4 +1,4 @@
-import type { EnqueueJobOptions, JobDelay, JobRecord } from './types';
+import type { EnqueueJobOptions, JobDelay, JobRecord } from './types.js';
 
 /**
  * Parses delay specifier ('5m', '30s', '2h', number ms, Date) into an absolute Date.

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createMockRequestEvent } from '#lib/testing/index.js';
-import { createS3UploadHandler } from './index';
+import { createS3UploadHandler } from './index.js';
 
 describe('Server S3 Storage Upload Handler', () => {
 	it('returns 400 Bad Request when filename is missing', async () => {

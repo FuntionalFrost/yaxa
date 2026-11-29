@@ -108,4 +108,60 @@ test.describe('Real-Browser Interactive Widget Flows', () => {
 		);
 		expect(radius).toBe('1.25rem');
 	});
+
+	test('Overlays Accordion, Filters Popover, and Toast notifications work interactively', async ({
+		page
+	}) => {
+		await page.goto('/docs/comp-overlays', { waitUntil: 'networkidle' });
+
+		// Accordion single-item expand
+		const accordionBtn = page.getByRole('button', {
+			name: /How does Yaxa differ from shadcn-svelte/i
+		});
+		await accordionBtn.click();
+		await expect(page.getByText(/zero-boilerplate single-package library/i).first()).toBeVisible();
+
+		// Filters Popover open + Apply close
+		await page.getByRole('button', { name: /Filters Popover/i }).click();
+		await expect(page.getByText('Display Settings')).toBeVisible();
+		await page.getByRole('button', { name: 'Apply', exact: true }).click();
+		await expect(page.getByText('Display Settings')).toBeHidden();
+
+		// Toast notification trigger
+		await page.getByRole('button', { name: 'Success Toast', exact: true }).click();
+		await expect(page.getByText('Changes Saved').first()).toBeVisible();
+	});
+
+	test('SaaS showcase tabs, Feature Gate locking, Pricing toggle, and TwoFactorModal work', async ({
+		page
+	}) => {
+		await page.goto('/saas', { waitUntil: 'networkidle' });
+
+		// Switch to Feature Gating tab and verify live Pro -> Free -> Enterprise unlock transitions
+		await page.getByRole('tab', { name: /Feature Gating/i }).click();
+		await expect(page.getByText('Active (Unlocked)').first()).toBeVisible();
+
+		await page.getByRole('button', { name: 'Free', exact: true }).click();
+		await expect(page.getByText('Pro Tier Feature').first()).toBeVisible();
+
+		await page.getByRole('button', { name: 'Enterprise', exact: true }).click();
+		await expect(page.getByText('Active (Unlocked)').first()).toBeVisible();
+
+		// Switch to Pricing & Checkout and toggle Monthly vs Annual billing
+		await page.getByRole('tab', { name: /Pricing & Checkout/i }).click();
+		const annualBtn = page.getByRole('button', { name: /Annual billing/i }).first();
+		await annualBtn.click();
+		await expect(page.getByText('/yr').first()).toBeVisible();
+
+		// Switch to Auth, Passkeys & 2FA and open TwoFactorModal + switch AuthCard mode
+		await page.getByRole('tab', { name: /Auth, Passkeys & 2FA/i }).click();
+		await page.getByRole('button', { name: 'Setup 2FA', exact: true }).click();
+		const twoFaDialog = page.getByRole('dialog');
+		await expect(twoFaDialog).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(twoFaDialog).toBeHidden();
+
+		await page.getByRole('button', { name: /Forgot password\?/i }).click();
+		await expect(page.getByText(/Reset your password/i).first()).toBeVisible();
+	});
 });

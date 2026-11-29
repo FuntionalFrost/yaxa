@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import type { YaxaEndpointConfig } from '../endpoint/types';
+import type { YaxaEndpointConfig } from '../endpoint/types.js';
 
 /**
  * OpenAPI 3.1 Parameter Object

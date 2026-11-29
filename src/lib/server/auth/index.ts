@@ -1,7 +1,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { organization, twoFactor } from 'better-auth/plugins';
-import { schemaPg, schemaSqlite, getDb, type AnyDb } from '../db';
+import { schemaPg, schemaSqlite, getDb, type AnyDb } from '../db/index.js';
 
 export interface YaxaAuthConfig {
 	db?: AnyDb;
@@ -150,5 +150,5 @@ export function createYaxaAuth(config: YaxaAuthConfig = {}) {
 }
 
 export type YaxaAuth = ReturnType<typeof createYaxaAuth>;
-export { createYaxaAuthHook } from './hook';
-export type { YaxaAuthHookOptions } from './hook';
+export { createYaxaAuthHook } from './hook.js';
+export type { YaxaAuthHookOptions } from './hook.js';

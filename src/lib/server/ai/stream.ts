@@ -4,8 +4,8 @@ import type {
 	AiStreamContext,
 	CreateAiStreamHandlerOptions,
 	AiMessage
-} from './types';
-import { problemResponse } from '../endpoint/problem';
+} from './types.js';
+import { problemResponse } from '../endpoint/problem.js';
 
 /**
  * Creates a turnkey SvelteKit RequestHandler for AI chat streaming.

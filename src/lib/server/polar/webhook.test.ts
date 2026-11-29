@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import crypto from 'node:crypto';
-import { createPolarWebhookHandler } from './webhook';
-import { getPolarClient, createPolarCheckout, createPolarCustomerPortalSession } from './index';
-import { createMockPolarClient } from '../../testing/index';
+import { createPolarWebhookHandler } from './webhook.js';
+import { getPolarClient, createPolarCheckout, createPolarCustomerPortalSession } from './index.js';
+import { createMockPolarClient } from '../../testing/index.js';
 
 describe('createPolarWebhookHandler', () => {
 	it('rejects non-POST requests with 405 Method Not Allowed', async () => {

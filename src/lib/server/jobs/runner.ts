@@ -5,8 +5,8 @@ import type {
 	JobRunnerOptions,
 	WorkerDefinition,
 	WorkerHandler
-} from './types';
-import { memoryJobStore } from './queue';
+} from './types.js';
+import { memoryJobStore } from './queue.js';
 
 /**
  * Declares a typed worker handler for a specific job name.
