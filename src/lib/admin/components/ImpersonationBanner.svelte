@@ -50,9 +50,9 @@
 		<div class="flex min-w-0 flex-1 items-center gap-2">
 			<Icon name="alert" class="h-4 w-4 shrink-0 text-amber-950 dark:text-amber-100" />
 			<span class="truncate">
-				You are currently impersonating <strong
-					>{impersonatedUser.name || impersonatedUser.email || impersonatedUser.id}</strong
-				>.
+				You are currently impersonating <strong>
+					{impersonatedUser.name || impersonatedUser.email || impersonatedUser.id}
+				</strong>.
 			</span>
 		</div>
 

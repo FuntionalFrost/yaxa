@@ -148,8 +148,10 @@ export const siteConfig = defineSiteConfig({
 		<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 			If you're a solo developer without a registered company, you don't need to fill out complex
 			legal addresses or VAT IDs. Simply supply your primary <code
-				class="font-mono text-primary-600 dark:text-primary-400">email</code
+				class="font-mono text-primary-600 dark:text-primary-400"
 			>
+				email
+			</code>
 			and <code class="font-mono text-primary-600 dark:text-primary-400">project</code> configuration.
 			Yaxa automatically derives support links, Schema.org publisher data, and OpenGraph badges accurately.
 		</p>
@@ -164,9 +166,10 @@ export const siteConfig = defineSiteConfig({
 		<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
 			When wrapped in <code
 				class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-				>&lt;YaxaApp /&gt;</code
-			>, your configuration is provided to all descendant components via Svelte 5 context. You can
-			retrieve it anytime using
+			>
+				&lt;YaxaApp /&gt;
+			</code>, your configuration is provided to all descendant components via Svelte 5 context. You
+			can retrieve it anytime using
 			<code class="font-mono text-primary-600 dark:text-primary-400">getSiteConfig()</code>:
 		</p>
 		<DocCodeBlock

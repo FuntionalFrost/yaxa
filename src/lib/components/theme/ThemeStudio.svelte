@@ -326,9 +326,9 @@
 					<div class="text-xs font-bold tracking-wider text-neutral-900 uppercase dark:text-white">
 						Harmonic Radius
 					</div>
-					<span class="text-xs font-semibold text-primary-600 capitalize dark:text-primary-400"
-						>{theme.radius}</span
-					>
+					<span class="text-xs font-semibold text-primary-600 capitalize dark:text-primary-400">
+						{theme.radius}
+					</span>
 				</div>
 				<div class="grid grid-cols-5 gap-1">
 					{#each Object.entries(RADIUS_PRESETS) as [key, r] (key)}

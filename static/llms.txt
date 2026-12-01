@@ -39,7 +39,7 @@
 ## Installation & Quickstart
 
 ```bash
-pnpm add yaxa-svelte @lucide/svelte
+pnpm add yaxa-svelte
 pnpm add -D tailwindcss @tailwindcss/vite @tailwindcss/typography
 ```
 

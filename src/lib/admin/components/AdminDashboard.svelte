@@ -177,9 +177,9 @@
 			</div>
 			<div class="flex items-center gap-2">
 				<h1 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">{title}</h1>
-				<Badge color="primary" variant="subtle" size="xs" class="hidden sm:inline-flex"
-					>Drizzle Introspect</Badge
-				>
+				<Badge color="primary" variant="subtle" size="xs" class="hidden sm:inline-flex">
+					Drizzle Introspect
+				</Badge>
 			</div>
 		</div>
 
@@ -244,9 +244,9 @@
 				<!-- Left Sidebar: Tables List -->
 				<aside class="space-y-4 md:col-span-3">
 					<div class="flex items-center justify-between">
-						<span class="text-xs font-bold tracking-wider text-neutral-400 uppercase"
-							>Schemas & Models</span
-						>
+						<span class="text-xs font-bold tracking-wider text-neutral-400 uppercase">
+							Schemas & Models
+						</span>
 						<Badge size="xs" variant="outline" color="neutral">{data.tables.length} Tables</Badge>
 					</div>
 

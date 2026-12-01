@@ -224,7 +224,7 @@
 						)}
 					>
 						<Icon name="paperclip" size="xs" class="text-neutral-400" />
-						<span class="max-w-[140px] truncate">{file.name}</span>
+						<span class="max-w-35 truncate">{file.name}</span>
 						<button
 							type="button"
 							onclick={() => removeAttachment(idx)}
@@ -298,8 +298,9 @@
 				<span class="hidden text-[11px] text-neutral-400 sm:inline-block">
 					<kbd
 						class="rounded border border-neutral-200 bg-neutral-100 px-1 py-0.5 text-[10px] dark:border-neutral-800 dark:bg-neutral-800"
-						>↵</kbd
-					> to send
+					>
+						↵
+					</kbd> to send
 				</span>
 
 				<!-- Submit or Stop Button -->

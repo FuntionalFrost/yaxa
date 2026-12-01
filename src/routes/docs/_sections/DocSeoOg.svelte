@@ -34,10 +34,10 @@
 
 <DocHeader
 	title="Dynamic Open Graph Generator (/api/og)"
-	description="Zero-dependency runtime SVG Open Graph image generator. Automatically creates branded 1200x630 social share cards without headless Chrome or heavy canvas dependencies."
+	description="Zero-dependency runtime SVG Open Graph generator with optional PNG rasterizer / static PNG fallback (?format=png) for Reddit, X/Twitter, Discord, and LinkedIn previews."
 	badge="Automated SEO"
 	category="Site & SEO Kit"
-	importStatement={"import { createOgImageHandler, generateOgSvg } from 'yaxa-svelte';"}
+	importStatement={"import { createOgImageHandler, generateOgSvg } from 'yaxa-svelte/seo';"}
 />
 
 <div class="space-y-8">

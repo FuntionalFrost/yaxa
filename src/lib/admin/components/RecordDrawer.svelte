@@ -72,9 +72,9 @@
 				class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 dark:border-neutral-800 dark:bg-neutral-900"
 			>
 				<div class="min-w-0 space-y-0.5">
-					<span class="text-xs font-semibold tracking-wider text-neutral-500 uppercase"
-						>Primary Key</span
-					>
+					<span class="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
+						Primary Key
+					</span>
 					<div class="truncate font-mono text-sm font-bold text-neutral-900 dark:text-neutral-100">
 						{primaryKey}: {record[primaryKey]}
 					</div>
@@ -107,13 +107,13 @@
 			{#if viewMode === 'json'}
 				<div class="relative">
 					<pre
-						class="max-h-[500px] overflow-x-auto rounded-lg bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-emerald-400">
+						class="max-h-125 overflow-x-auto rounded-lg bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-emerald-400">
 {JSON.stringify(formData, null, 2)}
 					</pre>
 				</div>
 			{:else}
 				<!-- Column Fields Form -->
-				<div class="max-h-[520px] space-y-4 overflow-y-auto pr-1">
+				<div class="max-h-130 space-y-4 overflow-y-auto pr-1">
 					{#each columns as col (col.name)}
 						<div class="space-y-1.5">
 							<div class="flex items-center justify-between">
@@ -166,7 +166,7 @@
 									id={`field-${col.name}`}
 									name={col.name}
 									rows={3}
-									class="w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 font-mono text-sm text-xs text-neutral-900 placeholder-neutral-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+									class="w-full rounded-md border border-neutral-300 bg-white px-3 py-1.5 font-mono text-sm text-neutral-900 placeholder-neutral-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500 focus:outline-none disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
 									disabled={col.primaryKey}
 									value={typeof formData[col.name] === 'object'
 										? JSON.stringify(formData[col.name])

@@ -384,9 +384,9 @@
 							/>
 						</label>
 					</div>
-					<Button size="xs" color="primary" class="w-full" onclick={() => (popoverOpen = false)}
-						>Apply</Button
-					>
+					<Button size="xs" color="primary" class="w-full" onclick={() => (popoverOpen = false)}>
+						Apply
+					</Button>
 				</div>
 			</Popover>
 
@@ -471,15 +471,16 @@
 			<div class="flex flex-col gap-2 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-800/40">
 				<span
 					class="text-[11px] font-bold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
-					>Breadcrumb Trail</span
 				>
+					Breadcrumb Trail
+				</span>
 				<Breadcrumb items={breadcrumbItems} separator="chevron-right" />
 			</div>
 
 			<div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
-				<span class="text-xs text-neutral-600 dark:text-neutral-400"
-					>Showing page <strong class="text-neutral-900 dark:text-white">{currentPage}</strong> of 10</span
-				>
+				<span class="text-xs text-neutral-600 dark:text-neutral-400">
+					Showing page <strong class="text-neutral-900 dark:text-white">{currentPage}</strong> of 10
+				</span>
 				<Pagination total={100} pageSize={10} bind:page={currentPage} />
 			</div>
 		</div>
@@ -526,17 +527,18 @@
 		<div class="w-full max-w-lg space-y-5">
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="flex items-center gap-2">
-					<span class="text-xs font-semibold text-neutral-600 dark:text-neutral-400"
-						>Direction:</span
-					>
+					<span class="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+						Direction:
+					</span>
 					<Button size="xs" variant="outline" onclick={() => rtlRune.toggle()}>
 						Toggle RTL ({rtlRune.dir.toUpperCase()})
 					</Button>
 				</div>
 
 				<div class="flex items-center gap-2">
-					<span class="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Language:</span
-					>
+					<span class="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+						Language:
+					</span>
 					<div class="flex gap-1">
 						{#each ['en', 'ar', 'de', 'fr'] as l (l)}
 							<Button
@@ -740,8 +742,9 @@
 		<p class="text-xs text-zinc-600 dark:text-zinc-400">
 			Includes sticky column pinning (<code
 				class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-				>pinned: 'left' | 'right'</code
-			>), draggable column header width resizing, search filtering, and selectable rows:
+			>
+				pinned: 'left' | 'right'
+			</code>), draggable column header width resizing, search filtering, and selectable rows:
 		</p>
 		<div
 			class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40"
@@ -772,9 +775,9 @@
 			>
 				{#snippet cell(item: (typeof demoTableData)[number], col: Column)}
 					{#if col.key === 'name'}
-						<span class="font-mono font-bold text-primary-600 dark:text-primary-400"
-							>{item.name}</span
-						>
+						<span class="font-mono font-bold text-primary-600 dark:text-primary-400">
+							{item.name}
+						</span>
 					{:else if col.key === 'status'}
 						<Badge
 							color={item.status === 'Ready' ? 'success' : 'warning'}

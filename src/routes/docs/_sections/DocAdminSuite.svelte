@@ -93,12 +93,13 @@ export const { load, actions } = createDrizzleAdmin({
 			<p class="text-xs text-neutral-600 dark:text-neutral-400">
 				Intercepts <code
 					class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-					>/admin</code
 				>
+					/admin
+				</code>
 				directly in
-				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-					>src/hooks.server.ts</code
-				>. No route files required.
+				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800">
+					src/hooks.server.ts
+				</code>. No route files required.
 			</p>
 			<CodeBlock
 				code={approachACode}
@@ -118,17 +119,17 @@ export const { load, actions } = createDrizzleAdmin({
 				Approach B: Turnkey Svelte Route
 			</h3>
 			<p class="text-xs text-neutral-600 dark:text-neutral-400">
-				Use <code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-					>createDrizzleAdmin</code
-				>
+				Use <code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800">
+					createDrizzleAdmin
+				</code>
 				in
-				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-					>+page.server.ts</code
-				>
+				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800">
+					+page.server.ts
+				</code>
 				with the
-				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800"
-					>&lt;AdminDashboard /&gt;</code
-				> component.
+				<code class="text-2xs rounded bg-neutral-100 px-1 py-0.5 font-mono dark:bg-neutral-800">
+					&lt;AdminDashboard /&gt;
+				</code> component.
 			</p>
 			<CodeBlock
 				code={approachBServerCode}

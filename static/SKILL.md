@@ -16,7 +16,7 @@ Never hallucinate or rely on outdated prop assumptions. Yaxa strictly maintains 
 1. **Public API & Export Index**: [`src/lib/index.ts`](file:///src/lib/index.ts)
    * The definitive index of every exported component, type definition, action, composable rune, and SEO utility.
 2. **Component Catalog & Categorized Index**: [`src/routes/docs/_data/docs-nav.ts`](file:///src/routes/docs/_data/docs-nav.ts)
-   * Contains all 80+ components organized by category (`theming`, `ai`, `charts`, `elements`, `forms`, `layout`, `overlays`, `saas`, `seo`) with direct source paths.
+   * Contains all 112 visual components organized by category (`theming`, `ai`, `charts`, `elements`, `forms`, `layout`, `overlays`, `saas`, `seo`) with direct source paths.
 3. **Component Props & Variants**: Inspect `<script module lang="ts">` in each component file
    * Every component defines its `Props` type and `tailwind-variants` (`tv`) contract inside `<script module lang="ts">` (e.g. [Button.svelte](file:///src/lib/components/elements/Button.svelte)).
 

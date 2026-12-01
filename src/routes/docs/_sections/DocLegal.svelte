@@ -12,7 +12,7 @@ import { defineSiteConfig } from 'yaxa-svelte';
 export const siteConfig = defineSiteConfig({
   name: 'CodeSnap',
   url: 'https://codesnap.dev',
-  
+
   // ✉️ Solo Dev Single-Email (No company registration needed!)
   email: 'support@codesnap.dev',
 
@@ -105,12 +105,12 @@ export const siteConfig = defineSiteConfig({
 			</div>
 
 			<div
-				class="max-h-[460px] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
+				class="max-h-115 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
 			>
 				<LegalDocument
 					type={activeDocType as any}
 					lastUpdated="September 2026"
-					class="!px-2 !py-4 sm:!px-4 sm:!py-6"
+					class="px-2! py-4! sm:px-4! sm:py-6!"
 				/>
 			</div>
 		</div>
@@ -123,8 +123,10 @@ export const siteConfig = defineSiteConfig({
 		</h3>
 		<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
 			Provide your entity details, payment processor, and ad network in <code
-				class="font-mono text-primary-600 dark:text-primary-400">src/site.config.ts</code
-			>. All values automatically propagate to your footer, JSON-LD Schema, and legal pages:
+				class="font-mono text-primary-600 dark:text-primary-400"
+			>
+				src/site.config.ts
+			</code>. All values automatically propagate to your footer, JSON-LD Schema, and legal pages:
 		</p>
 		<DocCodeBlock code={siteConfigSnippet} filename="src/site.config.ts" language="typescript" />
 	</div>
@@ -133,12 +135,12 @@ export const siteConfig = defineSiteConfig({
 	<div class="space-y-4">
 		<h3 class="text-lg font-bold text-neutral-900 dark:text-white">2. Drop-in Legal Routes</h3>
 		<p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-			Create routes in <code class="font-mono text-primary-600 dark:text-primary-400"
-				>src/routes/privacy/+page.svelte</code
-			>,
-			<code class="font-mono text-primary-600 dark:text-primary-400"
-				>src/routes/terms/+page.svelte</code
-			>, etc., using the
+			Create routes in <code class="font-mono text-primary-600 dark:text-primary-400">
+				src/routes/privacy/+page.svelte
+			</code>,
+			<code class="font-mono text-primary-600 dark:text-primary-400">
+				src/routes/terms/+page.svelte
+			</code>, etc., using the
 			<code class="font-mono text-primary-600 dark:text-primary-400">&lt;LegalDocument /&gt;</code> component:
 		</p>
 		<DocCodeBlock

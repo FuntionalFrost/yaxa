@@ -377,8 +377,9 @@
 		{:else if token.type === 'code'}
 			<code
 				class="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-primary-600 dark:bg-neutral-800 dark:text-primary-400"
-				>{token.text}</code
 			>
+				{token.text}
+			</code>
 		{:else if token.type === 'bold'}
 			<strong class="font-semibold text-neutral-900 dark:text-neutral-100">{token.text}</strong>
 		{:else if token.type === 'italic'}
@@ -391,8 +392,9 @@
 				target={token.external ? '_blank' : undefined}
 				rel={token.external ? 'noopener noreferrer' : undefined}
 				class="font-medium text-primary-600 underline underline-offset-4 hover:text-primary-500 dark:text-primary-400"
-				>{token.text}</a
 			>
+				{token.text}
+			</a>
 		{/if}
 	{/each}
 {/snippet}

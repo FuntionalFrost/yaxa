@@ -13,7 +13,14 @@
 		description?: string;
 		canonical?: string;
 		ogImage?:
-			string | { title?: string; description?: string; badge?: string; theme?: 'dark' | 'light' };
+			| string
+			| {
+					title?: string;
+					description?: string;
+					badge?: string;
+					theme?: 'dark' | 'light';
+					format?: 'svg' | 'png';
+			  };
 		twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
 		noindex?: boolean;
 		nofollow?: boolean;
@@ -99,6 +106,7 @@
 				description?: string;
 				badge?: string;
 				theme?: 'dark' | 'light';
+				format?: 'svg' | 'png';
 			};
 			if (img.title) pairs.push(`title=${encodeURIComponent(img.title)}`);
 			if (img.description) pairs.push(`description=${encodeURIComponent(img.description)}`);
@@ -108,6 +116,8 @@
 				pairs.push(`badge=${encodeURIComponent(computeProjectBadge(config.project))}`);
 			}
 			if (img.theme) pairs.push(`theme=${encodeURIComponent(img.theme)}`);
+			const fmt = img.format || config.seo?.ogImageFormat;
+			if (fmt) pairs.push(`format=${encodeURIComponent(fmt)}`);
 			return `${baseUrl}/api/og?${pairs.join('&')}`;
 		}
 		if (resolvedTitle && resolvedTitle !== config.name) {
@@ -118,9 +128,20 @@
 			if (config.project) {
 				pairs.push(`badge=${encodeURIComponent(computeProjectBadge(config.project))}`);
 			}
+			if (config.seo?.ogImageFormat) {
+				pairs.push(`format=${encodeURIComponent(config.seo.ogImageFormat)}`);
+			}
 			return `${baseUrl}/api/og?${pairs.join('&')}`;
 		}
 		return `${baseUrl}${config.seo?.defaultOgImage || '/api/og'}`;
+	});
+
+	let resolvedOgImageType = $derived.by(() => {
+		const lower = resolvedOgImageUrl.toLowerCase();
+		if (lower.includes('format=png') || /\.png(\?|$)/.test(lower)) return 'image/png';
+		if (/\.jpe?g(\?|$)/.test(lower)) return 'image/jpeg';
+		if (/\.webp(\?|$)/.test(lower)) return 'image/webp';
+		return 'image/svg+xml';
 	});
 
 	let robotsContent = $derived.by(() => {
@@ -179,6 +200,7 @@
 	<meta property="og:title" content={fullTitle} />
 	<meta property="og:description" content={metaDescription} />
 	<meta property="og:image" content={resolvedOgImageUrl} />
+	<meta property="og:image:type" content={resolvedOgImageType} />
 	<meta property="og:image:alt" content="{fullTitle} preview card" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />

@@ -164,15 +164,16 @@ export const POST = createS3UploadHandler({
 		<p class="text-base text-neutral-600 sm:text-lg dark:text-neutral-400">
 			Protect premium SaaS features with declarative <code
 				class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-				>&lt;Gate /&gt;</code
 			>
+				&lt;Gate /&gt;
+			</code>
 			components, check RBAC permissions programmatically with
-			<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-				>useGate()</code
-			>, and upload files directly to S3/Cloudflare R2 with
-			<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800"
-				>useUpload()</code
-			>.
+			<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">
+				useGate()
+			</code>, and upload files directly to S3/Cloudflare R2 with
+			<code class="rounded bg-neutral-100 px-1 py-0.5 font-mono text-xs dark:bg-neutral-800">
+				useUpload()
+			</code>.
 		</p>
 	</div>
 

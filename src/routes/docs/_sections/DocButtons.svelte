@@ -544,13 +544,17 @@ syntax highlighting engine.
 					<Button
 						size="xs"
 						variant="outline"
-						onclick={() => (progressVal = Math.max(0, progressVal - 15))}>-15%</Button
+						onclick={() => (progressVal = Math.max(0, progressVal - 15))}
 					>
+						-15%
+					</Button>
 					<Button
 						size="xs"
 						variant="outline"
-						onclick={() => (progressVal = Math.min(100, progressVal + 15))}>+15%</Button
+						onclick={() => (progressVal = Math.min(100, progressVal + 15))}
 					>
+						+15%
+					</Button>
 				</div>
 			</div>
 
@@ -587,8 +591,9 @@ syntax highlighting engine.
 			<div class="space-y-2">
 				<span
 					class="text-xs font-semibold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
-					>Multi-Line Paragraph Stagger</span
 				>
+					Multi-Line Paragraph Stagger
+				</span>
 				<Skeleton lines={3} variant="shimmer" />
 			</div>
 
@@ -596,8 +601,9 @@ syntax highlighting engine.
 			<div class="space-y-3">
 				<span
 					class="text-xs font-semibold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
-					>Turnkey Compound Recipes</span
 				>
+					Turnkey Compound Recipes
+				</span>
 				<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Skeleton recipe="card" variant="shimmer" />
 					<div class="space-y-3">
@@ -619,9 +625,9 @@ syntax highlighting engine.
 			<SortableList bind:items={tasks}>
 				{#snippet children(task)}
 					<div class="flex items-center justify-between">
-						<span class="text-xs font-medium text-neutral-800 dark:text-neutral-200"
-							>{task.title}</span
-						>
+						<span class="text-xs font-medium text-neutral-800 dark:text-neutral-200">
+							{task.title}
+						</span>
 						<Badge
 							size="xs"
 							color={task.priority === 'Urgent'
@@ -746,9 +752,9 @@ syntax highlighting engine.
 				class="mb-3 flex items-center justify-between border-b border-neutral-100 pb-2 text-xs font-semibold text-neutral-600 dark:border-neutral-800 dark:text-neutral-400"
 			>
 				<span>File Tree</span>
-				<span class="font-mono text-[11px] text-primary-600 dark:text-primary-400"
-					>{selectedTreeId}</span
-				>
+				<span class="font-mono text-[11px] text-primary-600 dark:text-primary-400">
+					{selectedTreeId}
+				</span>
 			</div>
 			<Tree
 				items={demoTreeData}

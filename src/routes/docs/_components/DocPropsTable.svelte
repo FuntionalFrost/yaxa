@@ -124,9 +124,9 @@
 								colspan="4"
 								class="py-8 text-center text-xs text-neutral-500 dark:text-neutral-400"
 							>
-								No props match "<span class="font-semibold text-neutral-900 dark:text-white"
-									>{searchQuery}</span
-								>"
+								No props match "<span class="font-semibold text-neutral-900 dark:text-white">
+									{searchQuery}
+								</span>"
 							</td>
 						</tr>
 					{:else}
@@ -153,9 +153,9 @@
 									<div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
 										{#each formatType(item.type) as typePart, idx (`${idx}-${typePart}`)}
 											{#if idx > 0}
-												<span class="font-sans font-bold text-neutral-400 dark:text-neutral-600"
-													>|</span
-												>
+												<span class="font-sans font-bold text-neutral-400 dark:text-neutral-600">
+													|
+												</span>
 											{/if}
 											{#if typePart.startsWith("'") || typePart.startsWith('"')}
 												<span

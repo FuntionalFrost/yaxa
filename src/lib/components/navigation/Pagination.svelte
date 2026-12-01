@@ -120,8 +120,10 @@
 		{:else}
 			<span
 				data-slot="ellipsis"
-				class={cn('px-2 text-xs text-neutral-400 select-none', ui?.ellipsis)}>...</span
+				class={cn('px-2 text-xs text-neutral-400 select-none', ui?.ellipsis)}
 			>
+				...
+			</span>
 		{/if}
 	{/each}
 

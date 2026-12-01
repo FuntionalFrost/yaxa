@@ -375,9 +375,11 @@
 			<div class="max-h-[50vh] overflow-y-auto p-2 sm:max-h-80">
 				{#if filteredResults.length === 0}
 					<div class="p-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
-						No results found for "<span class="font-semibold text-neutral-800 dark:text-neutral-200"
-							>{query}</span
-						>".
+						No results found for "<span
+							class="font-semibold text-neutral-800 dark:text-neutral-200"
+						>
+							{query}
+						</span>".
 					</div>
 				{:else}
 					<div class="space-y-1">
@@ -392,12 +394,12 @@
 							>
 								<div class="min-w-0 pr-3">
 									<div class="flex min-w-0 items-center gap-2">
-										<span class="truncate font-semibold text-neutral-900 dark:text-neutral-100"
-											>{item.title}</span
-										>
-										<span class="shrink-0 text-[10px] text-neutral-400 dark:text-neutral-500"
-											>{item.category}</span
-										>
+										<span class="truncate font-semibold text-neutral-900 dark:text-neutral-100">
+											{item.title}
+										</span>
+										<span class="shrink-0 text-[10px] text-neutral-400 dark:text-neutral-500">
+											{item.category}
+										</span>
 									</div>
 									<p class="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
 										{item.description}

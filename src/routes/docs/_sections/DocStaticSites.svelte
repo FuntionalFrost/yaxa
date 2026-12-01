@@ -245,17 +245,18 @@ jobs:
 						<td class="px-4 py-3">Serverless / Node.js Server</td>
 					</tr>
 					<tr>
-						<td class="px-4 py-3 font-medium text-neutral-900 dark:text-white"
-							>Time to First Byte (TTFB)</td
-						>
-						<td class="px-4 py-3 text-emerald-600 dark:text-emerald-400"
-							>Instant (Edge CDN cached)</td
-						>
+						<td class="px-4 py-3 font-medium text-neutral-900 dark:text-white">
+							Time to First Byte (TTFB)
+						</td>
+						<td class="px-4 py-3 text-emerald-600 dark:text-emerald-400">
+							Instant (Edge CDN cached)
+						</td>
 						<td class="px-4 py-3">Fast (Server rendered)</td>
 					</tr>
 					<tr>
-						<td class="px-4 py-3 font-medium text-neutral-900 dark:text-white">Theme & Dark Mode</td
-						>
+						<td class="px-4 py-3 font-medium text-neutral-900 dark:text-white">
+							Theme & Dark Mode
+						</td>
 						<td class="px-4 py-3">Zero-FOUC (pre-hydration script)</td>
 						<td class="px-4 py-3">Zero-FOUC (SSR + pre-hydration script)</td>
 					</tr>

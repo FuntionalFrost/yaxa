@@ -177,9 +177,9 @@
 				>
 					<span class="h-2.5 w-2.5 rounded-full" style="background-color: {seg.color}"></span>
 					<span>{seg.item.label}</span>
-					<span class="text-neutral-600 dark:text-neutral-400"
-						>({(seg.percent * 100).toFixed(0)}%)</span
-					>
+					<span class="text-neutral-600 dark:text-neutral-400">
+						({(seg.percent * 100).toFixed(0)}%)
+					</span>
 				</button>
 			{/each}
 		</div>

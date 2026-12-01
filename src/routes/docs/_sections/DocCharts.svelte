@@ -158,9 +158,9 @@
 			Inline KPI Sparkline (&lt;Sparkline /&gt;)
 		</h2>
 		<p class="text-xs text-neutral-600 dark:text-neutral-400">
-			Compact SVG trend line with automatic directional color detection (<code class="font-mono"
-				>color="auto"</code
-			>), area gradient fill, and end-point indicator dot for DataTable cells and MetricCards.
+			Compact SVG trend line with automatic directional color detection (<code class="font-mono">
+				color="auto"
+			</code>), area gradient fill, and end-point indicator dot for DataTable cells and MetricCards.
 		</p>
 
 		<DocSandbox

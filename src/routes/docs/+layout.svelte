@@ -74,12 +74,16 @@
 			<div class="flex min-w-0 items-center gap-2 text-zinc-500 dark:text-zinc-400">
 				<a href="/" class="font-medium hover:text-primary-600 dark:hover:text-primary-400">Home</a>
 				<span>/</span>
-				<a href="/docs/intro" class="font-medium hover:text-primary-600 dark:hover:text-primary-400"
-					>Docs</a
+				<a
+					href="/docs/intro"
+					class="font-medium hover:text-primary-600 dark:hover:text-primary-400"
 				>
+					Docs
+				</a>
 				<span>/</span>
-				<span class="truncate font-semibold text-zinc-900 dark:text-white">{currentItem.label}</span
-				>
+				<span class="truncate font-semibold text-zinc-900 dark:text-white">
+					{currentItem.label}
+				</span>
 				<Badge size="xs" variant="subtle" color="primary" class="ml-1 hidden sm:inline-flex">
 					{currentItem.category}
 				</Badge>

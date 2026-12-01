@@ -166,13 +166,14 @@ ${'<'}/script>
 				class="rounded-xl border border-primary-200 bg-primary-50/50 p-4 text-xs text-primary-950 dark:border-primary-900/50 dark:bg-primary-950/20 dark:text-primary-200"
 			>
 				<strong class="font-semibold">Context Auto-Wiring:</strong> When placed inside a
-				<code class="rounded bg-primary-100 px-1 py-0.5 font-mono dark:bg-primary-900"
-					>&lt;Form &#123;superform&#125;&gt;</code
-				>
+				<code class="rounded bg-primary-100 px-1 py-0.5 font-mono dark:bg-primary-900">
+					&lt;Form &#123;superform&#125;&gt;
+				</code>
 				and
-				<code class="rounded bg-primary-100 px-1 py-0.5 font-mono dark:bg-primary-900"
-					>&lt;FormField name="field"&gt;</code
-				>, all inputs (<code class="font-mono">Input</code>, <code class="font-mono">Select</code>,
+				<code class="rounded bg-primary-100 px-1 py-0.5 font-mono dark:bg-primary-900">
+					&lt;FormField name="field"&gt;
+				</code>, all inputs (<code class="font-mono">Input</code>,
+				<code class="font-mono">Select</code>,
 				<code class="font-mono">Combobox</code>, <code class="font-mono">Checkbox</code>, etc.)
 				automatically receive their <code class="font-mono">id</code>,
 				<code class="font-mono">name</code>, <code class="font-mono">aria-describedby</code>, and
@@ -403,9 +404,9 @@ ${'<'}/script>
 
 			<div class="space-y-2">
 				<div class="flex items-center justify-between text-xs">
-					<span class="font-semibold text-neutral-700 dark:text-neutral-300"
-						>Layout Scale / Density</span
-					>
+					<span class="font-semibold text-neutral-700 dark:text-neutral-300">
+						Layout Scale / Density
+					</span>
 					<span class="font-mono text-primary-600 dark:text-primary-400">{volume}%</span>
 				</div>
 				<Slider bind:value={volume} min={0} max={100} step={5} />
@@ -413,9 +414,9 @@ ${'<'}/script>
 
 			<div class="space-y-2">
 				<div class="flex items-center justify-between text-xs">
-					<span class="font-semibold text-neutral-700 dark:text-neutral-300"
-						>Custom Brand Color</span
-					>
+					<span class="font-semibold text-neutral-700 dark:text-neutral-300">
+						Custom Brand Color
+					</span>
 					<span class="font-mono text-primary-600 dark:text-primary-400">{chosenHex}</span>
 				</div>
 				<ColorPicker bind:value={chosenHex} />

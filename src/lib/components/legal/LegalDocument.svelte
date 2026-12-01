@@ -375,11 +375,10 @@
 				<strong class="font-medium text-neutral-700 dark:text-neutral-200">{lastUpdated}</strong>
 			</span>
 			<span class="hidden sm:inline">•</span>
-			<span
-				>Entity:
-				<strong class="font-medium text-neutral-700 dark:text-neutral-200">{entityName}</strong
-				></span
-			>
+			<span>
+				Entity:
+				<strong class="font-medium text-neutral-700 dark:text-neutral-200">{entityName}</strong>
+			</span>
 			{#if contactEmail}
 				<span class="hidden sm:inline">•</span>
 				<div class="inline-flex items-center gap-1.5">

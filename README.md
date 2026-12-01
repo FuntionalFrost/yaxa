@@ -42,7 +42,7 @@ _Nuxt UI v4 & Nuxt UI Pro Equivalent for SvelteKit 2 & 3 & Svelte 5 with Built-i
 - 🎨 **Uniform Slot Theming & App-Wide Defaults (`data-slot`, `ui`, `<YaxaApp ui={...}>`)**: 100% of visual primitives (112 components across Elements, Forms, Layout, Navigation, Overlays, Content, Charts, AI, Blocks, Legal/Theme, and SaaS/Auth) expose semantic `data-slot="..."` targets and typed `ui` slot overrides, with global design-system defaults via `defineYaxaUi` / `<YaxaApp ui={...}>` and automatic `tailwind-merge` resolution (`mergeUi`).
 - 🚀 **100% DRY SEO Parity**: Automate dynamic Open Graph cards (`/api/og`), environment-aware `robots.txt`, XML sitemaps with human-readable `sitemap.xsl` stylesheets, PWA manifests, and Schema.org JSON-LD from a single `src/site.config.ts`.
 - 🔐 **Batteries-Included SaaS Suite**: Pre-integrated **Better-Auth**, multi-dialect **Drizzle ORM** (Neon PostgreSQL & Turso LibSQL/SQLite), **Polar.sh** payments & webhook sync, and **Resend** transactional emails.
-- 🧩 **80+ Production Components**: Elements, `<KanbanBoard>`, `<Calendar>`, `<DataTable>` with floating `<ActionBar>`, `<Banner>`, `<Tour>` / `<Spotlight>`, `<Marquee>`, `<ScrollArea>`, `<CopyButton>`, `<Markdown>` & `<Collapsible>`, compound `<Skeleton recipe="...">` layouts, AI primitives, charts, advanced forms (`<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`), layout, overlays, sliding segmented `<Tabs>`, native `<Toast>` / `<Toaster>`, and drop-in SaaS widgets (`<AuthCard>`, `<UserMenu>`, `<PricingTable>`, `<SubscriptionCard>`).
+- 🧩 **112 Visual Components**: Elements, `<KanbanBoard>`, `<Calendar>`, `<DataTable>` with floating `<ActionBar>`, `<Banner>`, `<Tour>` / `<Spotlight>`, `<Marquee>`, `<ScrollArea>`, `<CopyButton>`, `<Markdown>` & `<Collapsible>`, compound `<Skeleton recipe="...">` layouts, AI primitives, charts, advanced forms (`<RichTextEditor>`, `<PhoneInput>`, `<CreditCardInput>`), layout, overlays, sliding segmented `<Tabs>`, native `<Toast>` / `<Toaster>`, and drop-in SaaS widgets (`<AuthCard>`, `<UserMenu>`, `<PricingTable>`, `<SubscriptionCard>`).
 - 🛠️ **Composable Runes**: `useShortcuts`, `useClipboard`, `useColorMode`, `useToast`, `useMediaQuery`, `useDebounce`, `useIdle`, `useGate`, `defineFlags`, `useFeatureFlag`, `useAuth` (`yaxa-svelte/auth`).
 
 ---
@@ -54,8 +54,8 @@ _Nuxt UI v4 & Nuxt UI Pro Equivalent for SvelteKit 2 & 3 & Svelte 5 with Built-i
 Install `yaxa-svelte` along with Tailwind CSS v4:
 
 ```bash
-# Core package & icons
-pnpm add yaxa-svelte @lucide/svelte
+# Core package (built-in SVG icons included; @lucide/svelte is optional)
+pnpm add yaxa-svelte
 
 # Tailwind CSS v4 (Dev Dependencies)
 pnpm add -D tailwindcss @tailwindcss/vite @tailwindcss/typography

@@ -140,9 +140,9 @@
 				)}
 			>
 				<span class="text-base">{selectedCountry.flag}</span>
-				<span class="font-mono text-neutral-600 dark:text-neutral-300"
-					>{selectedCountry.dialCode}</span
-				>
+				<span class="font-mono text-neutral-600 dark:text-neutral-300">
+					{selectedCountry.dialCode}
+				</span>
 				<Icon name="chevron-down" size="xs" class="text-neutral-400" />
 			</span>
 		{/snippet}

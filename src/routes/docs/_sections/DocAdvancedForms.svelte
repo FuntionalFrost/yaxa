@@ -97,9 +97,9 @@ Write formatted text with **bold**, *italic*, lists, and code blocks.
 					bind:cardBrand={detectedBrand}
 				/>
 				<div class="mt-2 text-xs text-neutral-500">
-					Detected Brand: <span class="font-semibold text-primary-500 uppercase"
-						>{detectedBrand}</span
-					>
+					Detected Brand: <span class="font-semibold text-primary-500 uppercase">
+						{detectedBrand}
+					</span>
 				</div>
 			</div>
 		</DocSandbox>

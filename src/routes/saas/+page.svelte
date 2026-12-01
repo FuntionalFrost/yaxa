@@ -215,9 +215,9 @@
 							<Card
 								class="flex flex-wrap items-center justify-between gap-3 bg-zinc-50 p-4 text-xs dark:bg-zinc-900/80"
 							>
-								<span class="font-semibold text-zinc-700 dark:text-zinc-300"
-									>Simulate Plan State:</span
-								>
+								<span class="font-semibold text-zinc-700 dark:text-zinc-300">
+									Simulate Plan State:
+								</span>
 								<div class="flex flex-wrap items-center gap-2">
 									<Button
 										size="xs"
@@ -293,8 +293,9 @@
 							<Card
 								class="flex flex-wrap items-center justify-between gap-3 bg-zinc-50 p-4 text-xs dark:bg-zinc-900/80"
 							>
-								<span class="font-semibold text-zinc-700 dark:text-zinc-300">Switch User Plan:</span
-								>
+								<span class="font-semibold text-zinc-700 dark:text-zinc-300">
+									Switch User Plan:
+								</span>
 								<div class="flex flex-wrap items-center gap-2">
 									{#each ['Free', 'Starter', 'Pro', 'Enterprise'] as plan (plan)}
 										<Button
@@ -374,9 +375,9 @@
 						<div class="space-y-6">
 							<div class="space-y-4">
 								<h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-									2. WebAuthn Biometric Management (<code class="text-xs"
-										>&lt;PasskeyUI mode="card" /&gt;</code
-									>)
+									2. WebAuthn Biometric Management (<code class="text-xs">
+										&lt;PasskeyUI mode="card" /&gt;
+									</code>)
 								</h3>
 								<PasskeyUI
 									mode="card"
@@ -457,9 +458,9 @@
 						<Card
 							class="flex flex-wrap items-center justify-between gap-3 bg-zinc-100/70 p-4 text-xs dark:bg-zinc-900/50"
 						>
-							<span class="font-semibold text-zinc-700 dark:text-zinc-300"
-								>Simulate Plan State:</span
-							>
+							<span class="font-semibold text-zinc-700 dark:text-zinc-300">
+								Simulate Plan State:
+							</span>
 							<div class="flex flex-wrap items-center gap-2">
 								<Button
 									size="xs"

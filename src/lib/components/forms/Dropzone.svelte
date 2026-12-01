@@ -276,12 +276,12 @@
 			class="space-y-1.5 rounded-xl border border-neutral-200 bg-white p-3.5 shadow-xs dark:border-neutral-800 dark:bg-neutral-900"
 		>
 			<div class="flex items-center justify-between text-xs">
-				<span class="font-medium text-neutral-700 dark:text-neutral-300"
-					>Uploading to cloud storage...</span
-				>
-				<span class="font-mono font-bold text-primary-600 dark:text-primary-400"
-					>{uploader.progress}%</span
-				>
+				<span class="font-medium text-neutral-700 dark:text-neutral-300">
+					Uploading to cloud storage...
+				</span>
+				<span class="font-mono font-bold text-primary-600 dark:text-primary-400">
+					{uploader.progress}%
+				</span>
 			</div>
 			<Progress value={uploader.progress} color="primary" size="sm" />
 		</div>

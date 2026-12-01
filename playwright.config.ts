@@ -9,7 +9,7 @@ export default defineConfig({
 		? [['github'], ['html', { open: 'never' }]]
 		: [['list'], ['html', { open: 'never' }]],
 	use: {
-		baseURL: 'http://127.0.0.1:4173',
+		baseURL: 'http://127.0.0.1:4179',
 		trace: 'on-first-retry'
 	},
 	projects: [
@@ -31,9 +31,9 @@ export default defineConfig({
 			: [])
 	],
 	webServer: {
-		command: 'pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort',
-		url: 'http://127.0.0.1:4173',
-		reuseExistingServer: !process.env.CI,
+		command: 'pnpm exec vite preview --host 127.0.0.1 --port 4179 --strictPort',
+		url: 'http://127.0.0.1:4179',
+		reuseExistingServer: false,
 		timeout: 120_000
 	}
 });

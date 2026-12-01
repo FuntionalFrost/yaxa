@@ -108,9 +108,9 @@
 
 		<div class="space-y-4 text-xs">
 			<div class="space-y-1">
-				<label for="email-to" class="font-medium text-neutral-700 dark:text-neutral-300"
-					>Recipient Email</label
-				>
+				<label for="email-to" class="font-medium text-neutral-700 dark:text-neutral-300">
+					Recipient Email
+				</label>
 				<input
 					id="email-to"
 					name="emailTo"
@@ -122,9 +122,9 @@
 			</div>
 
 			<div class="space-y-1">
-				<label for="email-template" class="font-medium text-neutral-700 dark:text-neutral-300"
-					>Template Type</label
-				>
+				<label for="email-template" class="font-medium text-neutral-700 dark:text-neutral-300">
+					Template Type
+				</label>
 				<select
 					id="email-template"
 					name="emailTemplate"
@@ -186,9 +186,9 @@
 
 		<div class="space-y-4 text-xs">
 			<div class="space-y-1">
-				<label for="storage-file" class="font-medium text-neutral-700 dark:text-neutral-300"
-					>Select File</label
-				>
+				<label for="storage-file" class="font-medium text-neutral-700 dark:text-neutral-300">
+					Select File
+				</label>
 				<input
 					id="storage-file"
 					name="storageFile"
@@ -229,13 +229,13 @@
 				<div
 					class="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900"
 				>
-					<span class="font-semibold text-emerald-600 dark:text-emerald-400"
-						>✓ Upload Successful</span
-					>
+					<span class="font-semibold text-emerald-600 dark:text-emerald-400">
+						✓ Upload Successful
+					</span>
 					<div class="flex items-center justify-between gap-2 overflow-hidden text-xs">
-						<span class="truncate font-mono text-neutral-600 dark:text-neutral-400"
-							>{uploader.url}</span
-						>
+						<span class="truncate font-mono text-neutral-600 dark:text-neutral-400">
+							{uploader.url}
+						</span>
 						<a
 							href={uploader.url}
 							target="_blank"

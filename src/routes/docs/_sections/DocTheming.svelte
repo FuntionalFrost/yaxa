@@ -93,9 +93,9 @@ ${'<'}/script>
 					<div class="relative z-10 space-y-2">
 						<div class="flex items-center justify-between">
 							<Badge color="primary" variant="subtle" size="xs">.yaxa-grain</Badge>
-							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400"
-								>Inline SVG Filter</span
-							>
+							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
+								Inline SVG Filter
+							</span>
 						</div>
 						<h3 class="text-sm font-bold text-neutral-900 dark:text-white">
 							Tactile Analog Noise Texture
@@ -114,9 +114,9 @@ ${'<'}/script>
 					<div class="relative z-10 space-y-2">
 						<div class="flex items-center justify-between">
 							<Badge color="success" variant="subtle" size="xs">.yaxa-mesh-glow</Badge>
-							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400"
-								>Pure CSS Gradient</span
-							>
+							<span class="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
+								Pure CSS Gradient
+							</span>
 						</div>
 						<h3 class="text-sm font-bold text-neutral-900 dark:text-white">Ambient Radial Glow</h3>
 						<p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
@@ -177,7 +177,7 @@ ${'<'}/script>
 					</div>
 				</Card>
 
-				<Card class="[&_[data-slot=header]]:border-primary-500/30" ui={{ body: 'space-y-3' }}>
+				<Card class="**:data-[slot=header]:border-primary-500/30" ui={{ body: 'space-y-3' }}>
 					{#snippet header()}
 						<div class="flex items-center justify-between">
 							<span class="text-sm font-semibold text-neutral-900 dark:text-white">

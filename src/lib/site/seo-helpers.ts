@@ -10,6 +10,7 @@ export interface PageSeoConfig {
 				description?: string;
 				badge?: string;
 				theme?: 'dark' | 'light';
+				format?: 'svg' | 'png';
 		  };
 	twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';
 	keywords?: string[];

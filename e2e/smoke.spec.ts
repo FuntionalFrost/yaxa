@@ -63,6 +63,18 @@ test.describe('Real-Browser Route & Endpoint Smoke Suite', () => {
 		expect(manifest.status()).toBe(200);
 		const manifestJson = (await manifest.json()) as { name?: string };
 		expect(manifestJson.name).toBeTruthy();
+
+		const staticOg = await request.get('/og.png');
+		expect(staticOg.status()).toBe(200);
+		expect(staticOg.headers()['content-type']).toContain('image/png');
+
+		const dynamicSvg = await request.get('/api/og?title=Hello');
+		expect(dynamicSvg.status()).toBe(200);
+		expect(dynamicSvg.headers()['content-type']).toContain('image/svg+xml');
+
+		const dynamicPng = await request.get('/api/og?title=Hello&format=png');
+		expect(dynamicPng.status()).toBe(200);
+		expect(dynamicPng.headers()['content-type']).toContain('image/png');
 	});
 
 	test('verifies CopyButton clipboard interaction and Marquee/ScrollArea real layout', async ({

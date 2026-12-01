@@ -114,17 +114,17 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 	];
 
 	const demoCodeGroupItems = [
-		{ label: 'pnpm', code: 'pnpm add yaxa-svelte @lucide/svelte' },
-		{ label: 'npm', code: 'npm install yaxa-svelte @lucide/svelte' },
-		{ label: 'bun', code: 'bun add yaxa-svelte @lucide/svelte' }
+		{ label: 'pnpm', code: 'pnpm add yaxa-svelte' },
+		{ label: 'npm', code: 'npm install yaxa-svelte' },
+		{ label: 'bun', code: 'bun add yaxa-svelte' }
 	];
 
 	const demoStepGuide: StepGuideItem[] = [
 		{
 			title: 'Install Core Package',
 			badge: 'Step 1',
-			description: 'Add Yaxa UI to your SvelteKit 2 & 3 project with zero peer dependencies.',
-			code: 'pnpm add yaxa-svelte @lucide/svelte'
+			description: 'Add Yaxa UI to your SvelteKit 2 & 3 project with built-in SVG icons included.',
+			code: 'pnpm add yaxa-svelte'
 		},
 		{
 			title: 'Import Tailwind CSS v4 Theme',
@@ -147,13 +147,13 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 
 	const terminalLines = [
 		{ comment: 'Create modern full-stack SvelteKit 2 & 3 + Svelte 5 app' },
-		{ command: 'pnpm create yaxa-app my-saas' },
+		{ command: 'pnpm dlx sv create my-saas && cd my-saas && pnpm add yaxa-svelte' },
 		{
 			output:
-				'✔ Template scaffolding complete\n✔ Tailwind CSS v4 configured\n✔ Drizzle ORM + Better-Auth wired'
+				'✔ SvelteKit project ready\n✔ yaxa-svelte + Tailwind CSS v4 installed\n✔ Built-in UI, SEO & SaaS subpaths ready'
 		},
 		{ comment: 'Start lightning-fast dev server' },
-		{ command: 'cd my-saas && pnpm dev' }
+		{ command: 'pnpm dev' }
 	];
 
 	const changelogTimeline: TimelineItem[] = [
@@ -291,7 +291,7 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 		time: `${Math.floor(i / 10) + 1}m ago`
 	}));
 
-	const terminalSnippet = `<Terminal\n  title="zsh / yaxa-scaffold"\n  lines={[\n    { comment: 'Scaffold full-stack SvelteKit 2 & 3 + Svelte 5 app' },\n    { command: 'pnpm create yaxa-app my-saas' }\n  ]}\n  copyable={true}\n/>`;
+	const terminalSnippet = `<Terminal\n  title="zsh / yaxa-setup"\n  lines={[\n    { comment: 'Install yaxa-svelte in a SvelteKit 2 & 3 + Svelte 5 app' },\n    { command: 'pnpm dlx sv create my-saas && cd my-saas && pnpm add yaxa-svelte' }\n  ]}\n  copyable={true}\n/>`;
 </script>
 
 <div class="space-y-12">
@@ -343,14 +343,14 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 					>
 						<div class="flex min-w-0 flex-1 items-center gap-3">
 							<span class="font-mono text-neutral-600 dark:text-neutral-400">#{index + 1}</span>
-							<span class="truncate font-medium text-neutral-900 dark:text-neutral-200"
-								>{log.name}</span
-							>
+							<span class="truncate font-medium text-neutral-900 dark:text-neutral-200">
+								{log.name}
+							</span>
 						</div>
 						<div class="flex shrink-0 items-center gap-2 sm:gap-4">
-							<span class="hidden font-mono text-neutral-600 sm:inline dark:text-neutral-400"
-								>{log.latency}</span
-							>
+							<span class="hidden font-mono text-neutral-600 sm:inline dark:text-neutral-400">
+								{log.latency}
+							</span>
 							<Badge
 								color={log.status === 'Delivered'
 									? 'success'
@@ -361,8 +361,9 @@ Render **bold**, *italic*, \`inline code\`, and [secure links](https://svelte.de
 							>
 								{log.status}
 							</Badge>
-							<span class="hidden text-neutral-600 sm:inline dark:text-neutral-400">{log.time}</span
-							>
+							<span class="hidden text-neutral-600 sm:inline dark:text-neutral-400">
+								{log.time}
+							</span>
 						</div>
 					</div>
 				{/snippet}

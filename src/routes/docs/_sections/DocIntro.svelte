@@ -121,9 +121,9 @@
 				<span
 					class="rounded-md bg-zinc-100 px-2.5 py-1 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
 				>
-					$derived(count * 2) = <strong class="text-primary-600 dark:text-primary-400"
-						>{doubleCount}</strong
-					>
+					$derived(count * 2) = <strong class="text-primary-600 dark:text-primary-400">
+						{doubleCount}
+					</strong>
 				</span>
 				<Badge color={isEven ? 'primary' : 'neutral'} variant="subtle" size="sm">
 					{isEven ? 'Even number' : 'Odd number'}
@@ -153,38 +153,39 @@
 					<tr>
 						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">Reactivity Model</td>
 						<td class="px-4 py-2.5">Vue 3 Composition API (`ref`, `computed`)</td>
-						<td class="px-4 py-2.5 font-mono text-primary-600 dark:text-primary-400"
-							>$state, $derived, $props</td
-						>
+						<td class="px-4 py-2.5 font-mono text-primary-600 dark:text-primary-400">
+							$state, $derived, $props
+						</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">100% Native</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Compound Slot Styling</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Compound Slot Styling
+						</td>
 						<td class="px-4 py-2.5">Nuxt UI v4 `ui` Prop</td>
 						<td class="px-4 py-2.5 font-mono">ui prop + data-slot + snippets</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">100% Parity</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">Single Source Config</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Single Source Config
+						</td>
 						<td class="px-4 py-2.5">`app.config.ts` / `nuxt.config.ts`</td>
 						<td class="px-4 py-2.5 font-mono">src/site.config.ts</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">100% DRY</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Dynamic OG Card Engine</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Dynamic OG Card Engine
+						</td>
 						<td class="px-4 py-2.5">`nuxt-og-image` (Satori / Resvg)</td>
 						<td class="px-4 py-2.5 font-mono">/api/og (Zero-dep SVG)</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Zero-Config</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Robots & XML Sitemaps</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Robots & XML Sitemaps
+						</td>
 						<td class="px-4 py-2.5">`@nuxtjs/robots` & `@nuxtjs/sitemap`</td>
 						<td class="px-4 py-2.5 font-mono">createYaxaHook(config)</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">1-Line Hook</Badge></td>
@@ -196,16 +197,17 @@
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Modern</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Headless Actions Suite</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Headless Actions Suite
+						</td>
 						<td class="px-4 py-2.5">VueUse (`useTextareaAutosize`, `onClickOutside`)</td>
 						<td class="px-4 py-2.5 font-mono">use:autosize, use:clickOutside, use:portal</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Headless</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">Subpath Architecture</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Subpath Architecture
+						</td>
 						<td class="px-4 py-2.5">Nuxt Layers & Modules</td>
 						<td class="px-4 py-2.5 font-mono">yaxa-svelte/auth, /server, /db, /polar</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Zero-Tax</Badge></td>
@@ -213,33 +215,33 @@
 					<tr>
 						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">Syntax Engine</td>
 						<td class="px-4 py-2.5">Shiki / Prism (WASM/Heavy)</td>
-						<td class="px-4 py-2.5 font-mono"
-							>&lt;CodeBlock /&gt; (Zero-WASM Svelte 5/Python 3.13+/ES2026/TS6/YAML/TOML)</td
-						>
+						<td class="px-4 py-2.5 font-mono">
+							&lt;CodeBlock /&gt; (Zero-WASM Svelte 5/Python 3.13+/ES2026/TS6/YAML/TOML)
+						</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Pure Web</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Context & State Isolation</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Context & State Isolation
+						</td>
 						<td class="px-4 py-2.5">Vue `provide` / `inject` & Pinia</td>
-						<td class="px-4 py-2.5 font-mono text-primary-600 dark:text-primary-400"
-							>Svelte 5.40+ createContext & YaxaState</td
-						>
+						<td class="px-4 py-2.5 font-mono text-primary-600 dark:text-primary-400">
+							Svelte 5.40+ createContext & YaxaState
+						</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">SSR Leak-Proof</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Unified Config & Edge Deploy</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Unified Config & Edge Deploy
+						</td>
 						<td class="px-4 py-2.5">Nitro / `nuxt.config.ts`</td>
 						<td class="px-4 py-2.5 font-mono">vite.config.ts + adapter-vercel</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Zero-Config</Badge></td>
 					</tr>
 					<tr>
-						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white"
-							>Solo SaaS & Auth Suite</td
-						>
+						<td class="px-4 py-2.5 font-bold text-zinc-900 dark:text-white">
+							Solo SaaS & Auth Suite
+						</td>
 						<td class="px-4 py-2.5">NuxtHub / Nuxt Auth</td>
 						<td class="px-4 py-2.5 font-mono">Better-Auth, Drizzle, Polar & Resend</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Turnkey</Badge></td>

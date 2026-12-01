@@ -283,8 +283,9 @@
 			</div>
 			<h3 class="font-semibold text-zinc-900 dark:text-zinc-100">Check your email</h3>
 			<p class="text-sm text-zinc-600 dark:text-zinc-400">
-				We've sent a magic link to <strong class="text-zinc-900 dark:text-zinc-100">{email}</strong
-				>.
+				We've sent a magic link to <strong class="text-zinc-900 dark:text-zinc-100">
+					{email}
+				</strong>.
 			</p>
 			<Button
 				variant="ghost"
@@ -372,9 +373,9 @@
 			</div>
 			<h3 class="font-semibold text-zinc-900 dark:text-zinc-100">Confirmation link sent</h3>
 			<p class="text-sm text-zinc-600 dark:text-zinc-400">
-				We've sent a verification link to <strong class="text-zinc-900 dark:text-zinc-100"
-					>{newEmail}</strong
-				>.
+				We've sent a verification link to <strong class="text-zinc-900 dark:text-zinc-100">
+					{newEmail}
+				</strong>.
 			</p>
 			<Button
 				variant="ghost"

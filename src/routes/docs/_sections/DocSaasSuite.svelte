@@ -445,9 +445,9 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 			Full-Stack Solo SaaS Toolkit
 		</h1>
 		<p class="text-base text-zinc-600 sm:text-lg dark:text-zinc-400">
-			Everything a solo developer needs to ship a paid SaaS in record time: <strong
-				>Better-Auth</strong
-			>
+			Everything a solo developer needs to ship a paid SaaS in record time: <strong>
+				Better-Auth
+			</strong>
 			authentication (including Passkeys/WebAuthn and TOTP 2FA), switchable
 			<strong>Drizzle ORM</strong>
 			(Neon PostgreSQL or Turso LibSQL),
@@ -548,11 +548,13 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 		<p class="text-sm text-zinc-600 dark:text-zinc-400">
 			Choose between serverless PostgreSQL (Neon) or edge LibSQL/SQLite (Turso) by setting <code
 				class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800"
-				>DATABASE_DRIVER</code
 			>
+				DATABASE_DRIVER
+			</code>
 			in your
-			<code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">.env</code
-			>:
+			<code class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800">
+				.env
+			</code>:
 		</p>
 		<CodeBlock code={envCodeSnippet} language="bash" filename=".env" showLineNumbers={true} />
 	</div>
@@ -565,8 +567,9 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 		<p class="text-sm text-zinc-600 dark:text-zinc-400">
 			Attach Better-Auth session validation and protected dashboard route guards with <code
 				class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800"
-				>createYaxaAuthHook</code
-			>:
+			>
+				createYaxaAuthHook
+			</code>:
 		</p>
 		<CodeBlock
 			code={hookCodeSnippet}
@@ -619,9 +622,10 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 		<p class="text-sm text-zinc-600 dark:text-zinc-400">
 			Eliminate endpoint boilerplate in <code
 				class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-xs dark:bg-zinc-800"
-				>+server.ts</code
-			> with declarative auth guards, sliding-window rate limiting, multi-engine validation (Zod, Valibot,
-			Standard Schema), and automated RFC 7807 Problem Details error formatting:
+			>
+				+server.ts
+			</code> with declarative auth guards, sliding-window rate limiting, multi-engine validation (Zod,
+			Valibot, Standard Schema), and automated RFC 7807 Problem Details error formatting:
 		</p>
 		<CodeBlock
 			code={endpointSnippet}
@@ -742,8 +746,10 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 		</h2>
 		<p class="text-sm text-zinc-600 dark:text-zinc-400">
 			Zero-codegen end-to-end type safety bridging your server <code
-				class="text-primary font-mono text-xs">yaxaEndpoint</code
+				class="text-primary font-mono text-xs"
 			>
+				yaxaEndpoint
+			</code>
 			definitions directly into Svelte 5 components and universal
 			<code class="text-primary font-mono text-xs">load</code> functions. Adds less than 500 bytes gzipped
 			to the client bundle with complete RFC 7807 error discrimination:
@@ -826,8 +832,10 @@ const copilotFlag = useFeatureFlag('ai-copilot-v2');
 		</h2>
 		<p class="text-sm text-zinc-600 dark:text-zinc-400">
 			Define typed feature flags with deterministic 32-bit FNV-1a percentage rollouts (<code
-				class="font-mono text-xs">0–100</code
-			>), subscription plan and role targeting, reactive
+				class="font-mono text-xs"
+			>
+				0–100
+			</code>), subscription plan and role targeting, reactive
 			<code class="font-mono text-xs">&lt;Gate flag="..." /&gt;</code>
 			integration, and live browser override switches inside
 			<code class="font-mono text-xs">&lt;DevSandbox /&gt;</code>:

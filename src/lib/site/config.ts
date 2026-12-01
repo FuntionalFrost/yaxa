@@ -105,6 +105,8 @@ export interface SiteConfig {
 	seo?: {
 		titleTemplate?: string;
 		defaultOgImage?: string;
+		/** Output format requested for dynamically generated /api/og cards ('svg' | 'png'). */
+		ogImageFormat?: 'svg' | 'png';
 		appleTouchIcon?: string;
 		favicon?: string;
 		twitterCard?: 'summary' | 'summary_large_image' | 'app' | 'player';

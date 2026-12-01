@@ -155,8 +155,9 @@ export const siteConfig = defineSiteConfig({
 		>
 			The Intuitive Svelte UI Library for <span
 				class="bg-linear-to-r from-primary-600 via-primary-500 to-amber-500 bg-clip-text text-transparent dark:from-primary-400 dark:via-primary-300 dark:to-amber-300"
-				>Fast Teams</span
 			>
+				Fast Teams
+			</span>
 		</h1>
 
 		<p
@@ -538,9 +539,9 @@ export const siteConfig = defineSiteConfig({
 								/>
 							</div>
 							<div class="flex items-center justify-between">
-								<span class="text-xs font-medium text-neutral-700 dark:text-neutral-300"
-									>Auto Deploy on Push</span
-								>
+								<span class="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+									Auto Deploy on Push
+								</span>
 								<Switch bind:checked={demoSwitchState} />
 							</div>
 						</div>

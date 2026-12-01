@@ -1,6 +1,9 @@
 name: Publish to GitHub Packages
 
 on:
+  push:
+    tags:
+      - 'v*'
   release:
     types: [published]
   workflow_dispatch:
@@ -55,4 +58,10 @@ jobs:
           echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
 
       - name: Publish to GitHub Packages
-        run: pnpm publish --no-git-checks
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if npm view "@funtionalfrost/yaxa-svelte@${PKG_VERSION}" version --userconfig .npmrc >/dev/null 2>&1; then
+            echo "Version ${PKG_VERSION} is already published to GitHub Packages — skipping duplicate publish."
+          else
+            pnpm publish --no-git-checks
+          fi

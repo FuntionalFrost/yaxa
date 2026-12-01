@@ -77,13 +77,13 @@
 			>
 				{#if importStatement.startsWith('import')}
 					<span class="shrink-0 font-semibold text-primary-400 select-none">import</span>
-					<span class="min-w-0 flex-1 truncate text-zinc-200"
-						>{importStatement.replace(/^import\s+/, '').replace(/\s+from\s+.*$/, '')}</span
-					>
+					<span class="min-w-0 flex-1 truncate text-zinc-200">
+						{importStatement.replace(/^import\s+/, '').replace(/\s+from\s+.*$/, '')}
+					</span>
 					<span class="shrink-0 font-semibold text-primary-400 select-none">from</span>
-					<span class="shrink-0 text-emerald-400"
-						>{importStatement.match(/from\s+('.*?'|".*?")/)?.[1] || "'yaxa-svelte'"}</span
-					>
+					<span class="shrink-0 text-emerald-400">
+						{importStatement.match(/from\s+('.*?'|".*?")/)?.[1] || "'yaxa-svelte'"}
+					</span>
 				{:else}
 					<span class="shrink-0 text-primary-400 select-none">$</span>
 					<span class="min-w-0 flex-1 truncate font-semibold text-zinc-100">{importStatement}</span>

@@ -51,8 +51,10 @@ export const siteConfig = defineSiteConfig({
 		<h3 class="text-lg font-bold text-zinc-900 dark:text-white">1-Line Zero-Route Server Hook</h3>
 		<p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
 			Instead of manually writing endpoint files for every SEO route, Yaxa exports <code
-				class="font-mono text-primary-600 dark:text-primary-400">createYaxaHook()</code
-			> to intercept and generate them on the fly:
+				class="font-mono text-primary-600 dark:text-primary-400"
+			>
+				createYaxaHook()
+			</code> to intercept and generate them on the fly:
 		</p>
 		<DocCodeBlock code={hookSnippet} filename="src/hooks.server.ts" language="typescript" />
 	</div>
@@ -72,9 +74,9 @@ export const siteConfig = defineSiteConfig({
 			>
 				<div>
 					<div class="mb-2 flex items-center justify-between">
-						<span class="font-mono text-xs font-bold text-primary-600 dark:text-primary-400"
-							>/robots.txt</span
-						>
+						<span class="font-mono text-xs font-bold text-primary-600 dark:text-primary-400">
+							/robots.txt
+						</span>
 						<Badge size="xs" variant="subtle" color="primary">Text</Badge>
 					</div>
 					<p class="text-xs text-zinc-500">
@@ -95,9 +97,9 @@ export const siteConfig = defineSiteConfig({
 			>
 				<div>
 					<div class="mb-2 flex items-center justify-between">
-						<span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400"
-							>/sitemap.xml</span
-						>
+						<span class="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+							/sitemap.xml
+						</span>
 						<Badge size="xs" variant="subtle" color="success">XML + XSL</Badge>
 					</div>
 					<p class="text-xs text-zinc-500">
@@ -118,9 +120,9 @@ export const siteConfig = defineSiteConfig({
 			>
 				<div>
 					<div class="mb-2 flex items-center justify-between">
-						<span class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400"
-							>/site.webmanifest</span
-						>
+						<span class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
+							/site.webmanifest
+						</span>
 						<Badge size="xs" variant="subtle" color="info">JSON</Badge>
 					</div>
 					<p class="text-xs text-zinc-500">
@@ -141,9 +143,9 @@ export const siteConfig = defineSiteConfig({
 			>
 				<div>
 					<div class="mb-2 flex items-center justify-between">
-						<span class="font-mono text-xs font-bold text-purple-600 dark:text-purple-400"
-							>/llms.txt</span
-						>
+						<span class="font-mono text-xs font-bold text-purple-600 dark:text-purple-400">
+							/llms.txt
+						</span>
 						<Badge size="xs" variant="subtle" color="primary">Markdown</Badge>
 					</div>
 					<p class="text-xs text-zinc-500">
@@ -164,9 +166,9 @@ export const siteConfig = defineSiteConfig({
 			>
 				<div>
 					<div class="mb-2 flex items-center justify-between">
-						<span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400"
-							>/skill.md</span
-						>
+						<span class="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+							/skill.md
+						</span>
 						<Badge size="xs" variant="subtle" color="warning">Agent Skill</Badge>
 					</div>
 					<p class="text-xs text-zinc-500">
