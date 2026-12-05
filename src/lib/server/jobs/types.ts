@@ -55,6 +55,10 @@ export interface EnqueueJobOptions {
 	 * Optional custom Drizzle DB client instance.
 	 */
 	db?: AnyDb;
+	/**
+	 * Database driver ('neon' | 'turso' | 'sqlite').
+	 */
+	driver?: 'neon' | 'turso' | 'sqlite';
 }
 
 export interface WorkerContext<TPayload = any> {

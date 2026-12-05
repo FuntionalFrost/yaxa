@@ -179,7 +179,7 @@
 							Dynamic OG Card Engine
 						</td>
 						<td class="px-4 py-2.5">`nuxt-og-image` (Satori / Resvg)</td>
-						<td class="px-4 py-2.5 font-mono">/api/og (Zero-dep SVG)</td>
+						<td class="px-4 py-2.5 font-mono">/api/og (SVG & PNG fallback)</td>
 						<td class="px-4 py-2.5"><Badge color="primary" size="xs">Zero-Config</Badge></td>
 					</tr>
 					<tr>

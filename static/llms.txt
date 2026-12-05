@@ -6,7 +6,7 @@
 
 - [Documentation](https://yaxa.vercel.app/docs/intro): Full guides, interactive sandboxes, and API references.
 - [Interactive API Docs (Scalar/Swagger/OpenAPI 3.1)](https://yaxa.vercel.app/api/docs): Live interactive API playground and OpenAPI 3.1 schema reference.
-- [AI Coding Agent Skill](https://yaxa.vercel.app/skills.md): Full markdown instructions and rules for AI coding assistants.
+- [AI Coding Agent Skill](https://yaxa.vercel.app/skills.md): Full markdown instructions and rules for AI coding assistants (plus compact generated `/skill.md` and `/.well-known/skill.md`).
 - [GitHub Repository](https://github.com/FuntionalFrost/yaxa): Open-source source code and issues.
 - [npm Package](https://www.npmjs.com/package/yaxa-svelte): Official npm package registry.
 
@@ -15,7 +15,7 @@
 - **Svelte 5 Runes**: Built exclusively with `$state`, `$derived`, `$props`, `$bindable`, and snippets — zero Virtual DOM overhead.
 - **Tailwind CSS v4 Native Tokens**: Configured with `@theme` variables; fully customizable without legacy PostCSS.
 - **Nuxt UI v4 Parity**: Universal compound `ui` slot props and semantic `data-slot` attributes across all 112 visual primitives, app-wide component defaults (`<YaxaApp ui={...}>` / `defineYaxaUi` / `setYaxaUiConfig`), complete `FormField` `form-context` integration across all form controls, platform-adaptive `<Kbd>` shortcuts, dark mode surface elevation (`yaxa-surface-elevated`), atmospheric background utilities (`yaxa-grain`, `yaxa-mesh-glow`), and segmented sliding `<Tabs>`.
-- **Single Source of Truth (`src/site.config.ts`)**: Automated Schema.org JSON-LD, `/api/og` dynamic SVG OpenGraph images, environment-aware `robots.txt`, XML sitemaps with human-readable `sitemap.xsl` stylesheets, and PWA manifests.
+- **Single Source of Truth (`src/site.config.ts`)**: Automated Schema.org JSON-LD, `/api/og` dynamic SVG & PNG OpenGraph images, environment-aware `robots.txt`, XML sitemaps with human-readable `sitemap.xsl` stylesheets, and PWA manifests.
 - **Full-Stack SaaS Integrations**: Pre-integrated with Better-Auth (with Multi-Tenant Organizations), Drizzle ORM (Neon PostgreSQL & Turso LibSQL/SQLite), Polar.sh Merchant-of-Record payments, and Resend transactional emails.
 
 ## Documentation Sections

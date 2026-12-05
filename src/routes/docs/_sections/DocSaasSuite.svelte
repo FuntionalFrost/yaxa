@@ -166,13 +166,14 @@ export const GET = createApiDocsHandler({
 });
 `;
 
-	const jobsSnippet = `// 1. Enqueue job (with optional transactional outbox)
+	const jobsSnippet = `// 1. Enqueue job (pass { db } or { tx } for Drizzle persistence / transactional outbox)
 import { enqueueJob } from 'yaxa-svelte/server';
 
 await enqueueJob('send-welcome-email', {
   userId: 'usr_123',
   email: 'founder@example.com'
 }, {
+  // db,             // Optional Drizzle client (defaults to in-memory store)
   delay: '5m',       // Human delay: '30s', '5m', '2h', or ms
   priority: 10,      // Higher numbers run first
   maxAttempts: 5     // Exponential backoff retries with jitter
@@ -181,16 +182,14 @@ await enqueueJob('send-welcome-email', {
 // 2. Define worker handler
 import { defineWorker, createJobRunner } from 'yaxa-svelte/server';
 
-const emailWorker = defineWorker({
-  name: 'send-welcome-email',
-  handler: async (payload, { attempt, log }) => {
-    log(\`Sending welcome email (attempt \${attempt})\`);
-    await sendEmail(payload.email, 'Welcome to Yaxa!');
-  }
+const emailWorker = defineWorker('send-welcome-email', async (payload, { job, logger }) => {
+  logger.info(\`Sending welcome email (attempt \${job.attempts + 1})\`);
+  await sendEmail(payload.email, 'Welcome to Yaxa!');
 });
 
 // 3. Process jobs in a Serverless Cron route or long-running worker
 export const runner = createJobRunner({
+  // db,             // Optional Drizzle client for persistent leasing & status updates
   workers: [emailWorker],
   batchSize: 10
 });
@@ -205,12 +204,12 @@ export const GET = async () => {
 	const eventBusSnippet = `import { eventBus } from 'yaxa-svelte/server';
 
 // Decouple business domains with async error-isolated event subscribers
-eventBus.on('user.created', async ({ userId, email }) => {
+eventBus.subscribe('user.created', async ({ userId, email }) => {
   await enqueueJob('send-welcome-email', { userId, email });
 });
 
 // Dispatch anywhere from server endpoints, webhooks, or action handlers:
-await eventBus.emit('user.created', {
+await eventBus.publish('user.created', {
   userId: 'usr_123',
   email: 'founder@example.com'
 });

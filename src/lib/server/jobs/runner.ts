@@ -6,7 +6,45 @@ import type {
 	WorkerDefinition,
 	WorkerHandler
 } from './types.js';
-import { memoryJobStore } from './queue.js';
+import { memoryJobStore, resolveJobTable } from './queue.js';
+
+function parseJobPayload(raw: unknown): unknown {
+	if (typeof raw !== 'string') return raw;
+	try {
+		return JSON.parse(raw);
+	} catch {
+		return raw;
+	}
+}
+
+function toDate(value: unknown, fallback = new Date()): Date {
+	if (value instanceof Date) return value;
+	if (typeof value === 'number' || typeof value === 'string') {
+		const parsed = new Date(value);
+		if (!Number.isNaN(parsed.getTime())) return parsed;
+	}
+	return fallback;
+}
+
+function hydrateDbJob(row: Record<string, any>): JobRecord {
+	return {
+		id: row.id,
+		queue: row.queue,
+		name: row.name,
+		payload: parseJobPayload(row.payload),
+		status: row.status,
+		priority: Number(row.priority ?? 0),
+		attempts: Number(row.attempts ?? 0),
+		maxAttempts: Number(row.maxAttempts ?? 3),
+		runAt: toDate(row.runAt),
+		lockedAt: row.lockedAt ? toDate(row.lockedAt) : null,
+		lockedBy: row.lockedBy ?? null,
+		failedReason: row.failedReason ?? null,
+		createdAt: toDate(row.createdAt),
+		updatedAt: toDate(row.updatedAt),
+		completedAt: row.completedAt ? toDate(row.completedAt) : null
+	};
+}
 
 /**
  * Declares a typed worker handler for a specific job name.
@@ -55,13 +93,71 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 	let isProcessing = false;
 
 	/**
-	 * Leases next batch of jobs from memory or database.
+	 * Leases next batch of jobs from Drizzle database (when `options.db` is provided) or memory store.
 	 */
 	const leaseNextBatch = async (): Promise<JobRecord[]> => {
 		const now = Date.now();
+		const nowDate = new Date(now);
+		const staleCutoff = new Date(now - lockTimeoutMs);
+
+		if (options.db) {
+			const db = options.db as any;
+			const table = await resolveJobTable(db, options.driver);
+			const { and, asc, desc, eq, lte, or } = await import('drizzle-orm');
+
+			const candidates: Record<string, any>[] = await db
+				.select()
+				.from(table)
+				.where(
+					and(
+						eq(table.queue, queue),
+						or(
+							and(eq(table.status, 'pending'), lte(table.runAt, nowDate)),
+							and(eq(table.status, 'processing'), lte(table.lockedAt, staleCutoff))
+						)
+					)
+				)
+				.orderBy(desc(table.priority), asc(table.runAt))
+				.limit(batchSize);
+
+			const leased: JobRecord[] = [];
+			for (const row of candidates) {
+				const updateQuery = db
+					.update(table)
+					.set({
+						status: 'processing',
+						lockedAt: nowDate,
+						lockedBy: workerId,
+						updatedAt: nowDate
+					})
+					.where(and(eq(table.id, row.id), eq(table.status, row.status)));
+
+				if (typeof updateQuery.returning === 'function') {
+					const claimed = await updateQuery.returning();
+					if (!Array.isArray(claimed) || claimed.length === 0) {
+						continue;
+					}
+					leased.push(hydrateDbJob(claimed[0]));
+				} else {
+					await updateQuery;
+					leased.push(
+						hydrateDbJob({
+							...row,
+							status: 'processing',
+							lockedAt: nowDate,
+							lockedBy: workerId,
+							updatedAt: nowDate
+						})
+					);
+				}
+			}
+
+			return leased;
+		}
+
 		const leased: JobRecord[] = [];
 
-		// 1. Process from memory store
+		// Process from in-memory store
 		const candidates = Array.from(memoryJobStore.values()).filter((job) => {
 			if (job.queue !== queue) return false;
 
@@ -82,13 +178,42 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 		const batch = candidates.slice(0, batchSize);
 		for (const job of batch) {
 			job.status = 'processing';
-			job.lockedAt = new Date(now);
+			job.lockedAt = nowDate;
 			job.lockedBy = workerId;
-			job.updatedAt = new Date(now);
+			job.updatedAt = nowDate;
 			leased.push(job);
 		}
 
 		return leased;
+	};
+
+	const persistJobUpdate = async (
+		job: JobRecord,
+		fields: Partial<
+			Pick<
+				JobRecord,
+				| 'status'
+				| 'attempts'
+				| 'runAt'
+				| 'lockedAt'
+				| 'lockedBy'
+				| 'failedReason'
+				| 'updatedAt'
+				| 'completedAt'
+			>
+		>
+	): Promise<void> => {
+		const mem = memoryJobStore.get(job.id);
+		if (mem && mem !== job) {
+			Object.assign(mem, fields);
+		}
+
+		if (options.db) {
+			const db = options.db as any;
+			const table = await resolveJobTable(db, options.driver);
+			const { eq } = await import('drizzle-orm');
+			await db.update(table).set(fields).where(eq(table.id, job.id));
+		}
 	};
 
 	/**
@@ -113,9 +238,15 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 					console.warn(
 						`[JobRunner] No worker handler registered for job "${job.name}" (${job.id}). Leaving pending.`
 					);
-					job.status = 'pending';
-					job.lockedAt = null;
-					job.lockedBy = null;
+					const now = new Date();
+					const resetFields = {
+						status: 'pending' as const,
+						lockedAt: null,
+						lockedBy: null,
+						updatedAt: now
+					};
+					Object.assign(job, resetFields);
+					await persistJobUpdate(job, resetFields);
 					continue;
 				}
 
@@ -133,11 +264,15 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 
 					// Mark completed
 					const now = new Date();
-					job.status = 'completed';
-					job.completedAt = now;
-					job.updatedAt = now;
-					job.lockedAt = null;
-					job.lockedBy = null;
+					const doneFields = {
+						status: 'completed' as const,
+						completedAt: now,
+						updatedAt: now,
+						lockedAt: null,
+						lockedBy: null
+					};
+					Object.assign(job, doneFields);
+					await persistJobUpdate(job, doneFields);
 					succeeded++;
 				} catch (err: any) {
 					const now = new Date();
@@ -155,6 +290,15 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 						logger.warn(
 							`Job execution failed (Attempt ${job.attempts}/${job.maxAttempts}). Retrying in ${Math.round(delayMs / 1000)}s: ${job.failedReason}`
 						);
+						await persistJobUpdate(job, {
+							status: job.status,
+							attempts: job.attempts,
+							runAt: job.runAt,
+							lockedAt: null,
+							lockedBy: null,
+							failedReason: job.failedReason,
+							updatedAt: now
+						});
 					} else {
 						// Exceeded max attempts: Route to Dead Letter Queue (DLQ)
 						job.status = 'failed';
@@ -162,6 +306,14 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 						logger.error(
 							`Job failed permanently after ${job.attempts} attempts. Routed to Dead Letter Queue: ${job.failedReason}`
 						);
+						await persistJobUpdate(job, {
+							status: job.status,
+							attempts: job.attempts,
+							lockedAt: null,
+							lockedBy: null,
+							failedReason: job.failedReason,
+							updatedAt: now
+						});
 					}
 				}
 			}

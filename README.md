@@ -10,8 +10,8 @@ _Nuxt UI v4 & Nuxt UI Pro Equivalent for SvelteKit 2 & 3 & Svelte 5 with Built-i
 [![npm downloads](https://img.shields.io/npm/dm/yaxa-svelte.svg?color=blue)](https://www.npmjs.com/package/yaxa-svelte)
 [![Svelte 5](https://img.shields.io/badge/Svelte-5.0+-FF3E00?style=flat&logo=svelte&logoColor=white)](https://svelte.dev)
 [![SvelteKit](https://img.shields.io/badge/SvelteKit-2_%26_3-FF3E00?style=flat&logo=svelte&logoColor=white)](https://kit.svelte.dev)
-[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.0-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
-[![Bits UI](https://img.shields.io/badge/Bits_UI-v2.0-18181b?style=flat)](https://bits-ui.com)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![Bits UI](https://img.shields.io/badge/Bits_UI-v2-18181b?style=flat)](https://bits-ui.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Security Policy](https://img.shields.io/badge/Security-Policy-blue.svg)](SECURITY.md)
 [![Contributing](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -322,12 +322,13 @@ Persistent, zero-infrastructure background task processing backed by your existi
 import { enqueueJob, defineWorker, createJobRunner, eventBus } from 'yaxa-svelte/server';
 
 // 1. Decoupled domain events
-eventBus.on('user.created', async ({ userId, email }) => {
-	// 2. Enqueue background job (optionally pass active transaction { tx } for transactional outbox)
+eventBus.subscribe('user.created', async ({ userId, email }) => {
+	// 2. Enqueue background job (optionally pass { db } or active transaction { tx } for transactional outbox)
 	await enqueueJob(
 		'send-welcome-email',
 		{ userId, email },
 		{
+			// db,
 			delay: '5m', // '30s', '5m', '2h', or ms
 			priority: 10,
 			maxAttempts: 5
@@ -336,16 +337,14 @@ eventBus.on('user.created', async ({ userId, email }) => {
 });
 
 // 3. Define worker
-const emailWorker = defineWorker({
-	name: 'send-welcome-email',
-	handler: async (payload, { attempt, log }) => {
-		log(`Sending welcome email (attempt ${attempt})`);
-		await sendEmail(payload.email);
-	}
+const emailWorker = defineWorker('send-welcome-email', async (payload, { job, logger }) => {
+	logger.info(`Sending welcome email (attempt ${job.attempts + 1})`);
+	await sendEmail(payload.email);
 });
 
 // 4. Run in Serverless Cron (Vercel Cron) or background container
 export const runner = createJobRunner({
+	// db, // Optional Drizzle client (defaults to in-memory store)
 	workers: [emailWorker],
 	batchSize: 10
 });
@@ -558,7 +557,7 @@ A zero-overhead, runes-native query and mutation cache built specifically for Sv
 | Subpath                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `yaxa-svelte`           | Core UI Primitives, Content (`<Markdown />`, `<Collapsible />`, `<Callout />`, `<CodeGroup />`, `<Steps />`), Enterprise Views (`<KanbanBoard />`, `<Calendar />`), SEO Components, `<Gate />`, Feature Flags (`defineFlags`, `useFeatureFlag`), Type-Safe Client RPC (`createApiClient`), Runes Query Engine (`createQuery`, `createMutation`, `QueryClient`), Theme System & Composables                                                                                                                                                                  |
-| `yaxa-svelte/seo`       | Standalone SEO & Agent Engine: Sitemaps, robots.txt, XSL stylesheets, OpenGraph SVG, Schema.org JSON-LD (FAQPage, Product), WebManifest, llms.txt, skill.md, `useSeo()` runes, and prerendering utilities (Zero DB/Auth dependencies; 100% compatible with `@sveltejs/adapter-static`)                                                                                                                                                                                                                                                                      |
+| `yaxa-svelte/seo`       | Standalone SEO & Agent Engine: Sitemaps, robots.txt, XSL stylesheets, OpenGraph SVG & PNG fallback (`ogImageFormat`, `svgToPng`, `fallbackPng`), Schema.org JSON-LD (FAQPage, Product), WebManifest, llms.txt, skill.md, `useSeo()` runes, and prerendering utilities (Zero DB/Auth dependencies; 100% compatible with `@sveltejs/adapter-static`)                                                                                                                                                                                                          |
 | `yaxa-svelte/admin`     | Drizzle ORM Schema Introspection, `<AdminDashboard />`, `createYaxaAdminHook`, `createDrizzleAdmin`, `<DevSandbox />` (with live Feature Flag overrides), `<RecordDrawer />`                                                                                                                                                                                                                                                                                                                                                                                |
 | `yaxa-svelte/server`    | 100% Peer-Dependency-Free Server Toolkit: `yaxaEndpoint` Pipeline, W3C Distributed Tracing (`traceparent`, `requestId`), Contextual Logger & `Server-Timing` Metrics, Declarative Guards (`requireAuth`, `requireRole`, `rateLimit`, `csrfGuard`), Security Headers (`createSecurityHeadersHook`), HMAC Webhooks (`createWebhookHandler`, `verifyWebhookSignature`), OpenAPI 3.1 & Scalar Docs, RFC 7807, Real-Time SSE (`yaxaSSE`, `broadcast`), AI Streaming (`createAiStreamHandler`), Background Jobs (`enqueueJob`, `createJobRunner`), and `eventBus` |
 | `yaxa-svelte/auth`      | Better-Auth client & server integration (`useAuth`, `<SignInCard />`, `<SignUpCard />`, `<ResetPasswordCard />`, `<AuthCard />`, `<PasskeyUI />`, `<TwoFactorModal />`, `createYaxaAuth`)                                                                                                                                                                                                                                                                                                                                                                   |

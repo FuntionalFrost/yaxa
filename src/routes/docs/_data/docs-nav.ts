@@ -94,7 +94,7 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
 				href: '/docs/seo-og',
 				title: 'Dynamic Open Graph Image Generator (/api/og)',
 				description:
-					'Zero-dependency runtime SVG Open Graph image generator. Automatically creates branded 1200x630 social share cards with dark & light mode support.',
+					'Zero-dependency runtime SVG & PNG Open Graph image generator. Automatically creates branded 1200x630 social share cards with dark & light mode support.',
 				category: 'Site & SEO Kit',
 				badge: 'Automated'
 			},

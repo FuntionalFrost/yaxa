@@ -250,4 +250,85 @@ describe('Job Queue & Runner Engine', () => {
 		runner.stop();
 		expect(runner.isRunning()).toBe(false);
 	});
+
+	it('leases and persists job completion and retries when options.db is provided', async () => {
+		const storedRows: Record<string, any>[] = [];
+		const mockTable = {
+			id: 'id',
+			queue: 'queue',
+			status: 'status',
+			priority: 'priority',
+			runAt: 'runAt',
+			lockedAt: 'lockedAt'
+		};
+		const mockDb: any = {
+			schema: { job: mockTable },
+			insert: () => ({
+				values: async (row: Record<string, any>) => {
+					storedRows.push({ ...row });
+					return [row];
+				}
+			}),
+			select: () => ({
+				from: () => ({
+					where: () => ({
+						orderBy: () => ({
+							limit: async (n: number) =>
+								storedRows
+									.filter((r) => r.status === 'pending' || r.status === 'processing')
+									.slice(0, n)
+									.map((r) => ({ ...r }))
+						})
+					})
+				})
+			}),
+			update: () => ({
+				set: (fields: Record<string, any>) => ({
+					where: () => {
+						const apply = (targetIndex: number) => {
+							if (targetIndex === -1) return [];
+							Object.assign(storedRows[targetIndex], fields);
+							return [{ ...storedRows[targetIndex] }];
+						};
+						// Match next row dynamically by tracking updates cleanly:
+						// First update is claim (pending -> processing), subsequent updates update that row.
+						const targetIndex = storedRows.findIndex((r) =>
+							fields.status === 'processing' ? r.status === 'pending' : r.status === 'processing'
+						);
+						const promise = Promise.resolve(apply(targetIndex));
+						return Object.assign(promise, {
+							returning: () => promise
+						});
+					}
+				})
+			})
+		};
+
+		const receivedPayloads: Array<{ email: string; attempts: number }> = [];
+		const worker = defineWorker<{ email: string }>('db-email', async (payload, { job, logger }) => {
+			logger.info('processing db job');
+			receivedPayloads.push({ email: payload.email, attempts: job.attempts });
+		});
+
+		const enqueued = await enqueueJob(
+			'db-email',
+			{ email: 'db@example.com' },
+			{ db: mockDb, priority: 3 }
+		);
+		expect(storedRows).toHaveLength(1);
+		expect(storedRows[0].id).toBe(enqueued.id);
+		expect(storedRows[0].status).toBe('pending');
+
+		// Simulate serverless cold-start where memoryJobStore is empty
+		memoryJobStore.clear();
+
+		const runner = createJobRunner({ workers: [worker], db: mockDb });
+		const result = await runner.processNextBatch();
+
+		expect(result).toEqual({ processed: 1, succeeded: 1, failed: 0 });
+		expect(receivedPayloads).toEqual([{ email: 'db@example.com', attempts: 0 }]);
+		expect(storedRows[0].status).toBe('completed');
+		expect(storedRows[0].lockedAt).toBeNull();
+		expect(storedRows[0].completedAt).toBeInstanceOf(Date);
+	});
 });

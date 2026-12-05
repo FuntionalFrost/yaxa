@@ -38,6 +38,31 @@ export function parseJobDelay(delay?: JobDelay): Date {
 }
 
 /**
+ * Resolves the Drizzle `job` table from an attached schema or lazy-loads the matching dialect schema
+ * without statically importing database drivers into `yaxa-svelte/server`.
+ */
+export async function resolveJobTable(
+	client: unknown,
+	driver?: 'neon' | 'turso' | 'sqlite'
+): Promise<any> {
+	const c = client as any;
+	const attached = c?.schema?.job || c?._?.fullSchema?.job;
+	if (attached) {
+		return attached;
+	}
+
+	const dialectName = String(c?.dialect?.constructor?.name ?? '').toLowerCase();
+	const isSqlite = driver === 'turso' || driver === 'sqlite' || dialectName.includes('sqlite');
+	if (isSqlite) {
+		const { job } = await import('../db/schema-sqlite.js');
+		return job;
+	}
+
+	const { job } = await import('../db/schema-pg.js');
+	return job;
+}
+
+/**
  * In-memory fallback job store for unit testing or serverless instances without DB setup.
  */
 export const memoryJobStore = new Map<string, JobRecord>();
@@ -79,12 +104,7 @@ export async function enqueueJob<TPayload = any>(
 	if (client) {
 		try {
 			const payloadString = JSON.stringify(payload);
-			// Determine table schema (detect postgres vs sqlite table, lazy-loading schema only when needed)
-			let table = (client as any)?.schema?.job || (client as any)?._?.fullSchema?.job;
-			if (!table) {
-				const { schemaPg, schemaSqlite } = await import('../db');
-				table = schemaPg.job || schemaSqlite.job;
-			}
+			const table = await resolveJobTable(client, options.driver);
 
 			await (client as any).insert(table).values({
 				id,

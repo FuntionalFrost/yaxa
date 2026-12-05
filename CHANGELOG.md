@@ -5,7 +5,14 @@ All notable changes to `yaxa-svelte` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.14.1] - 2026-12-05
+
+### Fixed & Changed
+
+- **Drizzle Job Runner Persistence (`yaxa-svelte/server`)**: Updated `createJobRunner` (`src/lib/server/jobs/runner.ts`) to query, atomically claim, and persist completions, backoff retries, and dead-letter failures against the Drizzle `yaxa_job` table when `options.db` is provided (keeping `memoryJobStore` fallback and zero static DB driver imports when omitted).
+- **Docs & Copy Accuracy**: Synchronized `README.md`, `COMPONENTS.md`, `src/routes/+page.svelte`, `static/SKILL.md`, `static/skills.md`, `static/llms.txt`, and docs sections (`DocIntro.svelte`, `DocSaasSuite.svelte`, `docs-nav.ts`) to reflect `112` visual components (`30` Elements in breakdown), SVG/PNG OG generation, and accurate `defineWorker` / `eventBus.subscribe` / `eventBus.publish` signatures.
+
+## [2.14.0] - 2026-12-01
 
 ### Added
 
