@@ -5,6 +5,8 @@ export interface OgImageOptions {
 	config?: SiteConfig;
 	/** Default response format when `?format=` is omitted (`'svg'` | `'png'`). */
 	format?: 'svg' | 'png';
+	/** Optional footer pill labels rendered in the bottom-right of the SVG card. */
+	pills?: string[];
 	/** Optional runtime SVG -> PNG rasterizer (e.g. `@resvg/resvg-js` or `sharp`). */
 	svgToPng?: (svg: string) => Promise<Uint8Array> | Uint8Array;
 	/**
@@ -58,7 +60,7 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
 	return lines;
 }
 
-export function generateOgSvg(params: {
+export interface OgImageParams {
 	title: string;
 	description?: string;
 	siteName?: string;
@@ -66,7 +68,10 @@ export function generateOgSvg(params: {
 	tag?: string;
 	theme?: 'dark' | 'light';
 	url?: string;
-}): string {
+	pills?: string[];
+}
+
+export function generateOgSvg(params: OgImageParams): string {
 	const isDark = params.theme !== 'light';
 	const bgGradientStart = isDark ? '#09090b' : '#fafafa';
 	const bgGradientEnd = isDark ? '#18181b' : '#f4f4f5';
@@ -80,12 +85,11 @@ export function generateOgSvg(params: {
 
 	const rawTitle = params.title || 'Welcome';
 	const rawDesc = params.description || 'Fast, beautiful, accessible web applications.';
-	const safeSiteName = escapeXml(params.siteName || 'Yaxa');
+	const safeSiteName = escapeXml(params.siteName || 'App');
 	const safeBadge = params.badge ? escapeXml(params.badge) : null;
-	const safeTag = params.tag ? escapeXml(params.tag) : 'Svelte 5 UI';
-	const safeUrl = escapeXml(
-		params.url ? params.url.replace(/^https?:\/\//, '') : 'yaxa.vercel.app'
-	);
+	const safeTag = params.tag ? escapeXml(params.tag) : '';
+	const safeUrl = escapeXml(params.url ? params.url.replace(/^https?:\/\//, '') : '');
+	const pills = (params.pills ?? []).slice(0, 2);
 
 	const titleLines = wrapLines(rawTitle, 36, 2);
 	const descLines = wrapLines(rawDesc, 72, 2);
@@ -169,13 +173,19 @@ export function generateOgSvg(params: {
     <text x="20" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="500" fill="${metaColor}">${safeUrl}</text>
 
     <!-- Pills -->
-    <g transform="translate(680, 18)">
-      <rect x="0" y="0" width="132" height="28" rx="6" fill="${isDark ? '#27272a' : '#e4e4e7'}"/>
-      <text x="66" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="${titleColor}" text-anchor="middle">Svelte 5 Runes</text>
-
-      <rect x="144" y="0" width="136" height="28" rx="6" fill="${isDark ? '#27272a' : '#e4e4e7'}"/>
-      <text x="212" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="${titleColor}" text-anchor="middle">Tailwind CSS v4</text>
-    </g>
+    ${
+			pills.length > 0
+				? `<g transform="translate(680, 18)">
+      ${pills
+				.map((pill, idx) => {
+					const x = idx * 144;
+					return `<rect x="${x}" y="0" width="136" height="28" rx="6" fill="${isDark ? '#27272a' : '#e4e4e7'}"/>
+      <text x="${x + 68}" y="18" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="${titleColor}" text-anchor="middle">${escapeXml(pill)}</text>`;
+				})
+				.join('\n      ')}
+    </g>`
+				: ''
+		}
   </g>
 </svg>`;
 }
@@ -200,17 +210,17 @@ export function createOgImageHandler(options?: OgImageOptions): RequestHandler {
 				? requestedFormat
 				: (options?.format ?? 'svg');
 
-		const title = searchParams.get('title') || options?.config?.title || 'Yaxa';
+		const title = searchParams.get('title') || options?.config?.title || 'Welcome';
 		const description =
 			searchParams.get('description') ||
 			options?.config?.description ||
-			'Fast, beautiful, accessible UI components and SEO tools for SvelteKit.';
+			'Fast, accessible web applications.';
 		const badge =
 			searchParams.get('badge') ||
 			(options?.config?.project ? computeProjectBadge(options.config.project) : undefined);
 		const tag = searchParams.get('tag') || undefined;
 		const theme = (searchParams.get('theme') as 'dark' | 'light') || 'dark';
-		const siteName = searchParams.get('site') || options?.config?.name || 'Yaxa';
+		const siteName = searchParams.get('site') || options?.config?.name || 'App';
 		const siteUrl = options?.config?.url || url.origin;
 
 		const svg = generateOgSvg({
@@ -220,7 +230,8 @@ export function createOgImageHandler(options?: OgImageOptions): RequestHandler {
 			badge,
 			tag,
 			theme,
-			url: siteUrl
+			url: siteUrl,
+			pills: options?.pills
 		});
 
 		if (targetFormat === 'png') {

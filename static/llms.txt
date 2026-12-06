@@ -5,6 +5,7 @@
 ## Quick Links
 
 - [Documentation](https://yaxa.vercel.app/docs/intro): Full guides, interactive sandboxes, and API references.
+- [Admin Introspection Showcase](https://yaxa.vercel.app/admin): Interactive in-memory showcase of `yaxa-svelte/admin` (`<AdminDashboard>`, `<RecordDrawer>`, and `<DevSandbox>`).
 - [Interactive API Docs (Scalar/Swagger/OpenAPI 3.1)](https://yaxa.vercel.app/api/docs): Live interactive API playground and OpenAPI 3.1 schema reference.
 - [AI Coding Agent Skill](https://yaxa.vercel.app/skills.md): Full markdown instructions and rules for AI coding assistants (plus compact generated `/skill.md` and `/.well-known/skill.md`).
 - [GitHub Repository](https://github.com/FuntionalFrost/yaxa): Open-source source code and issues.

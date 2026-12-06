@@ -45,3 +45,24 @@ export interface YaxaAdminHookOptions extends DrizzleAdminConfig {
 	/** Custom page title (default: 'Yaxa Admin') */
 	title?: string;
 }
+
+export interface DevSandboxEmailPayload {
+	to: string;
+	template: 'magic_link' | 'welcome';
+}
+
+export interface DevSandboxEmailResult {
+	success: boolean;
+	message?: string;
+	id?: string;
+	error?: string;
+}
+
+export type DevSandboxEmailHandler = (
+	payload: DevSandboxEmailPayload
+) => Promise<DevSandboxEmailResult> | DevSandboxEmailResult;
+
+export type DevSandboxUploadHandler = (
+	file: File,
+	onProgress: (percent: number) => void
+) => Promise<{ url: string } | string | void> | { url: string } | string | void;

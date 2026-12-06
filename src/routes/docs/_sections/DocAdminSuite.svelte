@@ -4,6 +4,7 @@
 	import DevSandbox from '#lib/admin/components/DevSandbox.svelte';
 	import ImpersonationBanner from '#lib/admin/components/ImpersonationBanner.svelte';
 	import CodeBlock from '#lib/components/elements/CodeBlock.svelte';
+	import { demoSendTestEmail, demoUploadFile } from '../../admin/demo-data';
 
 	let isImpersonatingDemo = $state(true);
 
@@ -77,6 +78,15 @@ export const { load, actions } = createDrizzleAdmin({
 			An all-in-one database introspection engine, live CRUD table editor, developer sandbox, and
 			user impersonation system built specifically for SvelteKit and Drizzle ORM.
 		</p>
+		<div>
+			<a
+				href="/admin"
+				class="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-primary-700"
+			>
+				<span>Launch Live Admin Showcase</span>
+				<span aria-hidden="true">↗</span>
+			</a>
+		</div>
 	</div>
 
 	<!-- Approach A vs Approach B Cards -->
@@ -154,6 +164,6 @@ export const { load, actions } = createDrizzleAdmin({
 		<p class="text-sm text-neutral-600 dark:text-neutral-400">
 			Embedded live sandbox for testing transactional email templates and S3/R2 direct uploads:
 		</p>
-		<DevSandbox />
+		<DevSandbox onsendtestemail={demoSendTestEmail} onupload={demoUploadFile} />
 	</div>
 </div>

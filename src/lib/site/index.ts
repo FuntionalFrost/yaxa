@@ -36,7 +36,7 @@ export { createManifestHandler } from './manifest.js';
 export type { ManifestOptions } from './manifest.js';
 
 export { createOgImageHandler, generateOgSvg } from './og.js';
-export type { OgImageOptions } from './og.js';
+export type { OgImageOptions, OgImageParams } from './og.js';
 
 export { createLlmsTxtHandler, generateLlmsTxt } from './llms.js';
 export type { LlmsTxtOptions, LlmsSection, LlmsLink } from './llms.js';

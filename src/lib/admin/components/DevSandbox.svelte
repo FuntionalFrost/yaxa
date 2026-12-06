@@ -11,13 +11,21 @@
 		clearFeatureFlagOverrides
 	} from '../../composables/useFeatureFlag.svelte';
 	import { useYaxa } from '../../site/context';
+	import type { DevSandboxEmailHandler, DevSandboxUploadHandler } from '../types';
 
 	interface Props {
 		apiPrefix?: string;
+		onsendtestemail?: DevSandboxEmailHandler;
+		onupload?: DevSandboxUploadHandler;
 		class?: string;
 	}
 
-	let { apiPrefix = '/admin/api', class: className = '' }: Props = $props();
+	let {
+		apiPrefix = '/admin/api',
+		onsendtestemail,
+		onupload,
+		class: className = ''
+	}: Props = $props();
 
 	// Auth & Context info
 	const yaxa = useYaxa();
@@ -33,6 +41,15 @@
 	// Storage Upload Sandbox
 	const uploader = useUpload();
 	let selectedFile = $state<File | null>(null);
+	let customIsUploading = $state(false);
+	let customProgress = $state(0);
+	let customUrl = $state<string | null>(null);
+	let customError = $state<string | null>(null);
+
+	const isUploading = $derived(onupload ? customIsUploading : uploader.isUploading);
+	const uploadProgress = $derived(onupload ? customProgress : uploader.progress);
+	const uploadUrl = $derived(onupload ? customUrl : uploader.url);
+	const uploadError = $derived(onupload ? customError : uploader.error);
 
 	// Feature Flags Sandbox
 	let customFlagKey = $state('');
@@ -51,17 +68,25 @@
 		emailSuccess = null;
 
 		try {
-			const res = await fetch(`${apiPrefix}/test-email`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					to: emailTo,
-					template: emailTemplate
-				})
-			});
+			let data: { success: boolean; message?: string; id?: string; error?: string };
+			let ok = true;
 
-			const data = await res.json();
-			if (res.ok && data.success) {
+			if (onsendtestemail) {
+				data = await onsendtestemail({ to: emailTo, template: emailTemplate });
+			} else {
+				const res = await fetch(`${apiPrefix}/test-email`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						to: emailTo,
+						template: emailTemplate
+					})
+				});
+				ok = res.ok;
+				data = await res.json();
+			}
+
+			if (ok && data.success) {
 				emailSuccess = true;
 				emailResponse = data.message || `Email sent successfully! (ID: ${data.id || 'ok'})`;
 			} else {
@@ -78,6 +103,28 @@
 
 	async function handleUploadFile() {
 		if (!selectedFile) return;
+		if (onupload) {
+			customIsUploading = true;
+			customProgress = 0;
+			customUrl = null;
+			customError = null;
+			try {
+				const result = await onupload(selectedFile, (pct) => {
+					customProgress = pct;
+				});
+				customProgress = 100;
+				if (typeof result === 'string') {
+					customUrl = result;
+				} else if (result && typeof result === 'object' && 'url' in result) {
+					customUrl = result.url;
+				}
+			} catch (err: unknown) {
+				customError = err instanceof Error ? err.message : 'Upload failed';
+			} finally {
+				customIsUploading = false;
+			}
+			return;
+		}
 		await uploader.upload(selectedFile, `${apiPrefix}/test-upload`);
 	}
 </script>
@@ -201,23 +248,23 @@
 				/>
 			</div>
 
-			{#if uploader.isUploading}
+			{#if isUploading}
 				<div class="space-y-1.5">
 					<div
 						class="flex justify-between text-xs font-medium text-neutral-600 dark:text-neutral-400"
 					>
 						<span>Uploading...</span>
-						<span>{uploader.progress}%</span>
+						<span>{uploadProgress}%</span>
 					</div>
-					<Progress value={uploader.progress} size="sm" color="primary" />
+					<Progress value={uploadProgress} size="sm" color="primary" />
 				</div>
 			{/if}
 
 			<Button
 				variant="outline"
 				size="sm"
-				disabled={!selectedFile || uploader.isUploading}
-				loading={uploader.isUploading}
+				disabled={!selectedFile || isUploading}
+				loading={isUploading}
 				onclick={handleUploadFile}
 				class="w-full gap-1.5 font-medium"
 			>
@@ -225,7 +272,7 @@
 				<span>Upload to Storage</span>
 			</Button>
 
-			{#if uploader.url}
+			{#if uploadUrl}
 				<div
 					class="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900"
 				>
@@ -234,10 +281,10 @@
 					</span>
 					<div class="flex items-center justify-between gap-2 overflow-hidden text-xs">
 						<span class="truncate font-mono text-neutral-600 dark:text-neutral-400">
-							{uploader.url}
+							{uploadUrl}
 						</span>
 						<a
-							href={uploader.url}
+							href={uploadUrl}
 							target="_blank"
 							rel="noopener noreferrer"
 							class="shrink-0 text-primary-600 hover:underline dark:text-primary-400"
@@ -246,12 +293,12 @@
 						</a>
 					</div>
 				</div>
-			{:else if uploader.error}
+			{:else if uploadError}
 				<div
 					class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
 				>
 					<strong>Error:</strong>
-					{uploader.error}
+					{uploadError}
 				</div>
 			{/if}
 		</div>

@@ -53,8 +53,8 @@
 		propUser !== undefined
 			? propUser
 			: yaxa.user || {
-					name: 'Solo Developer',
-					email: 'dev@yaxa.dev',
+					name: 'Guest',
+					email: '',
 					image: null,
 					tier
 				}
@@ -142,7 +142,7 @@
 			<span
 				data-slot="email"
 				class={cn(
-					'block max-w-[140px] truncate text-[11px] text-zinc-500 dark:text-zinc-400',
+					'block max-w-35 truncate text-[11px] text-zinc-500 dark:text-zinc-400',
 					ui?.email
 				)}
 			>

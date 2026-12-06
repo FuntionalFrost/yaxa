@@ -16,15 +16,19 @@
 
 <script lang="ts">
 	import { cn } from '#lib/utils/cn.js';
+	import { useYaxa } from '#lib/site/context.js';
 	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
 
 	let {
 		size = 'md',
 		showText = false,
-		text = 'Yaxa',
+		text: propText,
 		ui: localUi,
 		class: className = ''
 	}: LogoProps = $props();
+
+	const yaxa = useYaxa();
+	let displayText = $derived(propText ?? yaxa.config?.name ?? 'App');
 
 	const getGlobalUi = useComponentUi('logo');
 	let ui = $derived(mergeUi(getGlobalUi(), localUi));
@@ -96,7 +100,7 @@
 			data-slot="text"
 			class={cn('tracking-tight text-neutral-900 dark:text-white', sizeClasses.text, ui?.text)}
 		>
-			{text}
+			{displayText}
 		</span>
 	{/if}
 </div>

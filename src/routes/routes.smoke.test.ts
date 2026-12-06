@@ -36,34 +36,13 @@ describe('Application Route Smoke Tests (Headless in-memory)', () => {
 		cleanup();
 	});
 
-	it('mounts /admin dashboard and renders Database Studio interface', () => {
-		const mockData = {
-			adminData: {
-				tables: ['users', 'organizations', 'subscriptions'],
-				currentTable: 'users',
-				records: [],
-				columns: [
-					{ name: 'id', dataType: 'text', primaryKey: true, notNull: true, hasDefault: false },
-					{ name: 'email', dataType: 'text', primaryKey: false, notNull: true, hasDefault: false },
-					{ name: 'role', dataType: 'text', primaryKey: false, notNull: false, hasDefault: false }
-				],
-				primaryKey: 'id',
-				total: 0,
-				page: 1,
-				pageSize: 10,
-				search: ''
-			}
-		};
-
-		const { cleanup, target } = renderComponent(AdminPage, {
-			data: mockData,
-			params: {},
-			form: null
-		});
+	it('mounts /admin showcase route cleanly in browser-memory demo mode', () => {
+		const { cleanup, target } = renderComponent(AdminPage, {});
 
 		expect(target.textContent).toContain('Admin Introspection Suite');
 		expect(target.textContent).toContain('Database Tables');
-		expect(target.textContent).toContain('users');
+		expect(target.textContent).toContain('Interactive Browser Demo');
+		expect(target.textContent).toContain('Elena Rostova');
 
 		cleanup();
 	});

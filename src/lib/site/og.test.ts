@@ -56,6 +56,22 @@ describe('generateOgSvg', () => {
 		expect(darkSvg).toContain('#09090b');
 		expect(lightSvg).toContain('#fafafa');
 	});
+
+	it('uses neutral defaults when brand/pills are omitted and renders custom pills when provided', () => {
+		const neutralSvg = generateOgSvg({ title: 'Acme Launch' });
+		expect(neutralSvg).not.toContain('yaxa.vercel.app');
+		expect(neutralSvg).not.toContain('Svelte 5 Runes');
+		expect(neutralSvg).toContain('>App<');
+
+		const customSvg = generateOgSvg({
+			title: 'Custom',
+			siteName: 'Acme',
+			pills: ['Fast API', 'Edge Ready']
+		});
+		expect(customSvg).toContain('Acme');
+		expect(customSvg).toContain('Fast API');
+		expect(customSvg).toContain('Edge Ready');
+	});
 });
 
 describe('createOgImageHandler', () => {

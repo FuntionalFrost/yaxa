@@ -21,7 +21,8 @@ const KEY_ROUTES = [
 	'/docs/advanced-forms',
 	'/docs/comp-overlays',
 	'/theme',
-	'/saas'
+	'/saas',
+	'/admin'
 ];
 
 test.describe('Real-Browser Route & Endpoint Smoke Suite', () => {

@@ -60,4 +60,24 @@ describe('createRobotsHandler', () => {
 		expect(body).toContain('User-agent: ClaudeBot');
 		expect(body).toContain('User-agent: PerplexityBot');
 	});
+
+	it('does not leak hardcoded brand URLs when config.url and origin are missing', async () => {
+		const handler = createRobotsHandler({
+			config: defineSiteConfig({
+				name: 'Acme',
+				title: 'Acme',
+				description: 'Acme',
+				url: ''
+			}),
+			isProduction: true
+		});
+
+		const response = (await handler({
+			url: { hostname: 'acme.example', origin: '' }
+		} as any)) as Response;
+
+		const body = await response.text();
+		expect(body).not.toContain('yaxa.vercel.app');
+		expect(body).not.toContain('Sitemap:');
+	});
 });

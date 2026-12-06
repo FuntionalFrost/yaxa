@@ -28,8 +28,8 @@
 	const DEFAULT_TIERS: PricingTier[] = [
 		{
 			id: 'free',
-			name: 'Hobby',
-			description: 'Perfect for side projects and evaluating Yaxa.',
+			name: 'Starter',
+			description: 'Perfect for side projects and getting started.',
 			priceMonthly: 0,
 			priceYearly: 0,
 			popular: false,
@@ -44,8 +44,8 @@
 		},
 		{
 			id: 'pro',
-			name: 'Pro Solo',
-			description: 'Everything a solo indie hacker needs to launch & scale.',
+			name: 'Pro',
+			description: 'Everything you need to launch and scale in production.',
 			priceMonthly: 29,
 			priceYearly: 24,
 			popular: true,
@@ -55,26 +55,26 @@
 				'Unlimited projects',
 				'Custom domains & SSL',
 				'Automated SEO suite',
-				'Polar.sh automated billing',
-				'Better-Auth multi-tenant',
-				'Email & Discord support'
+				'Automated billing & webhooks',
+				'Multi-tenant authentication',
+				'Priority email support'
 			]
 		},
 		{
 			id: 'team',
-			name: 'Agency & Scale',
+			name: 'Team',
 			description: 'Collaborate with unlimited team members and clients.',
 			priceMonthly: 79,
 			priceYearly: 65,
 			popular: false,
-			buttonText: 'Subscribe to Scale',
+			buttonText: 'Subscribe to Team',
 			features: [
-				'Everything in Pro Solo',
+				'Everything in Pro',
 				'Unlimited team members',
 				'Multi-workspace switching',
 				'Dedicated database replica',
 				'99.9% uptime SLA',
-				'1-on-1 architecture call'
+				'Dedicated onboarding support'
 			]
 		}
 	];

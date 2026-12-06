@@ -41,7 +41,7 @@ export function createRobotsHandler(optionsOrConfig: SiteConfig | RobotsOptions)
 					!url.hostname.includes('preview') &&
 					!url.hostname.includes('staging'));
 
-			const baseUrl = (config?.url || url?.origin || 'https://yaxa.vercel.app').replace(/\/$/, '');
+			const rawBaseUrl = (config?.url || url?.origin || '').replace(/\/$/, '');
 
 			let body: string;
 
@@ -75,8 +75,10 @@ export function createRobotsHandler(optionsOrConfig: SiteConfig | RobotsOptions)
 				}
 			}
 
-			// Append host & sitemap reference
-			body += `\nHost: ${baseUrl}\nSitemap: ${baseUrl}/sitemap.xml\n`;
+			// Append host & sitemap reference when a base URL is known
+			if (rawBaseUrl) {
+				body += `\nHost: ${rawBaseUrl}\nSitemap: ${rawBaseUrl}/sitemap.xml\n`;
+			}
 
 			return new Response(body, {
 				headers: {

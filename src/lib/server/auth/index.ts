@@ -81,7 +81,10 @@ export function createYaxaAuth(config: YaxaAuthConfig = {}) {
 	if (config.twoFactor?.enabled ?? true) {
 		plugins.push(
 			twoFactor({
-				issuer: config.twoFactor?.issuer || 'Yaxa App',
+				issuer:
+					config.twoFactor?.issuer ||
+					(typeof process !== 'undefined' ? process.env.PUBLIC_APP_NAME : undefined) ||
+					'App',
 				otpOptions: config.twoFactor?.otpOptions
 			})
 		);

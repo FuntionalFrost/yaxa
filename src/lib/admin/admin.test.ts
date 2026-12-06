@@ -269,5 +269,60 @@ describe('yaxa-svelte/admin', () => {
 			expect(drawer).toBeTruthy();
 			cleanupDrawer();
 		});
+
+		it('invokes ontablechange callback and renders centered empty state without crashing', () => {
+			const ontablechange = vi.fn();
+			const { target, cleanup } = renderComponent(AdminDashboard, {
+				data: {
+					tables: ['user', 'account'],
+					currentTable: 'account',
+					records: [],
+					columns: [
+						{ name: 'id', dataType: 'string', primaryKey: true, notNull: true, hasDefault: false }
+					],
+					primaryKey: 'id',
+					total: 0,
+					page: 1,
+					pageSize: 10,
+					search: ''
+				},
+				ontablechange
+			});
+
+			expect(target.textContent).toContain('No records found in table account.');
+			// Empty state renders outside <table> so wide tables do not push it off-screen
+			expect(target.querySelector('table tbody')).toBeNull();
+
+			const userBtn = Array.from(target.querySelectorAll('aside button')).find((btn) =>
+				btn.textContent?.includes('user')
+			);
+			expect(userBtn).toBeTruthy();
+			(userBtn as HTMLButtonElement).click();
+			expect(ontablechange).toHaveBeenCalledWith('user');
+			cleanup();
+		});
+
+		it('invokes custom onsendtestemail callback in DevSandbox without hitting network', async () => {
+			const onsendtestemail = vi.fn(async ({ to, template }) => ({
+				success: true,
+				message: `Preview ${template} -> ${to}`
+			}));
+			const { target, cleanup } = renderComponent(DevSandbox, { onsendtestemail });
+
+			const sendBtn = Array.from(target.querySelectorAll('button')).find((btn) =>
+				btn.textContent?.includes('Send Test Email')
+			);
+			expect(sendBtn).toBeTruthy();
+			(sendBtn as HTMLButtonElement).click();
+
+			await vi.waitFor(() => {
+				expect(onsendtestemail).toHaveBeenCalledWith({
+					to: 'developer@example.com',
+					template: 'magic_link'
+				});
+				expect(target.textContent).toContain('Preview magic_link -> developer@example.com');
+			});
+			cleanup();
+		});
 	});
 });

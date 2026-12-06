@@ -6,12 +6,17 @@
 	import Pagination from '../../components/navigation/Pagination.svelte';
 	import RecordDrawer from './RecordDrawer.svelte';
 	import DevSandbox from './DevSandbox.svelte';
-	import type { AdminTableData } from '../types';
+	import type { AdminTableData, DevSandboxEmailHandler, DevSandboxUploadHandler } from '../types';
 
 	interface Props {
 		data: AdminTableData;
 		title?: string;
 		apiPrefix?: string;
+		ontablechange?: (tableName: string) => void;
+		onsearch?: (query: string) => void;
+		onpagechange?: (page: number) => void;
+		onsendtestemail?: DevSandboxEmailHandler;
+		onupload?: DevSandboxUploadHandler;
 		oncreate?: (data: Record<string, any>) => Promise<void> | void;
 		onupdate?: (pk: string | number, data: Record<string, any>) => Promise<void> | void;
 		ondelete?: (pk: string | number) => Promise<void> | void;
@@ -22,6 +27,11 @@
 		data,
 		title = 'Yaxa Admin Introspection Suite',
 		apiPrefix = '/admin/api',
+		ontablechange,
+		onsearch,
+		onpagechange,
+		onsendtestemail,
+		onupload,
 		oncreate,
 		onupdate,
 		ondelete,
@@ -44,10 +54,14 @@
 	});
 
 	$effect(() => {
-		if (currentPage !== data.page && typeof window !== 'undefined') {
-			const url = new URL(window.location.href);
-			url.searchParams.set('page', String(currentPage));
-			window.location.href = url.toString();
+		if (currentPage !== data.page) {
+			if (onpagechange) {
+				onpagechange(currentPage);
+			} else if (typeof window !== 'undefined') {
+				const url = new URL(window.location.href);
+				url.searchParams.set('page', String(currentPage));
+				window.location.href = url.toString();
+			}
 		}
 	});
 
@@ -57,6 +71,10 @@
 	}
 
 	function switchTable(tableName: string) {
+		if (ontablechange) {
+			ontablechange(tableName);
+			return;
+		}
 		if (typeof window !== 'undefined') {
 			const url = new URL(window.location.href);
 			url.searchParams.set('table', tableName);
@@ -67,6 +85,10 @@
 
 	function handleSearch(e: Event) {
 		e.preventDefault();
+		if (onsearch) {
+			onsearch(searchQuery);
+			return;
+		}
 		if (typeof window !== 'undefined') {
 			const url = new URL(window.location.href);
 			url.searchParams.set('search', searchQuery);
@@ -237,7 +259,7 @@
 						Live testing suite for transactional email templates and S3/R2 direct uploads.
 					</p>
 				</div>
-				<DevSandbox {apiPrefix} />
+				<DevSandbox {apiPrefix} {onsendtestemail} {onupload} />
 			</div>
 		{:else}
 			<div class="grid grid-cols-1 gap-6 md:grid-cols-12">
@@ -338,17 +360,8 @@
 									</tr>
 								</thead>
 
-								<tbody class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
-									{#if data.records.length === 0}
-										<tr>
-											<td
-												colspan={data.columns.length + 1}
-												class="p-12 text-center text-xs text-neutral-500"
-											>
-												No records found in table <strong>{currentTable}</strong>.
-											</td>
-										</tr>
-									{:else}
+								{#if data.records.length > 0}
+									<tbody class="divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
 										{#each data.records as row, rowIdx (row[data.primaryKey] ?? rowIdx)}
 											<tr
 												class="cursor-pointer transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/60"
@@ -373,10 +386,16 @@
 												</td>
 											</tr>
 										{/each}
-									{/if}
-								</tbody>
+									</tbody>
+								{/if}
 							</table>
 						</div>
+
+						{#if data.records.length === 0}
+							<div class="p-12 text-center text-xs text-neutral-500">
+								No records found in table <strong>{currentTable}</strong>.
+							</div>
+						{/if}
 
 						<!-- Pagination Footer -->
 						{#if data.total > data.pageSize}

@@ -238,6 +238,7 @@ export const SITEMAP_STATIC_ROUTES: SitemapRoute[] = [
 	{ loc: '/api/docs', priority: 0.85, changefreq: 'weekly' },
 	{ loc: '/theme', priority: 0.9, changefreq: 'weekly' },
 	{ loc: '/saas', priority: 0.8, changefreq: 'monthly' },
+	{ loc: '/admin', priority: 0.75, changefreq: 'monthly' },
 	{ loc: '/terms', priority: 0.5, changefreq: 'yearly' },
 	{ loc: '/privacy', priority: 0.5, changefreq: 'yearly' },
 	{ loc: '/refunds', priority: 0.5, changefreq: 'yearly' },
