@@ -106,8 +106,12 @@
 
 			{#if viewMode === 'json'}
 				<div class="relative">
+					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 					<pre
-						class="max-h-125 overflow-x-auto rounded-lg bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-emerald-400">
+						role="region"
+						aria-label="Record JSON"
+						tabindex={0}
+						class="max-h-125 overflow-x-auto rounded-lg bg-neutral-950 p-4 font-mono text-xs leading-relaxed text-emerald-400 focus-visible:ring-2 focus-visible:ring-[var(--yaxa-ring)] focus-visible:outline-none focus-visible:ring-inset">
 {JSON.stringify(formData, null, 2)}
 					</pre>
 				</div>

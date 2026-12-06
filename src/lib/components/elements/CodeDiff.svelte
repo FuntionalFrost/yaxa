@@ -397,10 +397,14 @@
 	<!-- Diff Body -->
 	{#if viewMode === 'unified'}
 		<!-- Unified View -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<pre
 			data-slot="body"
+			role="region"
+			aria-label={filename ? `${filename} diff` : 'Code diff'}
+			tabindex={0}
 			class={cn(
-				'overflow-x-auto p-2 font-mono text-xs leading-relaxed',
+				'overflow-x-auto p-2 font-mono text-xs leading-relaxed focus-visible:ring-2 focus-visible:ring-[var(--yaxa-ring)] focus-visible:outline-none focus-visible:ring-inset',
 				isAdaptive ? 'text-neutral-800 dark:text-neutral-200' : 'text-neutral-200',
 				ui?.body
 			)}><code
