@@ -9,8 +9,11 @@ import {
 	createMockPolarClient,
 	createMockToast,
 	createMockClipboard,
-	renderComponent
+	renderComponent,
+	testEndpoint
 } from './index.js';
+import { yaxaEndpoint, requireBearer } from '../server/endpoint/index.js';
+import { z } from 'zod';
 import Badge from '../components/elements/Badge.svelte';
 
 describe('Yaxa Testing Utilities', () => {
@@ -143,5 +146,33 @@ describe('Yaxa Testing Utilities', () => {
 
 		cleanup();
 		expect(target.parentElement).toBeNull();
+	});
+
+	it('invokes RequestHandlers cleanly with testEndpoint and separates data vs RFC 7807 problem', async () => {
+		const POST = yaxaEndpoint({
+			status: 201,
+			guards: [requireBearer({ tokens: ['tok_ok'] })],
+			schema: { body: z.object({ name: z.string().min(2) }) },
+			handle: async ({ body }) => ({ id: 'item_1', name: body.name })
+		});
+
+		const unauth = await testEndpoint(POST, {
+			method: 'POST',
+			body: { name: 'Alpha' }
+		});
+		expect(unauth.ok).toBe(false);
+		expect(unauth.status).toBe(401);
+		expect(unauth.data).toBeNull();
+		expect(unauth.problem?.title).toBe('Unauthorized');
+
+		const created = await testEndpoint<{ id: string; name: string }>(POST, {
+			method: 'POST',
+			headers: { authorization: 'Bearer tok_ok' },
+			body: { name: 'Alpha' }
+		});
+		expect(created.ok).toBe(true);
+		expect(created.status).toBe(201);
+		expect(created.problem).toBeNull();
+		expect(created.data).toEqual({ id: 'item_1', name: 'Alpha' });
 	});
 });

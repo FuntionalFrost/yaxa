@@ -91,6 +91,7 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 	let activeTimer: any = null;
 	let isRunning = false;
 	let isProcessing = false;
+	let activeBatchPromise: Promise<JobBatchResult> | null = null;
 
 	/**
 	 * Leases next batch of jobs from Drizzle database (when `options.db` is provided) or memory store.
@@ -219,11 +220,7 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 	/**
 	 * Processes the next batch of pending jobs.
 	 */
-	const processNextBatch = async (): Promise<JobBatchResult> => {
-		if (isProcessing) {
-			return { processed: 0, succeeded: 0, failed: 0 };
-		}
-
+	const executeBatch = async (): Promise<JobBatchResult> => {
 		isProcessing = true;
 		let succeeded = 0;
 		let failed = 0;
@@ -325,7 +322,16 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 			};
 		} finally {
 			isProcessing = false;
+			activeBatchPromise = null;
 		}
+	};
+
+	const processNextBatch = async (): Promise<JobBatchResult> => {
+		if (isProcessing) {
+			return { processed: 0, succeeded: 0, failed: 0 };
+		}
+		activeBatchPromise = executeBatch();
+		return activeBatchPromise;
 	};
 
 	/**
@@ -347,6 +353,34 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 		}
 	};
 
+	const stop = () => {
+		isRunning = false;
+		if (activeTimer) {
+			clearTimeout(activeTimer);
+			activeTimer = null;
+		}
+	};
+
+	const drain = async (timeoutMs = 30_000): Promise<void> => {
+		stop();
+		if (!activeBatchPromise) return;
+
+		let timeoutHandle: any = null;
+		try {
+			await Promise.race([
+				activeBatchPromise.then(() => undefined),
+				new Promise<void>((resolve) => {
+					timeoutHandle = setTimeout(resolve, timeoutMs);
+					if (timeoutHandle && typeof timeoutHandle === 'object' && 'unref' in timeoutHandle) {
+						timeoutHandle.unref();
+					}
+				})
+			]);
+		} finally {
+			if (timeoutHandle) clearTimeout(timeoutHandle);
+		}
+	};
+
 	return {
 		processNextBatch,
 		start: () => {
@@ -354,13 +388,8 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 			isRunning = true;
 			poll();
 		},
-		stop: () => {
-			isRunning = false;
-			if (activeTimer) {
-				clearTimeout(activeTimer);
-				activeTimer = null;
-			}
-		},
+		stop,
+		drain,
 		isRunning: () => isRunning
 	};
 }

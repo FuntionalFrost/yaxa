@@ -8,9 +8,14 @@ import {
 	isProblemDetails,
 	requireAuth,
 	requireRole,
+	requireBearer,
 	rateLimit,
+	MemoryRateLimitStore,
+	createUpstashRateLimitStore,
+	createCloudflareKvRateLimitStore,
 	composeGuards,
-	validateData
+	validateData,
+	type RateLimitStore
 } from './index.js';
 
 describe('RFC 7807 Problem Details', () => {
@@ -159,6 +164,197 @@ describe('Declarative Guards', () => {
 
 			const json = await result.json();
 			expect(json.title).toBe('Too Many Requests');
+		});
+
+		it('delegates to a custom distributed RateLimitStore when provided', async () => {
+			let calls = 0;
+			const customStore: RateLimitStore = {
+				consume: vi.fn(async (_key, points, windowMs) => {
+					calls += 1;
+					return {
+						allowed: calls <= points,
+						remaining: Math.max(0, points - calls),
+						resetAt: Date.now() + windowMs
+					};
+				})
+			};
+
+			const guard = rateLimit({
+				points: 2,
+				windowSeconds: 30,
+				store: customStore,
+				keyGenerator: () => 'custom:key'
+			});
+
+			const event = createMockRequestEvent();
+			expect(await guard(event)).toBeUndefined();
+			expect(await guard(event)).toBeUndefined();
+
+			const blocked = (await guard(event)) as Response;
+			expect(blocked.status).toBe(429);
+			expect(customStore.consume).toHaveBeenCalledTimes(3);
+			expect(customStore.consume).toHaveBeenCalledWith('custom:key', 2, 30_000);
+		});
+
+		it('ignores spoofed proxy IP headers unless trustProxy is enabled', async () => {
+			const guard = rateLimit({
+				points: 1,
+				windowSeconds: 60,
+				store: new MemoryRateLimitStore()
+			});
+			const event1 = createMockRequestEvent({
+				method: 'GET',
+				url: 'https://example.com/api/data',
+				headers: { 'cf-connecting-ip': '198.51.100.1', 'x-forwarded-for': '203.0.113.10' }
+			});
+			const event2 = createMockRequestEvent({
+				method: 'GET',
+				url: 'https://example.com/api/data',
+				headers: { 'cf-connecting-ip': '198.51.100.2', 'x-forwarded-for': '203.0.113.20' }
+			});
+
+			// Both share getClientAddress() === '127.0.0.1', so 2nd request must still hit the same bucket
+			expect(await guard(event1)).toBeUndefined();
+			const blocked = (await guard(event2)) as Response;
+			expect(blocked.status).toBe(429);
+		});
+
+		it('uses platform IP headers when trustProxy is true', async () => {
+			const guard = rateLimit({
+				points: 1,
+				windowSeconds: 60,
+				store: new MemoryRateLimitStore(),
+				trustProxy: true
+			});
+			const cfA = createMockRequestEvent({
+				method: 'GET',
+				url: 'https://example.com/api/data',
+				headers: { 'cf-connecting-ip': '198.51.100.10' }
+			});
+			const vercelB = createMockRequestEvent({
+				method: 'GET',
+				url: 'https://example.com/api/data',
+				headers: { 'x-vercel-forwarded-for': '198.51.100.20, 10.0.0.1' }
+			});
+
+			expect(await guard(cfA)).toBeUndefined();
+			expect(await guard(vercelB)).toBeUndefined();
+			const blockedCfA = (await guard(cfA)) as Response;
+			expect(blockedCfA.status).toBe(429);
+		});
+
+		it('supports createUpstashRateLimitStore with mocked fetch', async () => {
+			const mockFetch = vi.fn(
+				async () =>
+					new Response(JSON.stringify([{ result: 1 }, { result: 1 }, { result: 55000 }]), {
+						status: 200
+					})
+			);
+			const store = createUpstashRateLimitStore({
+				url: 'https://redis.example.com/',
+				token: 'secret-token',
+				fetch: mockFetch as unknown as typeof fetch
+			});
+
+			const res = await store.consume('user:1', 5, 60_000);
+			expect(res.allowed).toBe(true);
+			expect(res.remaining).toBe(4);
+			expect(res.resetAt).toBeGreaterThan(Date.now());
+			expect(mockFetch).toHaveBeenCalledWith(
+				'https://redis.example.com/pipeline',
+				expect.objectContaining({
+					method: 'POST',
+					headers: expect.objectContaining({ Authorization: 'Bearer secret-token' })
+				})
+			);
+		});
+
+		it('supports createCloudflareKvRateLimitStore with TTL tracking', async () => {
+			const backing = new Map<string, string>();
+			const mockKv = {
+				get: vi.fn(async (key: string) => {
+					const raw = backing.get(key);
+					return raw ? JSON.parse(raw) : null;
+				}),
+				put: vi.fn(async (key: string, value: string) => {
+					backing.set(key, value);
+				})
+			};
+
+			const store = createCloudflareKvRateLimitStore(mockKv);
+			const first = await store.consume('ip:1', 1, 10_000);
+			const second = await store.consume('ip:1', 1, 10_000);
+
+			expect(first.allowed).toBe(true);
+			expect(first.remaining).toBe(0);
+			expect(second.allowed).toBe(false);
+			expect(mockKv.put).toHaveBeenCalledWith(
+				'yaxa:rl:ip:1',
+				expect.any(String),
+				expect.objectContaining({ expirationTtl: 60 })
+			);
+		});
+	});
+
+	describe('waitUntil platform helper', () => {
+		it('forwards ctx.waitUntil to Cloudflare and Vercel/Netlify platform contexts', async () => {
+			const cfWaitUntil = vi.fn();
+			const cfEvent = createMockRequestEvent({ method: 'POST', url: 'https://example.com/api/bg' });
+			(cfEvent as any).platform = { ctx: { waitUntil: cfWaitUntil } };
+
+			const handler = yaxaEndpoint({
+				handle: async (ctx) => {
+					ctx.waitUntil(Promise.resolve('done'));
+					return { ok: true };
+				}
+			});
+
+			const res1 = await handler(cfEvent);
+			expect(res1.status).toBe(200);
+			expect(cfWaitUntil).toHaveBeenCalledTimes(1);
+
+			const vercelWaitUntil = vi.fn();
+			const vercelEvent = createMockRequestEvent({
+				method: 'POST',
+				url: 'https://example.com/api/bg'
+			});
+			(vercelEvent as any).platform = { context: { waitUntil: vercelWaitUntil } };
+
+			const res2 = await handler(vercelEvent);
+			expect(res2.status).toBe(200);
+			expect(vercelWaitUntil).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe('requireBearer', () => {
+		it('rejects missing or invalid Bearer tokens and attaches principal on verify', async () => {
+			const staticGuard = requireBearer({ tokens: ['secret_mobile_key'] });
+
+			const missingRes = (await staticGuard(createMockRequestEvent())) as Response;
+			expect(missingRes.status).toBe(401);
+			expect(missingRes.headers.get('WWW-Authenticate')).toBe('Bearer');
+
+			const badRes = (await staticGuard(
+				createMockRequestEvent({ headers: { authorization: 'Bearer wrong_key' } })
+			)) as Response;
+			expect(badRes.status).toBe(401);
+			expect(badRes.headers.get('WWW-Authenticate')).toContain('invalid_token');
+
+			const okEvent = createMockRequestEvent({
+				headers: { authorization: 'Bearer secret_mobile_key' }
+			});
+			expect(await staticGuard(okEvent)).toBeUndefined();
+			expect((okEvent.locals as any).bearerToken).toBe('secret_mobile_key');
+
+			const verifyGuard = requireBearer({
+				verify: async (token) => (token === 'usr_tok' ? { id: 'usr_mob_1', role: 'member' } : null)
+			});
+			const mobEvent = createMockRequestEvent({
+				headers: { authorization: 'Bearer usr_tok' },
+				locals: { user: null }
+			});
+			expect(await verifyGuard(mobEvent)).toBeUndefined();
+			expect((mobEvent.locals as any).user).toEqual({ id: 'usr_mob_1', role: 'member' });
 		});
 	});
 

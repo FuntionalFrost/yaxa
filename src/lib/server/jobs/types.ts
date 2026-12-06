@@ -1,5 +1,5 @@
 import type { AnyDb } from '../db/index.js';
-import type { JobStatus } from '../db/types.js';
+import type { DbDriver, JobStatus } from '../db/types.js';
 
 /**
  * Persisted Job record structure.
@@ -56,9 +56,9 @@ export interface EnqueueJobOptions {
 	 */
 	db?: AnyDb;
 	/**
-	 * Database driver ('neon' | 'turso' | 'sqlite').
+	 * Database driver ('neon' | 'turso' | 'sqlite' | 'd1').
 	 */
-	driver?: 'neon' | 'turso' | 'sqlite';
+	driver?: DbDriver;
 }
 
 export interface WorkerContext<TPayload = any> {
@@ -87,9 +87,9 @@ export interface JobRunnerOptions {
 	 */
 	db?: AnyDb;
 	/**
-	 * Database driver ('neon' | 'turso' | 'sqlite').
+	 * Database driver ('neon' | 'turso' | 'sqlite' | 'd1').
 	 */
-	driver?: 'neon' | 'turso' | 'sqlite';
+	driver?: DbDriver;
 	/**
 	 * List of registered worker handlers.
 	 */
@@ -135,6 +135,10 @@ export interface JobRunner {
 	 * Stops the background polling loop.
 	 */
 	stop: () => void;
+	/**
+	 * Stops polling and awaits any currently executing batch (useful for graceful SIGTERM/Docker shutdown).
+	 */
+	drain: (timeoutMs?: number) => Promise<void>;
 	/**
 	 * Returns true if the polling runner is currently active.
 	 */

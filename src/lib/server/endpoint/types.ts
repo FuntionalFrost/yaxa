@@ -110,6 +110,10 @@ export interface YaxaEndpointContext<TBody = any, TQuery = any, TParams = any, T
 	 * Request-scoped Server-Timing metric tracker (`timing.start()`, `timing.measure()`).
 	 */
 	timing: ServerTimingTracker;
+	/**
+	 * Schedules background work using platform `waitUntil` (Cloudflare/Vercel/Netlify) when available.
+	 */
+	waitUntil: (promise: Promise<unknown>) => void;
 }
 
 /**

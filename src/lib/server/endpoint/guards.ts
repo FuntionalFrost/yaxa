@@ -106,6 +106,21 @@ export function requireRole(roles: string | string[], options: RequireRoleOption
 	return guard;
 }
 
+export interface RateLimitResult {
+	allowed: boolean;
+	remaining: number;
+	/** Unix timestamp in milliseconds when the current window resets. */
+	resetAt: number;
+}
+
+export interface RateLimitStore {
+	consume: (
+		key: string,
+		points: number,
+		windowMs: number
+	) => Promise<RateLimitResult> | RateLimitResult;
+}
+
 export interface RateLimitOptions {
 	/**
 	 * Maximum allowed requests within the time window. Default: 60.
@@ -116,7 +131,19 @@ export interface RateLimitOptions {
 	 */
 	windowSeconds?: number;
 	/**
-	 * Custom cache key generator. Defaults to IP address or authenticated user ID.
+	 * Optional distributed rate-limit store (e.g. Redis / Upstash / KV).
+	 * Defaults to an in-memory per-process `MemoryRateLimitStore`.
+	 */
+	store?: RateLimitStore;
+	/**
+	 * Trust reverse-proxy IP headers (`cf-connecting-ip`, `x-vercel-forwarded-for`,
+	 * `x-nf-client-connection-ip`, `x-real-ip`, `x-forwarded-for`) ahead of `event.getClientAddress()`.
+	 * Keep `false` on direct Node/Bun deployments unless behind a proxy that strips client-supplied headers.
+	 * @default false
+	 */
+	trustProxy?: boolean;
+	/**
+	 * Custom cache key generator. Defaults to authenticated user ID or client IP address.
 	 */
 	keyGenerator?: (event: RequestEvent) => string;
 	/**
@@ -130,67 +157,88 @@ interface RateLimitBucket {
 	resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitBucket>();
+export class MemoryRateLimitStore implements RateLimitStore {
+	private buckets = new Map<string, RateLimitBucket>();
 
-// Periodic cleanup of stale rate-limit buckets (every 5 minutes)
-if (typeof setInterval !== 'undefined') {
-	const timer = setInterval(
-		() => {
-			const now = Date.now();
-			for (const [key, bucket] of rateLimitStore.entries()) {
-				if (bucket.resetAt <= now) {
-					rateLimitStore.delete(key);
-				}
+	private pruneExpired(now: number): void {
+		for (const [key, bucket] of this.buckets.entries()) {
+			if (bucket.resetAt <= now) {
+				this.buckets.delete(key);
 			}
-		},
-		5 * 60 * 1000
-	);
-	if (timer && typeof timer === 'object' && 'unref' in timer) {
-		(timer as any).unref();
+		}
+	}
+
+	consume(key: string, points: number, windowMs: number): RateLimitResult {
+		const now = Date.now();
+		if (this.buckets.size >= 500) {
+			this.pruneExpired(now);
+		}
+
+		let bucket = this.buckets.get(key);
+
+		if (!bucket || bucket.resetAt <= now) {
+			bucket = { tokens: Math.max(0, points - 1), resetAt: now + windowMs };
+			this.buckets.set(key, bucket);
+			return { allowed: true, remaining: bucket.tokens, resetAt: bucket.resetAt };
+		}
+
+		if (bucket.tokens <= 0) {
+			return { allowed: false, remaining: 0, resetAt: bucket.resetAt };
+		}
+
+		bucket.tokens -= 1;
+		return { allowed: true, remaining: bucket.tokens, resetAt: bucket.resetAt };
 	}
 }
 
+const defaultMemoryRateLimitStore = new MemoryRateLimitStore();
+
+function extractProxyIp(request: Request): string | null {
+	return (
+		request.headers.get('cf-connecting-ip') ||
+		request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() ||
+		request.headers.get('x-nf-client-connection-ip') ||
+		request.headers.get('x-real-ip') ||
+		request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+		null
+	);
+}
+
 /**
- * Declarative Guard: In-memory sliding-window rate limiter.
+ * Declarative Guard: Sliding-window rate limiter with pluggable `RateLimitStore`.
+ * Defaults to an in-memory store; pass `store` for distributed serverless deployments.
  * Returns 429 Too Many Requests with a `Retry-After` header when exceeded.
  */
 export function rateLimit(options: RateLimitOptions = {}): Guard {
 	const points = options.points ?? 60;
 	const windowMs = (options.windowSeconds ?? 60) * 1000;
+	const store = options.store ?? defaultMemoryRateLimitStore;
 
-	const guard: Guard = (event: RequestEvent) => {
+	const guard: Guard = async (event: RequestEvent) => {
 		let key: string;
 		if (options.keyGenerator) {
 			key = options.keyGenerator(event);
 		} else {
 			const userId = (event.locals as any)?.user?.id;
-			let clientIp = '127.0.0.1';
+			let directIp: string | null = null;
 			try {
 				if (typeof event.getClientAddress === 'function') {
-					clientIp = event.getClientAddress();
+					directIp = event.getClientAddress() || null;
 				}
 			} catch {
 				// Fallback when running in environments without getClientAddress
 			}
-			const headerIp =
-				event.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-				event.request.headers.get('x-real-ip');
-			const ip = headerIp || clientIp;
+			const proxyIp = extractProxyIp(event.request);
+			const ip = (options.trustProxy ? proxyIp || directIp : directIp || proxyIp) || '127.0.0.1';
 
 			key = userId ? `user:${userId}` : `ip:${ip}`;
 		}
 
-		const now = Date.now();
-		let bucket = rateLimitStore.get(key);
+		const result = await store.consume(key, points, windowMs);
 
-		if (!bucket || bucket.resetAt <= now) {
-			bucket = { tokens: points - 1, resetAt: now + windowMs };
-			rateLimitStore.set(key, bucket);
-			return;
-		}
-
-		if (bucket.tokens <= 0) {
-			const retryAfterSeconds = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+		if (!result.allowed) {
+			const now = Date.now();
+			const retryAfterSeconds = Math.max(1, Math.ceil((result.resetAt - now) / 1000));
 			return problemResponse({
 				status: 429,
 				title: 'Too Many Requests',
@@ -200,17 +248,124 @@ export function rateLimit(options: RateLimitOptions = {}): Guard {
 					'Retry-After': String(retryAfterSeconds),
 					'X-RateLimit-Limit': String(points),
 					'X-RateLimit-Remaining': '0',
-					'X-RateLimit-Reset': String(Math.ceil(bucket.resetAt / 1000))
+					'X-RateLimit-Reset': String(Math.ceil(result.resetAt / 1000))
 				}
 			});
 		}
-
-		bucket.tokens -= 1;
 	};
 
 	(guard as any)._yaxaGuard = {
 		type: 'rateLimit',
 		options: { points, windowSeconds: options.windowSeconds ?? 60 }
+	} as YaxaGuardMetadata;
+
+	return guard;
+}
+
+export interface RequireBearerOptions {
+	/**
+	 * Custom verifier receiving the extracted Bearer token.
+	 * Return `true` or a user/principal object (attached to `event.locals.user` if unset) to allow,
+	 * or `false` / `null` / `undefined` to reject with `401 Unauthorized`.
+	 */
+	verify?: (
+		token: string,
+		event: RequestEvent
+	) =>
+		| Promise<boolean | Record<string, any> | null | undefined>
+		| boolean
+		| Record<string, any>
+		| null
+		| undefined;
+	/**
+	 * Static list of accepted Bearer tokens (compared in constant time).
+	 */
+	tokens?: string[];
+	/**
+	 * Custom RFC 7807 detail message on failure.
+	 */
+	detail?: string;
+}
+
+function timingSafeStringEqual(a: string, b: string): boolean {
+	if (a.length !== b.length) return false;
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) {
+		diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+	}
+	return diff === 0;
+}
+
+/**
+ * Declarative Guard: Enforces `Authorization: Bearer <token>` authentication for mobile,
+ * CLI, or machine-to-machine API endpoints.
+ */
+export function requireBearer(options: RequireBearerOptions = {}): Guard {
+	const guard: Guard = async (event: RequestEvent) => {
+		const authHeader = event.request.headers.get('authorization') || '';
+		const match = authHeader.match(/^Bearer\s+(.+)$/i);
+		const token = match?.[1]?.trim();
+
+		if (!token) {
+			return problemResponse({
+				status: 401,
+				title: 'Unauthorized',
+				detail: options.detail || 'Bearer authorization token is required.',
+				type: 'https://yaxa.dev/errors/unauthorized',
+				headers: {
+					'WWW-Authenticate': 'Bearer'
+				}
+			});
+		}
+
+		let authorized = false;
+		let resolvedPrincipal: Record<string, any> | null = null;
+
+		if (options.tokens && options.tokens.length > 0) {
+			for (const candidate of options.tokens) {
+				if (timingSafeStringEqual(token, candidate)) {
+					authorized = true;
+				}
+			}
+		}
+
+		if (options.verify) {
+			const verified = await options.verify(token, event);
+			if (verified && typeof verified === 'object') {
+				authorized = true;
+				resolvedPrincipal = verified;
+			} else if (verified === true) {
+				authorized = true;
+			} else if (!options.tokens || options.tokens.length === 0) {
+				authorized = false;
+			}
+		} else if (!options.tokens || options.tokens.length === 0) {
+			authorized = true;
+		}
+
+		if (!authorized) {
+			return problemResponse({
+				status: 401,
+				title: 'Unauthorized',
+				detail: options.detail || 'Invalid or expired Bearer authorization token.',
+				type: 'https://yaxa.dev/errors/unauthorized',
+				headers: {
+					'WWW-Authenticate': 'Bearer error="invalid_token"'
+				}
+			});
+		}
+
+		if (event.locals && typeof event.locals === 'object') {
+			(event.locals as any).bearerToken = token;
+			if (resolvedPrincipal && !(event.locals as any).user) {
+				(event.locals as any).user = resolvedPrincipal;
+			}
+		}
+	};
+
+	(guard as any)._yaxaGuard = {
+		type: 'bearer',
+		options: {}
 	} as YaxaGuardMetadata;
 
 	return guard;
@@ -245,6 +400,12 @@ export interface CsrfGuardOptions {
 	 */
 	safeMethods?: string[];
 	/**
+	 * Skip CSRF checks when an `Authorization: Bearer <token>` header is present
+	 * (useful for mobile/CLI clients that do not use ambient browser cookies).
+	 * @default true
+	 */
+	allowBearer?: boolean;
+	/**
 	 * Custom RFC 7807 detail message on failure.
 	 */
 	detail?: string;
@@ -260,11 +421,19 @@ export function csrfGuard(options: CsrfGuardOptions = {}): Guard {
 	);
 	const headerName = options.headerName ?? 'x-csrf-token';
 	const cookieName = options.cookieName ?? 'yaxa_csrf';
+	const allowBearer = options.allowBearer ?? true;
 
 	const guard: Guard = (event: RequestEvent) => {
 		const method = event.request.method.toUpperCase();
 		if (safeMethods.includes(method)) {
 			return;
+		}
+
+		if (allowBearer) {
+			const authHeader = event.request.headers.get('authorization') || '';
+			if (/^Bearer\s+\S+/i.test(authHeader)) {
+				return;
+			}
 		}
 
 		const allowedOrigins = new Set<string>([event.url.origin, ...(options.trustedOrigins ?? [])]);

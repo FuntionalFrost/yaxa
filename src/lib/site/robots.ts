@@ -41,7 +41,11 @@ export function createRobotsHandler(optionsOrConfig: SiteConfig | RobotsOptions)
 					!url.hostname.includes('preview') &&
 					!url.hostname.includes('staging'));
 
-			const rawBaseUrl = (config?.url || url?.origin || '').replace(/\/$/, '');
+			const rawOrigin =
+				url?.origin && url.origin !== 'null' && !url.origin.includes('sveltekit-prerender')
+					? url.origin
+					: '';
+			const rawBaseUrl = (config?.url || rawOrigin).replace(/\/$/, '');
 
 			let body: string;
 

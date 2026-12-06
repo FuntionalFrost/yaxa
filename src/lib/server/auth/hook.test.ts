@@ -88,4 +88,28 @@ describe('createYaxaAuthHook', () => {
 		expect(resolve).toHaveBeenCalled();
 		expect(await response.text()).toBe('dashboard content');
 	});
+
+	it('supports per-request auth factory function for edge platforms like Cloudflare Workers', async () => {
+		const mockSession = { id: 'sess_cf', userId: 'usr_cf' };
+		const mockUser = { id: 'usr_cf', email: 'cf@example.com' };
+		const authFactory = vi.fn(() => ({
+			api: {
+				getSession: vi.fn().mockResolvedValue({ session: mockSession, user: mockUser })
+			}
+		}));
+
+		const hook = createYaxaAuthHook({ auth: authFactory as any });
+		const event = {
+			url: new URL('http://localhost/app'),
+			request: new Request('http://localhost/app', { headers: { cookie: 'yaxa=1' } }),
+			platform: { env: { DATABASE_URL: 'libsql://edge' } },
+			locals: {}
+		};
+		const resolve = vi.fn().mockResolvedValue(new Response('ok'));
+
+		await hook({ event: event as any, resolve });
+		expect(authFactory).toHaveBeenCalledWith(event);
+		expect((event.locals as any).user).toEqual(mockUser);
+		expect((event.locals as any).session).toEqual(mockSession);
+	});
 });

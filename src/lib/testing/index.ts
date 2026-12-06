@@ -1,5 +1,6 @@
 import { mount, unmount, flushSync, type Component } from 'svelte';
-import type { RequestEvent } from '@sveltejs/kit';
+import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
+import type { ProblemDetails } from '../server/endpoint/types.js';
 import { defineSiteConfig, type SiteConfig } from '../site/config.js';
 import type { AuthUserContext } from '../site/context.js';
 import type { ThemeMode } from '../theme/theme.svelte';
@@ -348,5 +349,57 @@ export function createMockClipboard() {
 		clear: () => {
 			clipboardText = '';
 		}
+	};
+}
+
+export type TestEndpointOptions = MockRequestEventOptions;
+
+export interface TestEndpointResult<TData = any> {
+	status: number;
+	ok: boolean;
+	headers: Headers;
+	data: TData | null;
+	problem: ProblemDetails | null;
+	text: string;
+	response: Response;
+}
+
+/**
+ * Invokes a SvelteKit `RequestHandler` (`yaxaEndpoint`, `+server.ts` handler) with a mocked
+ * `RequestEvent` and parses JSON or RFC 7807 `ProblemDetails` responses cleanly for Vitest assertions.
+ */
+export async function testEndpoint<TData = any>(
+	handler: RequestHandler,
+	options: TestEndpointOptions = {}
+): Promise<TestEndpointResult<TData>> {
+	const event = createMockRequestEvent(options);
+	const response = await handler(event as Parameters<RequestHandler>[0]);
+	const text = await response.text();
+	const contentType = response.headers.get('content-type') || '';
+
+	let parsed: any = null;
+	if (text && (contentType.includes('json') || contentType.includes('problem+json'))) {
+		try {
+			parsed = JSON.parse(text);
+		} catch {
+			parsed = null;
+		}
+	}
+
+	const isProblem =
+		!response.ok &&
+		parsed !== null &&
+		typeof parsed === 'object' &&
+		'status' in parsed &&
+		'title' in parsed;
+
+	return {
+		status: response.status,
+		ok: response.ok,
+		headers: response.headers,
+		data: isProblem ? null : (parsed as TData | null),
+		problem: isProblem ? (parsed as ProblemDetails) : null,
+		text,
+		response
 	};
 }

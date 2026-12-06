@@ -331,4 +331,36 @@ describe('Job Queue & Runner Engine', () => {
 		expect(storedRows[0].lockedAt).toBeNull();
 		expect(storedRows[0].completedAt).toBeInstanceOf(Date);
 	});
+
+	it('waits for in-flight jobs when runner.drain() is called', async () => {
+		let resolveJob!: () => void;
+		const started = new Promise<void>((resolve) => {
+			resolveJob = resolve;
+		});
+		let completed = false;
+
+		const slowWorker = defineWorker('slow-drain-job', async () => {
+			await started;
+			completed = true;
+		});
+
+		await enqueueJob('slow-drain-job', { ok: true });
+		const runner = createJobRunner({ workers: [slowWorker], pollIntervalMs: 50 });
+
+		const batchPromise = runner.processNextBatch();
+		let drainResolved = false;
+		const drainPromise = runner.drain(2000).then(() => {
+			drainResolved = true;
+		});
+
+		await Promise.resolve();
+		expect(drainResolved).toBe(false);
+		expect(completed).toBe(false);
+		resolveJob();
+
+		await drainPromise;
+		await batchPromise;
+		expect(drainResolved).toBe(true);
+		expect(completed).toBe(true);
+	});
 });

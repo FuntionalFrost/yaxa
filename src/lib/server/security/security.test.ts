@@ -4,6 +4,8 @@ import { csrfGuard } from '../endpoint/guards.js';
 import {
 	buildSecurityHeaders,
 	createSecurityHeadersHook,
+	buildCorsHeaders,
+	createCorsHook,
 	computeHmacSha256Hex,
 	verifyWebhookSignature,
 	createWebhookHandler
@@ -62,6 +64,64 @@ describe('Server Security & Webhooks (yaxa-svelte/server)', () => {
 			};
 			const blocked = (await guard(invalidTokenEvent)) as Response;
 			expect(blocked.status).toBe(403);
+		});
+
+		it('bypasses origin check for Bearer-authenticated requests by default, unless allowBearer is false', async () => {
+			const bearerEvent: any = {
+				request: new Request('https://app.yaxa.dev/api/projects', {
+					method: 'POST',
+					headers: { authorization: 'Bearer mobile_tok_123' }
+				}),
+				url: new URL('https://app.yaxa.dev/api/projects')
+			};
+
+			expect(await csrfGuard()(bearerEvent)).toBeUndefined();
+
+			const strictRes = (await csrfGuard({ allowBearer: false })(bearerEvent)) as Response;
+			expect(strictRes.status).toBe(403);
+		});
+	});
+
+	describe('buildCorsHeaders & createCorsHook', () => {
+		it('handles OPTIONS preflight and scoped CORS headers cleanly', async () => {
+			const hook = createCorsHook({
+				pathPrefix: '/api',
+				allowedOrigins: ['capacitor://localhost', 'https://mobile.example.com'],
+				allowCredentials: true
+			});
+
+			const preflightRes = await hook({
+				event: {
+					url: new URL('https://api.example.com/api/projects'),
+					request: new Request('https://api.example.com/api/projects', {
+						method: 'OPTIONS',
+						headers: { origin: 'capacitor://localhost' }
+					})
+				} as any,
+				resolve: async () => new Response('should not reach', { status: 500 })
+			});
+			expect(preflightRes.status).toBe(204);
+			expect(preflightRes.headers.get('access-control-allow-origin')).toBe('capacitor://localhost');
+			expect(preflightRes.headers.get('access-control-allow-credentials')).toBe('true');
+
+			const nonApiRes = await hook({
+				event: {
+					url: new URL('https://api.example.com/docs'),
+					request: new Request('https://api.example.com/docs', {
+						method: 'GET',
+						headers: { origin: 'capacitor://localhost' }
+					})
+				} as any,
+				resolve: async () => new Response('ok', { status: 200 })
+			});
+			expect(nonApiRes.headers.get('access-control-allow-origin')).toBeNull();
+
+			const wildcardCreds = buildCorsHeaders('https://app.test', {
+				allowedOrigins: '*',
+				allowCredentials: true
+			});
+			expect(wildcardCreds['access-control-allow-origin']).toBe('https://app.test');
+			expect(wildcardCreds['vary']).toBe('Origin');
 		});
 	});
 

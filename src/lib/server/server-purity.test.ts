@@ -130,7 +130,12 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 		expect(typeof serverExports.yaxaEndpoint).toBe('function');
 		expect(typeof serverExports.requireAuth).toBe('function');
 		expect(typeof serverExports.requireRole).toBe('function');
+		expect(typeof serverExports.requireBearer).toBe('function');
 		expect(typeof serverExports.rateLimit).toBe('function');
+		expect(typeof serverExports.MemoryRateLimitStore).toBe('function');
+		expect(typeof serverExports.createUpstashRateLimitStore).toBe('function');
+		expect(typeof serverExports.createCloudflareKvRateLimitStore).toBe('function');
+		expect(typeof serverExports.waitUntil).toBe('function');
 		expect(typeof serverExports.generateOpenApiSpec).toBe('function');
 		expect(typeof serverExports.createApiDocsHandler).toBe('function');
 		expect(typeof serverExports.yaxaSSE).toBe('function');
@@ -149,6 +154,8 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 		expect(typeof serverExports.csrfGuard).toBe('function');
 		expect(typeof serverExports.buildSecurityHeaders).toBe('function');
 		expect(typeof serverExports.createSecurityHeadersHook).toBe('function');
+		expect(typeof serverExports.buildCorsHeaders).toBe('function');
+		expect(typeof serverExports.createCorsHook).toBe('function');
 		expect(typeof serverExports.verifyWebhookSignature).toBe('function');
 		expect(typeof serverExports.createWebhookHandler).toBe('function');
 	});

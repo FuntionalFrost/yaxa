@@ -43,7 +43,7 @@ export function parseJobDelay(delay?: JobDelay): Date {
  */
 export async function resolveJobTable(
 	client: unknown,
-	driver?: 'neon' | 'turso' | 'sqlite'
+	driver?: 'neon' | 'turso' | 'sqlite' | 'd1'
 ): Promise<any> {
 	const c = client as any;
 	const attached = c?.schema?.job || c?._?.fullSchema?.job;
@@ -52,7 +52,8 @@ export async function resolveJobTable(
 	}
 
 	const dialectName = String(c?.dialect?.constructor?.name ?? '').toLowerCase();
-	const isSqlite = driver === 'turso' || driver === 'sqlite' || dialectName.includes('sqlite');
+	const isSqlite =
+		driver === 'turso' || driver === 'sqlite' || driver === 'd1' || dialectName.includes('sqlite');
 	if (isSqlite) {
 		const { job } = await import('../db/schema-sqlite.js');
 		return job;

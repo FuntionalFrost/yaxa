@@ -80,4 +80,24 @@ describe('createRobotsHandler', () => {
 		expect(body).not.toContain('yaxa.vercel.app');
 		expect(body).not.toContain('Sitemap:');
 	});
+
+	it('ignores SvelteKit synthetic prerender origin for adapter-static builds', async () => {
+		const handler = createRobotsHandler({
+			config: defineSiteConfig({
+				name: 'Static App',
+				title: 'Static App',
+				description: 'Static App',
+				url: ''
+			}),
+			isProduction: true
+		});
+
+		const response = (await handler({
+			url: { hostname: 'sveltekit-prerender', origin: 'http://sveltekit-prerender' }
+		} as any)) as Response;
+
+		const body = await response.text();
+		expect(body).not.toContain('sveltekit-prerender');
+		expect(body).not.toContain('Sitemap:');
+	});
 });

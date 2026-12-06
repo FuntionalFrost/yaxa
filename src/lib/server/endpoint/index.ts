@@ -5,6 +5,7 @@ import { globalApiRegistry } from '../openapi/registry.js';
 import { resolveTraceContext } from '../observability/trace.js';
 import { createServerTiming } from '../observability/timing.js';
 import { createRequestLogger } from '../observability/logger.js';
+import { waitUntil } from './wait-until.js';
 import type { YaxaEndpointConfig, YaxaEndpointContext, InferValidatorOutput } from './types.js';
 
 /**
@@ -292,7 +293,8 @@ export function yaxaEndpoint<
 			requestId: trace.requestId,
 			traceId: trace.traceId,
 			logger,
-			timing
+			timing,
+			waitUntil: (promise: Promise<unknown>) => waitUntil(event, promise)
 		};
 
 		// 5. Execute Handler wrapped in Interceptors & Error Boundary
@@ -373,4 +375,6 @@ export function yaxaEndpoint<
 export * from './types.js';
 export * from './problem.js';
 export * from './guards.js';
+export * from './ratelimit-stores.js';
+export * from './wait-until.js';
 export * from './validate.js';

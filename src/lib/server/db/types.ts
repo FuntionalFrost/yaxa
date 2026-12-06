@@ -1,4 +1,4 @@
-export type DbDriver = 'neon' | 'turso' | 'sqlite';
+export type DbDriver = 'neon' | 'turso' | 'sqlite' | 'd1';
 
 export interface SaasUser {
 	id: string;

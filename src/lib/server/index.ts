@@ -49,7 +49,12 @@ export {
 	isProblemDetails,
 	requireAuth,
 	requireRole,
+	requireBearer,
 	rateLimit,
+	MemoryRateLimitStore,
+	createUpstashRateLimitStore,
+	createCloudflareKvRateLimitStore,
+	waitUntil,
 	csrfGuard,
 	composeGuards,
 	validateData
@@ -65,7 +70,13 @@ export type {
 	CreateProblemOptions,
 	RequireAuthOptions,
 	RequireRoleOptions,
+	RequireBearerOptions,
 	RateLimitOptions,
+	RateLimitResult,
+	RateLimitStore,
+	UpstashRateLimitStoreOptions,
+	CloudflareKvNamespaceLike,
+	CloudflareKvRateLimitStoreOptions,
 	CsrfGuardOptions,
 	AnyValidator,
 	InferValidatorOutput,
@@ -164,16 +175,19 @@ export type {
 	ServerTimingTracker
 } from './observability/index.js';
 
-// Zero-Dependency HTTP Security Headers & HMAC Webhook Verifier
+// Zero-Dependency HTTP Security Headers, CORS & HMAC Webhook Verifier
 export {
 	buildSecurityHeaders,
 	createSecurityHeadersHook,
+	buildCorsHeaders,
+	createCorsHook,
 	computeHmacSha256Hex,
 	verifyWebhookSignature,
 	createWebhookHandler
 } from './security/index.js';
 export type {
 	SecurityHeadersOptions,
+	CorsOptions,
 	VerifyWebhookSignatureOptions,
 	CreateWebhookHandlerOptions
 } from './security/index.js';

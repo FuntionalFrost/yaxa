@@ -1,9 +1,11 @@
+import type { RequestEvent } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
 import { redirect } from '@sveltejs/kit';
 import type { YaxaAuth } from './index.js';
 
 export interface YaxaAuthHookOptions {
-	auth: YaxaAuth;
+	/** Better-Auth instance or per-request factory (useful for Cloudflare `event.platform.env`). */
+	auth: YaxaAuth | ((event: RequestEvent) => YaxaAuth);
 	protectedPaths?: string[];
 	loginPath?: string;
 }
@@ -16,12 +18,14 @@ export interface YaxaAuthHookOptions {
  */
 export function createYaxaAuthHook(options: YaxaAuthHookOptions): Handle {
 	const {
-		auth,
+		auth: authOrFactory,
 		protectedPaths = ['/dashboard', '/app', '/settings'],
 		loginPath = '/login'
 	} = options;
 
 	return async ({ event, resolve }) => {
+		const auth = typeof authOrFactory === 'function' ? authOrFactory(event) : authOrFactory;
+
 		// 1. Intercept Better-Auth API routes (/api/auth/*)
 		if (event.url.pathname.startsWith('/api/auth')) {
 			return auth.handler(event.request);
