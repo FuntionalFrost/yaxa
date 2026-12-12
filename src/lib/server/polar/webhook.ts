@@ -6,7 +6,11 @@ import { getDb, schemaPg, schemaSqlite, type AnyDb } from '../db/index.js';
 export interface PolarWebhookOptions {
 	webhookSecret?: string;
 	db?: AnyDb;
-	driver?: 'neon' | 'turso' | 'sqlite';
+	driver?: 'neon' | 'turso' | 'sqlite' | 'd1';
+	/** Optional Cloudflare D1 database binding (from `event.platform.env.DB`). */
+	d1?: any;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
 	onSubscriptionCreated?: (event: any) => Promise<void> | void;
 	onSubscriptionUpdated?: (event: any) => Promise<void> | void;
 	onSubscriptionCanceled?: (event: any) => Promise<void> | void;
@@ -18,20 +22,29 @@ export interface PolarWebhookOptions {
  * Automatically verifies webhook payloads and syncs subscriptions to Drizzle DB.
  */
 export function createPolarWebhookHandler(options: PolarWebhookOptions = {}) {
-	const secret =
-		options.webhookSecret ||
-		(typeof process !== 'undefined' ? process.env.POLAR_WEBHOOK_SECRET : undefined);
+	const procEnv = typeof process !== 'undefined' ? process.env : undefined;
+	const staticSecret =
+		options.webhookSecret || options.env?.POLAR_WEBHOOK_SECRET || procEnv?.POLAR_WEBHOOK_SECRET;
 
 	const driver =
 		options.driver ||
-		(typeof process !== 'undefined'
-			? (process.env.DATABASE_DRIVER as 'neon' | 'turso' | 'sqlite')
-			: undefined) ||
+		(options.d1 ? 'd1' : undefined) ||
+		((options.env?.DATABASE_DRIVER || procEnv?.DATABASE_DRIVER) as
+			'neon' | 'turso' | 'sqlite' | 'd1' | undefined) ||
 		'neon';
 
-	const db = options.db || getDb({ driver });
+	const db =
+		options.db ||
+		getDb({
+			driver,
+			d1: options.d1,
+			env: options.env
+		});
 
 	return async (event: RequestEvent) => {
+		const platformEnv = (event.platform as any)?.env as
+			Record<string, string | undefined> | undefined;
+		const secret = staticSecret || platformEnv?.POLAR_WEBHOOK_SECRET;
 		if (event.request.method !== 'POST') {
 			return new Response('Method Not Allowed', { status: 405 });
 		}

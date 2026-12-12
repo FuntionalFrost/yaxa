@@ -11,6 +11,7 @@ const KEY_ROUTES = [
 	'/docs/seo-og',
 	'/docs/seo-robots',
 	'/docs/saas-suite',
+	'/docs/server-adapters',
 	'/docs/gating-storage',
 	'/docs/admin-suite',
 	'/docs/legal-suite',

@@ -10,36 +10,42 @@ export interface S3StorageConfig {
 	secretAccessKey?: string;
 	publicUrl?: string;
 	forcePathStyle?: boolean;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
+}
+
+function lookupStorageEnv(
+	env: Record<string, string | undefined> | undefined,
+	key: string
+): string | undefined {
+	return env?.[key] ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
 }
 
 let cachedS3Client: S3Client | null = null;
 
 export function getS3Client(config: S3StorageConfig = {}): S3Client {
-	if (cachedS3Client && !config.accessKeyId) {
+	if (cachedS3Client && !config.accessKeyId && !config.env) {
 		return cachedS3Client;
 	}
 
 	const region =
 		config.region ||
-		(typeof process !== 'undefined'
-			? process.env.S3_REGION || process.env.AWS_REGION || 'auto'
-			: 'auto');
+		lookupStorageEnv(config.env, 'S3_REGION') ||
+		lookupStorageEnv(config.env, 'AWS_REGION') ||
+		'auto';
 
-	const endpoint =
-		config.endpoint || (typeof process !== 'undefined' ? process.env.S3_ENDPOINT : undefined);
+	const endpoint = config.endpoint || lookupStorageEnv(config.env, 'S3_ENDPOINT');
 
 	const accessKeyId =
 		config.accessKeyId ||
-		(typeof process !== 'undefined'
-			? process.env.S3_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID
-			: undefined) ||
+		lookupStorageEnv(config.env, 'S3_ACCESS_KEY_ID') ||
+		lookupStorageEnv(config.env, 'AWS_ACCESS_KEY_ID') ||
 		'';
 
 	const secretAccessKey =
 		config.secretAccessKey ||
-		(typeof process !== 'undefined'
-			? process.env.S3_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY
-			: undefined) ||
+		lookupStorageEnv(config.env, 'S3_SECRET_ACCESS_KEY') ||
+		lookupStorageEnv(config.env, 'AWS_SECRET_ACCESS_KEY') ||
 		'';
 
 	const client = new S3Client({
@@ -55,7 +61,7 @@ export function getS3Client(config: S3StorageConfig = {}): S3Client {
 		forcePathStyle: config.forcePathStyle ?? false
 	});
 
-	if (!config.accessKeyId) cachedS3Client = client;
+	if (!config.accessKeyId && !config.env) cachedS3Client = client;
 	return client;
 }
 
@@ -81,14 +87,14 @@ export async function createPresignedUploadUrl(
 ): Promise<PresignedUploadResult> {
 	const bucket =
 		options.config?.bucket ||
-		(typeof process !== 'undefined' ? process.env.S3_BUCKET || process.env.R2_BUCKET : undefined) ||
+		lookupStorageEnv(options.config?.env, 'S3_BUCKET') ||
+		lookupStorageEnv(options.config?.env, 'R2_BUCKET') ||
 		'yaxa-uploads';
 
 	const publicBaseUrl =
 		options.config?.publicUrl ||
-		(typeof process !== 'undefined'
-			? process.env.S3_PUBLIC_URL || process.env.R2_PUBLIC_URL
-			: undefined);
+		lookupStorageEnv(options.config?.env, 'S3_PUBLIC_URL') ||
+		lookupStorageEnv(options.config?.env, 'R2_PUBLIC_URL');
 
 	const folder = options.folder ? `${options.folder.replace(/^\/+|\/+$/g, '')}/` : '';
 	const cleanName = options.filename.replace(/[^a-zA-Z0-9.-]/g, '_');
@@ -183,11 +189,19 @@ export function createS3UploadHandler(options: S3UploadHandlerOptions = {}) {
 				}
 			}
 
+			const platformEnv = (event.platform as any)?.env as
+				Record<string, string | undefined> | undefined;
+			const resolvedConfig = options.config
+				? { env: platformEnv, ...options.config }
+				: platformEnv
+					? { env: platformEnv }
+					: undefined;
+
 			const result = await createPresignedUploadUrl({
 				filename,
 				contentType,
 				folder: options.folder,
-				config: options.config
+				config: resolvedConfig
 			});
 
 			return new Response(JSON.stringify(result), {

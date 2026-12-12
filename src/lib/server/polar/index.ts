@@ -4,21 +4,27 @@ export interface PolarConfig {
 	accessToken?: string;
 	server?: 'sandbox' | 'production';
 	environment?: 'sandbox' | 'production';
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
+}
+
+function lookupPolarEnv(
+	env: Record<string, string | undefined> | undefined,
+	key: string
+): string | undefined {
+	return env?.[key] ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
 }
 
 /**
  * Creates and initializes a Polar SDK client instance.
  */
 export function getPolarClient(config: PolarConfig = {}): Polar {
-	const accessToken =
-		config.accessToken ||
-		(typeof process !== 'undefined' ? process.env.POLAR_ACCESS_TOKEN : undefined) ||
-		'';
+	const accessToken = config.accessToken || lookupPolarEnv(config.env, 'POLAR_ACCESS_TOKEN') || '';
 
 	const environment =
 		config.environment ||
 		config.server ||
-		((typeof process !== 'undefined' && process.env.POLAR_ENVIRONMENT === 'production'
+		((lookupPolarEnv(config.env, 'POLAR_ENVIRONMENT') === 'production'
 			? 'production'
 			: 'sandbox') as 'sandbox' | 'production');
 
@@ -34,6 +40,8 @@ export interface CreateCheckoutOptions {
 	successUrl?: string;
 	metadata?: Record<string, string>;
 	polar?: Polar;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
 }
 
 /**
@@ -42,13 +50,11 @@ export interface CreateCheckoutOptions {
 export async function createPolarCheckout(
 	options: CreateCheckoutOptions
 ): Promise<{ url: string; id: string }> {
-	const polar = options.polar || getPolarClient();
+	const polar = options.polar || getPolarClient({ env: options.env });
 
 	const successUrl =
 		options.successUrl ||
-		(typeof process !== 'undefined'
-			? `${process.env.PUBLIC_APP_URL || 'http://localhost:5173'}/dashboard?checkout=success`
-			: 'http://localhost:5173/dashboard?checkout=success');
+		`${lookupPolarEnv(options.env, 'PUBLIC_APP_URL') || 'http://localhost:5173'}/dashboard?checkout=success`;
 
 	const result = await polar.checkouts.create({
 		products: [options.productId],

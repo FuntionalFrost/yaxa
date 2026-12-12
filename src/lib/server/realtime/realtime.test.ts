@@ -267,4 +267,46 @@ describe('yaxaSSE Server Handler', () => {
 
 		expect(disconnected).toBe(true);
 	});
+
+	it('publishes and subscribes via createUpstashBroadcaster with mocked fetch', async () => {
+		const { createUpstashBroadcaster } = await import('./index.js');
+		const encoder = new TextEncoder();
+		const sseBody = new ReadableStream({
+			start(controller) {
+				controller.enqueue(
+					encoder.encode(
+						'data: message,yaxa:sse:org:1,{"channel":"org:1","event":"paid","payload":{"total":49}}\n\n'
+					)
+				);
+				controller.close();
+			}
+		});
+
+		const mockFetch = vi.fn(async (url: string) => {
+			if (url.includes('/subscribe/')) {
+				return new Response(sseBody, { status: 200 });
+			}
+			return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+		});
+
+		const upstash = createUpstashBroadcaster({
+			url: 'https://redis.example.com',
+			token: 'tok_123',
+			fetch: mockFetch as unknown as typeof fetch
+		});
+
+		const received: any[] = [];
+		const unsub = upstash.subscribe('org:1', (msg) => received.push(msg));
+
+		await upstash.publish('org:1', 'paid', { total: 49 });
+		await new Promise((r) => setTimeout(r, 20));
+
+		expect(received).toEqual([{ channel: 'org:1', event: 'paid', payload: { total: 49 } }]);
+		expect(mockFetch).toHaveBeenCalledWith(
+			'https://redis.example.com/publish/yaxa%3Asse%3Aorg%3A1',
+			expect.objectContaining({ method: 'POST' })
+		);
+		unsub();
+		expect(upstash.subscriberCount?.('org:1')).toBe(0);
+	});
 });

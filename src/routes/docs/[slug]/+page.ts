@@ -19,6 +19,7 @@ const SLUG_TO_SECTION: Record<string, string> = {
 	'seo-og': '../_sections/DocSeoOg.svelte',
 	'seo-robots': '../_sections/DocSeoRobots.svelte',
 	'saas-suite': '../_sections/DocSaasSuite.svelte',
+	'server-adapters': '../_sections/DocServerAdapters.svelte',
 	'gating-storage': '../_sections/DocGatingStorage.svelte',
 	'admin-suite': '../_sections/DocAdminSuite.svelte',
 	'legal-suite': '../_sections/DocLegal.svelte',

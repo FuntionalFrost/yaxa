@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { getDb } from './index.js';
+import { createDb, getDb } from './index.js';
 
-describe('getDb adapter compatibility', () => {
+describe('getDb and createDb adapter compatibility', () => {
 	it('returns an unconfigured proxy without crashing at module init, then throws on query', () => {
 		const prevUrl = process.env.DATABASE_URL;
 		delete process.env.DATABASE_URL;
@@ -16,7 +16,7 @@ describe('getDb adapter compatibility', () => {
 		}
 	});
 
-	it('creates a Cloudflare D1 Drizzle instance when d1 binding is supplied', () => {
+	it('creates a Cloudflare D1 Drizzle instance lazily via createDb and getDb', async () => {
 		const fakeD1 = {
 			prepare: () => ({}),
 			batch: async () => [],
@@ -24,8 +24,29 @@ describe('getDb adapter compatibility', () => {
 			dump: async () => new ArrayBuffer(0)
 		};
 
-		const db = getDb({ driver: 'd1', d1: fakeD1 });
-		expect(db).toBeDefined();
-		expect(typeof (db as any).select).toBe('function');
+		const asyncDb = await createDb({ driver: 'd1', d1: fakeD1 });
+		expect(asyncDb).toBeDefined();
+		expect(typeof (asyncDb as any).select).toBe('function');
+
+		const syncDb = getDb({ driver: 'd1', d1: fakeD1 });
+		expect(syncDb).toBeDefined();
+		expect(typeof (syncDb as any).select).toBe('function');
+	});
+
+	it('throws a clear error when createDb is called without DATABASE_URL or D1 binding', async () => {
+		const prevUrl = process.env.DATABASE_URL;
+		delete process.env.DATABASE_URL;
+		try {
+			await expect(createDb({ env: {} })).rejects.toThrow(
+				'[yaxa-svelte/db] DATABASE_URL is not configured'
+			);
+			await expect(createDb({ driver: 'd1', env: {} })).rejects.toThrow(
+				'[yaxa-svelte/db] Cloudflare D1 binding is not configured'
+			);
+		} finally {
+			if (prevUrl !== undefined) {
+				process.env.DATABASE_URL = prevUrl;
+			}
+		}
 	});
 });

@@ -136,6 +136,7 @@ export {
 	formatSSEFrame,
 	broadcast,
 	createBroadcaster,
+	createUpstashBroadcaster,
 	globalBroadcaster,
 	MemoryBroadcaster
 } from './realtime/index.js';
@@ -145,7 +146,8 @@ export type {
 	YaxaSSEOptions,
 	BroadcastMessage,
 	BroadcastSubscriber,
-	Broadcaster
+	Broadcaster,
+	UpstashBroadcasterOptions
 } from './realtime/index.js';
 
 // AI Streaming & Real-Time Reasoning Engine

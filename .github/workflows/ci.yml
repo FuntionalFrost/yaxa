@@ -33,7 +33,7 @@ jobs:
 
       - run: pnpm lint
       - run: pnpm check
-      - run: pnpm test
+      - run: pnpm test:coverage
       - run: pnpm build
         env:
           PUBLIC_APP_URL: https://yaxa.vercel.app

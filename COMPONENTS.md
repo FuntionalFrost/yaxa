@@ -339,9 +339,12 @@ All zero-dependency server utilities live under the isolated **`yaxa-svelte/serv
 Type-safe SvelteKit `RequestHandler` builder with:
 
 - Standard Schema v1 validation (`params`, `query`, `body`, `output`) compatible with Zod, Valibot, and ArkType.
-- Composable middleware `guards` (`requireAuth`, `requireRole`, `rateLimit`, `csrfGuard`).
+- Composable middleware `guards` (`requireAuth`, `requireRole`, `requireBearer`, `rateLimit` with `trustProxy` & pluggable `RateLimitStore` adapters `createUpstashRateLimitStore` / `createCloudflareKvRateLimitStore`, `csrfGuard({ allowBearer })`).
+- **CORS (`createCorsHook`, `buildCorsHeaders`)**: Origin allowlists, wildcard/callback matching, credentials, exposed headers, and automatic `OPTIONS` preflight handling for mobile & external API clients.
+- **Platform `waitUntil` (`waitUntil`, `ctx.waitUntil`)**: Delegates background work cleanly to Cloudflare (`platform.ctx.waitUntil`) and Vercel/Netlify (`platform.context.waitUntil`).
 - **HTTP Security Headers (`createSecurityHeadersHook`, `buildSecurityHeaders`)**: Attaches HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and structured `Content-Security-Policy` headers.
 - **Web Crypto HMAC Webhooks (`createWebhookHandler`, `verifyWebhookSignature`)**: Zero-dependency HMAC-SHA256 verification supporting `sha256=<hex>` and timestamped `t=...,v1=...` headers with replay-attack tolerance and schema validation.
+- **Distributed SSE & Graceful Jobs**: `createUpstashBroadcaster()` for multi-instance `yaxaSSE` / `broadcast()` fan-out and `runner.drain(timeoutMs)` for Node/Bun `SIGTERM` shutdown.
 - Automatic `x-request-id`, W3C `traceparent`, and `server-timing` HTTP response headers.
 
 ### 8.2 Zero-Dependency Observability (`requestId`, `traceId`, `logger`, `timing`)

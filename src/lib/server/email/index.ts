@@ -3,22 +3,28 @@ import { Resend } from 'resend';
 export interface ResendEmailConfig {
 	apiKey?: string;
 	from?: string;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
+}
+
+function lookupEmailEnv(
+	env: Record<string, string | undefined> | undefined,
+	key: string
+): string | undefined {
+	return env?.[key] ?? (typeof process !== 'undefined' ? process.env[key] : undefined);
 }
 
 let cachedResend: Resend | null = null;
 
 export function getResendClient(config: ResendEmailConfig = {}): Resend {
-	if (cachedResend && !config.apiKey) {
+	if (cachedResend && !config.apiKey && !config.env) {
 		return cachedResend;
 	}
 
-	const apiKey =
-		config.apiKey ||
-		(typeof process !== 'undefined' ? process.env.RESEND_API_KEY : undefined) ||
-		'';
+	const apiKey = config.apiKey || lookupEmailEnv(config.env, 'RESEND_API_KEY') || '';
 
 	const client = new Resend(apiKey);
-	if (!config.apiKey) cachedResend = client;
+	if (!config.apiKey && !config.env) cachedResend = client;
 	return client;
 }
 
@@ -27,6 +33,9 @@ export interface SendMagicLinkOptions {
 	url: string;
 	appName?: string;
 	from?: string;
+	apiKey?: string;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
 }
 
 /**
@@ -34,7 +43,7 @@ export interface SendMagicLinkOptions {
  * In development without a RESEND_API_KEY, logs the link clearly to the terminal console.
  */
 export async function sendMagicLinkEmail(options: SendMagicLinkOptions) {
-	const apiKey = (typeof process !== 'undefined' ? process.env.RESEND_API_KEY : undefined) || '';
+	const apiKey = options.apiKey || lookupEmailEnv(options.env, 'RESEND_API_KEY') || '';
 
 	if (!apiKey || apiKey === 're_placeholder' || apiKey.startsWith('mock_')) {
 		console.log('\n==================================================');
@@ -46,12 +55,9 @@ export async function sendMagicLinkEmail(options: SendMagicLinkOptions) {
 		return { data: { id: `mock-${Date.now()}` }, error: null };
 	}
 
-	const resend = getResendClient();
+	const resend = getResendClient({ apiKey, env: options.env });
 	const appName = options.appName || 'Your SaaS App';
-	const from =
-		options.from ||
-		(typeof process !== 'undefined' ? process.env.EMAIL_FROM : undefined) ||
-		'onboarding@resend.dev';
+	const from = options.from || lookupEmailEnv(options.env, 'EMAIL_FROM') || 'onboarding@resend.dev';
 
 	return resend.emails.send({
 		from,
@@ -84,6 +90,9 @@ export interface SendWelcomeEmailOptions {
 	appName?: string;
 	dashboardUrl?: string;
 	from?: string;
+	apiKey?: string;
+	/** Optional environment lookup map (e.g. `event.platform.env` on Cloudflare Workers). */
+	env?: Record<string, string | undefined>;
 }
 
 /**
@@ -91,7 +100,7 @@ export interface SendWelcomeEmailOptions {
  * In development without a RESEND_API_KEY, logs the email clearly to the terminal console.
  */
 export async function sendWelcomeEmail(options: SendWelcomeEmailOptions) {
-	const apiKey = (typeof process !== 'undefined' ? process.env.RESEND_API_KEY : undefined) || '';
+	const apiKey = options.apiKey || lookupEmailEnv(options.env, 'RESEND_API_KEY') || '';
 
 	if (!apiKey || apiKey === 're_placeholder' || apiKey.startsWith('mock_')) {
 		console.log('\n==================================================');
@@ -102,12 +111,9 @@ export async function sendWelcomeEmail(options: SendWelcomeEmailOptions) {
 		return { data: { id: `mock-${Date.now()}` }, error: null };
 	}
 
-	const resend = getResendClient();
+	const resend = getResendClient({ apiKey, env: options.env });
 	const appName = options.appName || 'Your SaaS App';
-	const from =
-		options.from ||
-		(typeof process !== 'undefined' ? process.env.EMAIL_FROM : undefined) ||
-		'onboarding@resend.dev';
+	const from = options.from || lookupEmailEnv(options.env, 'EMAIL_FROM') || 'onboarding@resend.dev';
 	const dashboardUrl = options.dashboardUrl || 'http://localhost:5173/dashboard';
 
 	return resend.emails.send({

@@ -120,9 +120,19 @@ export const DOC_NAV_GROUPS: DocNavGroup[] = [
 				href: '/docs/saas-suite',
 				title: 'Full-Stack Solo SaaS Toolkit',
 				description:
-					'Batteries-included Auth (Better-Auth, Passkeys, 2FA), yaxaEndpoint pipeline & guards, OpenAPI 3.1 & Scalar docs, Type-Safe Client RPC (createApiClient), Runes Reactive Query Engine (createQuery, createMutation), Real-Time SSE & Broadcaster (yaxaSSE, useSSE), persistent Background Job Queue & Event Bus, Database ORM (Drizzle with Neon & Turso), Billing (Polar.sh), Resend email, and drop-in Svelte 5 components.',
+					'Batteries-included Auth (Better-Auth, Passkeys, 2FA), yaxaEndpoint pipeline & guards, OpenAPI 3.1 & Scalar docs, Type-Safe Client RPC (createApiClient), Runes Reactive Query Engine (createQuery, createMutation), Real-Time SSE & Broadcaster (yaxaSSE, useSSE), persistent Background Job Queue & Event Bus, Database ORM (Drizzle with Neon, Turso, and D1), Billing (Polar.sh), Resend email, and drop-in Svelte 5 components.',
 				category: 'Solo SaaS Suite',
 				badge: 'Full-Stack'
+			},
+			{
+				id: 'server-adapters',
+				label: 'Server API & Adapters',
+				href: '/docs/server-adapters',
+				title: 'Server API & Deployment Adapters',
+				description:
+					'Production deployment recipes for Cloudflare Workers/D1/KV, Vercel, Netlify, Node, Bun, and mobile/public API backends.',
+				category: 'Solo SaaS Suite',
+				badge: 'Edge & Node'
 			},
 			{
 				id: 'gating-storage',

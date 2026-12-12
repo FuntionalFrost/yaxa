@@ -140,6 +140,7 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 		expect(typeof serverExports.createApiDocsHandler).toBe('function');
 		expect(typeof serverExports.yaxaSSE).toBe('function');
 		expect(typeof serverExports.broadcast).toBe('function');
+		expect(typeof serverExports.createUpstashBroadcaster).toBe('function');
 		expect(typeof serverExports.enqueueJob).toBe('function');
 		expect(typeof serverExports.defineWorker).toBe('function');
 		expect(typeof serverExports.createJobRunner).toBe('function');
