@@ -5,6 +5,52 @@ All notable changes to `yaxa-svelte` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.17.0] - 2026-12-12
+
+### Added
+
+- **Lazy Per-Driver Database Loading (`yaxa-svelte/db`)**: Added async `createDb(config?)` (`src/lib/server/db/index.ts`) using dynamic `import(...)` for `@neondatabase/serverless` + `drizzle-orm/neon-http`, `@libsql/client` + `drizzle-orm/libsql`, and `drizzle-orm/d1` so unused database drivers are never bundled or loaded; updated synchronous `getDb(config?)` with a lazy-resolving Drizzle proxy for backwards compatibility.
+- **Distributed Real-Time SSE Broadcaster (`yaxa-svelte/server`)**: Added zero-dependency `createUpstashBroadcaster()` (`src/lib/server/realtime/upstash-broadcaster.ts`) backed by Upstash Redis REST `/publish` and shared per-channel `/subscribe` SSE streams over `fetch` for multi-instance `yaxaSSE` and `broadcast()` fan-out.
+- **Edge `env` Parity Across `storage`, `email`, and `polar`**: Added `env?: Record<string, string | undefined>` support across `getS3Client()` / `createPresignedUploadUrl()` / `createS3UploadHandler()` (`src/lib/server/storage/index.ts`, with automatic `event.platform.env` forwarding), `getResendClient()` / `sendMagicLinkEmail()` / `sendWelcomeEmail()` (`src/lib/server/email/index.ts`), and `getPolarClient()` / `createPolarCheckout()` / `createPolarWebhookHandler()` (`src/lib/server/polar/index.ts`, `src/lib/server/polar/webhook.ts`, including Cloudflare D1 support).
+- **Adapter Documentation & Agent Context Sync**: Added `/docs/server-adapters` (`src/routes/docs/_sections/DocServerAdapters.svelte`) covering Cloudflare Workers/D1/KV, Vercel, Netlify, Node, Bun, and mobile/public API backends; registered it in `docs-nav.ts`, `src/routes/docs/[slug]/+page.ts`, and `e2e/smoke.spec.ts`, and synchronized `README.md`, `COMPONENTS.md`, `static/SKILL.md`, and `static/skills.md`.
+- **CI Coverage, Auto-Tagging & Cross-Browser Scripts**: Added `.github/workflows/auto-tag.yml` (creates GitHub Releases & dispatches `publish-github-packages.yml` after `CI` succeeds on `main`), switched CI unit tests to `pnpm test:coverage`, and added `test:coverage` and `test:e2e:all` scripts in `package.json`.
+
+### Fixed
+
+- **Cross-Browser Keyboard Accessibility (`axe-core`)**: Added `tabindex={0}`, `role="region"`, `aria-label`, and `focus-visible` ring styles to overflowing `<pre>` regions in `<CodeBlock>`, `<CodeDiff>`, and `<RecordDrawer>` so keyboard-only users can scroll them and `scrollable-region-focusable` passes across Chromium, Firefox, and WebKit.
+
+## [2.16.0] - 2026-12-06
+
+### Added
+
+- **Distributed Rate Limiting & Anti-Spoofing (`yaxa-svelte/server`)**:
+  - Added pluggable `RateLimitStore` / `RateLimitResult` contract, `MemoryRateLimitStore` (lazy expired-bucket pruning without global-scope `setInterval` for Cloudflare Workers compatibility), and zero-dependency `createUpstashRateLimitStore()` & `createCloudflareKvRateLimitStore()` adapters (`src/lib/server/endpoint/ratelimit-stores.ts`).
+  - Added `trustProxy?: boolean` (default `false`) to `rateLimit()`: keys strictly by `event.getClientAddress()` unless opted in, preventing `X-Forwarded-For` spoofing while supporting `cf-connecting-ip`, `x-vercel-forwarded-for`, `x-nf-client-connection-ip`, `x-real-ip`, and `x-forwarded-for` when trusted.
+- **Mobile & Public API Guards & CORS (`yaxa-svelte/server`, `yaxa-svelte/testing`)**:
+  - Added `buildCorsHeaders()` and `createCorsHook()` (`src/lib/server/security/cors.ts`) with origin allowlists, wildcard/callback matching, credentials, exposed headers, and automatic `OPTIONS` preflight handling.
+  - Added `requireBearer()` guard and `csrfGuard({ allowBearer: true })` (`src/lib/server/endpoint/guards.ts`), plus `testEndpoint()` in `yaxa-svelte/testing` (`src/lib/testing/index.ts`) for zero-server endpoint testing.
+- **Multi-Adapter Edge & Node/Bun Ergonomics**:
+  - Added `waitUntil(event, promise)` (`src/lib/server/endpoint/wait-until.ts`) and `ctx.waitUntil` on `YaxaEndpointContext` delegating to Cloudflare `platform.ctx.waitUntil` and Vercel/Netlify `platform.context.waitUntil`.
+  - Added `'d1'` driver (`drizzle-orm/d1`) and `env` support to `getDb()` (`src/lib/server/db/index.ts`) and `createYaxaAuth()` (`src/lib/server/auth/index.ts`), plus per-request `auth: (event) => YaxaAuth` factory support in `createYaxaAuthHook()` (`src/lib/server/auth/hook.ts`).
+  - Added `runner.drain(timeoutMs)` to `createJobRunner()` (`src/lib/server/jobs/runner.ts`) for graceful `SIGTERM` shutdown on Node & Bun, and SQLite/D1 job table mapping in `resolveJobTable()`.
+
+### Fixed
+
+- **Static Build & Unconfigured DB Safety**: Updated `createRobotsHandler()` (`src/lib/site/robots.ts`) to ignore SvelteKit's synthetic `http://sveltekit-prerender` origin during `@sveltejs/adapter-static` builds when `config.url` is empty, and replaced dummy `ep-cool-db` fallbacks in `getDb()` with a lazy unconfigured proxy that only throws when a query method is invoked.
+
+## [2.15.0] - 2026-12-06
+
+### Added
+
+- **Interactive `/admin` Showcase & Callbacks (`yaxa-svelte/admin`)**:
+  - Replaced `src/routes/admin/+page.server.ts` with a prerendered in-memory showcase (`src/routes/admin/+page.ts`, `src/routes/admin/demo-data.ts`) and linked `/admin` from `DocAdminSuite.svelte`, `SITEMAP_STATIC_ROUTES`, and `static/llms.txt`.
+  - Added `ontablechange`, `onsearch`, `onpagechange`, centered empty-state rendering, and `onsendtestemail`/`onupload` forwarding to `<AdminDashboard>`, plus `onsendtestemail`/`onupload` callbacks to `<DevSandbox>` (`src/lib/admin/admin.test.ts`, `e2e/smoke.spec.ts`).
+
+### Changed
+
+- **App-Agnostic Library Defaults**:
+  - Removed hardcoded demo/brand defaults across `robots.ts`, `og.ts` (opt-in `pills` + exported `OgImageParams`), `auth/index.ts`, `<UserMenu>`, `<PricingTable>`, and `<Logo>` so consumer apps inherit clean, brand-neutral defaults.
+
 ## [2.14.1] - 2026-12-05
 
 ### Fixed & Changed
