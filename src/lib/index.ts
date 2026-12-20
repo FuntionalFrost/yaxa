@@ -253,6 +253,12 @@ export type {
 } from './components/forms/MultiSelect.svelte';
 export { default as NumberInput, numberInputVariants } from './components/forms/NumberInput.svelte';
 export type { NumberInputProps, NumberInputSlots } from './components/forms/NumberInput.svelte';
+export { default as InputTags, inputTagsVariants } from './components/forms/InputTags.svelte';
+export type {
+	InputTagsProps,
+	InputTagsSlots,
+	InputTagsVariants
+} from './components/forms/InputTags.svelte';
 export { default as RichTextEditor } from './components/forms/RichTextEditor.svelte';
 export type {
 	RichTextEditorProps,
@@ -321,6 +327,17 @@ export type {
 	DropdownMenuProps,
 	DropdownMenuSlots
 } from './components/navigation/DropdownMenu.svelte';
+export {
+	default as NavigationMenu,
+	navigationMenuVariants
+} from './components/navigation/NavigationMenu.svelte';
+export type {
+	NavigationMenuProps,
+	NavigationMenuSlots,
+	NavigationMenuVariants,
+	NavigationMenuItem,
+	NavigationMenuChild
+} from './components/navigation/NavigationMenu.svelte';
 export { default as Stepper, stepperVariants } from './components/navigation/Stepper.svelte';
 export type {
 	StepperProps,

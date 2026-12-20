@@ -25,6 +25,36 @@
 		}
 	];
 
+	const cliBootstrapItems = [
+		{
+			label: 'pnpm',
+			code: 'pnpm exec yaxa init --adapter=cloudflare --features=auth,db,health,polar'
+		},
+		{
+			label: 'npm',
+			code: 'npx yaxa init --adapter=cloudflare --features=auth,db,health,polar'
+		},
+		{
+			label: 'bun',
+			code: 'bunx yaxa init --adapter=cloudflare --features=auth,db,health,polar'
+		}
+	];
+
+	const cliGeneratorsSnippet = `# Add incremental features anytime
+npx yaxa add sse
+npx yaxa add openapi
+
+# Ace-style typed code generators
+npx yaxa make:endpoint api/projects
+npx yaxa make:action projects/new
+npx yaxa make:policy project
+npx yaxa make:worker send-welcome
+npx yaxa make:command seed-demo
+
+# Discover and run custom project commands (src/lib/server/commands/*.command.ts)
+npx yaxa list
+npx yaxa run seed-demo`;
+
 	const viteSnippet = `import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { yaxa } from 'yaxa-svelte/vite';
@@ -127,6 +157,31 @@ curl -fsSL https://yaxa.vercel.app/skills.md -o AGENTS.md`;
 			Install the core package, Tailwind CSS v4, and the modern <code>@lucide/svelte</code> icon library:
 		</p>
 		<CodeGroup items={installItems} syncKey="pkg-manager" />
+	</div>
+
+	<!-- CLI Quickstart -->
+	<div
+		class="space-y-3 rounded-xl border border-primary-500/25 bg-primary-50/40 p-4 dark:border-primary-400/20 dark:bg-primary-950/20"
+	>
+		<div class="flex items-center gap-2.5">
+			<Badge color="primary" variant="subtle" size="sm">Fastest Path</Badge>
+			<h3 class="text-base font-bold text-zinc-900 dark:text-white">
+				Bootstrap Everything with the Yaxa CLI
+			</h3>
+		</div>
+		<p class="text-xs text-zinc-600 dark:text-zinc-400">
+			Skip manual wiring: <code class="font-mono text-xs">yaxa init</code> scaffolds
+			<code class="font-mono text-xs">site.config.ts</code>,
+			<code class="font-mono text-xs">app.css</code>, adapter-aware
+			<code class="font-mono text-xs">hooks.server.ts</code>, Drizzle/Auth helpers, and API routes
+			in one command:
+		</p>
+		<CodeGroup items={cliBootstrapItems} syncKey="pkg-manager" />
+		<DocCodeBlock
+			code={cliGeneratorsSnippet}
+			filename="Generators & Custom Commands"
+			language="bash"
+		/>
 	</div>
 
 	<!-- Step 3 -->
@@ -251,7 +306,7 @@ curl -fsSL https://yaxa.vercel.app/skills.md -o AGENTS.md`;
 		</div>
 		<p class="text-xs text-zinc-600 dark:text-zinc-400">
 			Give AI assistants (Google Antigravity, Gemini CLI, Cursor, Windsurf, Claude Code) complete
-			architectural context on Yaxa's 50+ components, Svelte 5 runes patterns, and subpaths. You can
+			architectural context on Yaxa's 114 components, Svelte 5 runes patterns, and subpaths. You can
 			download the guide directly via terminal or view the raw file at <a
 				href="/skills.md"
 				target="_blank"

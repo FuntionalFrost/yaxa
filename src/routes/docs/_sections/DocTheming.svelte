@@ -136,7 +136,7 @@ ${'<'}/script>
 			</h2>
 			<p class="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
 				Define design-system overrides once at root with <code>defineYaxaUi(...)</code> or
-				<code>setYaxaUiConfig(...)</code> across all 112 slot-themed primitives. Per-component
+				<code>setYaxaUiConfig(...)</code> across all 114 slot-themed primitives. Per-component
 				<code>ui</code> props merge cleanly via <code>tailwind-merge</code> (<code>mergeUi</code>).
 			</p>
 		</div>
@@ -161,7 +161,7 @@ ${'<'}/script>
 								size="xs"
 								ui={{ root: 'tracking-wide uppercase' }}
 							>
-								112 Primitives
+								114 Primitives
 							</Badge>
 						</div>
 					{/snippet}

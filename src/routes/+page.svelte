@@ -163,9 +163,9 @@ export const siteConfig = defineSiteConfig({
 		<p
 			class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed font-normal text-neutral-600 sm:text-xl dark:text-neutral-400"
 		>
-			112 accessible components & primitives powered by Bits UI & Tailwind Variants. Includes AI
-			chat primitives, native SVG charts, docs content blocks, solo SaaS workflows, and the
-			real-time Visual Web Theme Studio.
+			114 accessible components &amp; primitives powered by Bits UI &amp; Tailwind Variants.
+			Includes the built-in <code class="font-mono text-base font-semibold">yaxa</code> CLI, multi-adapter
+			server/SaaS workflows, AI chat primitives, native SVG charts, and the Visual Web Theme Studio.
 		</p>
 
 		<!-- Action CTA Buttons -->

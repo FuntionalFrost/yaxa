@@ -67,7 +67,7 @@ Components map directly to Tailwind CSS v4 `@theme` custom properties and dynami
 
 ### 2.2 Compound `ui` Prop, Global Defaults (`<YaxaApp ui={...}>`) & Semantic `data-slot`
 
-All **112** visual UI, form, layout, navigation, overlay, content, chart, block, AI, theme, legal, and SaaS components implement:
+All **114** visual UI, form, layout, navigation, overlay, content, chart, block, AI, theme, legal, and SaaS components implement:
 
 1. **Typed `ui` Prop**: `ui?: Partial<Record<SlotKey, string>>` / `<Name>Slots` for type-safe granular slot class overrides across every visual component (30 Elements, 21 Form controls, 9 Layout primitives, 6 Navigation primitives, 14 Overlay primitives, 5 Content primitives, 6 SVG Charts, 4 AI primitives, 3 Blocks, 2 Legal/Theme primitives, and 12 SaaS/Auth components — `106` root exports + `6` `yaxa-svelte/auth` cards).
 2. **Global App-Wide Component Defaults**: Pass `ui={defineYaxaUi({ button: { root: 'rounded-full' }, card: { root: 'rounded-2xl' } })}` to `<YaxaApp>` (or call `setYaxaUiConfig`) to set global slot defaults across every descendant component, with local `ui` props merging via `tailwind-merge` (`mergeUi`).
@@ -164,6 +164,8 @@ Supported Form Inputs:
 - `<MultiSelect>` (Multi-tag selector with search)
 - `<Checkbox>` & `<Switch>` (Boolean toggles with spring animation)
 - `<NumberInput>` (Step buttons, min/max clamps)
+- `<InputTags>` (Keyboard delimiters, paste splitting, duplicate/maxTags guards, and FormData hidden inputs)
+- `<NavigationMenu>` (`bits-ui` mega-menu navigation with horizontal/vertical orientation and link grids)
 - `<PhoneInput>` (E.164 country flags, formatters, and validation)
 - `<CreditCardInput>` (Luhn algorithm verification, card brand recognition)
 - `<InputOTP>` & `<InputPin>` (Masked/unmasked multi-digit PIN input with paste support)

@@ -11,7 +11,9 @@
 		{ value: 'cloudflare', label: 'Cloudflare Workers & D1' },
 		{ value: 'vercel', label: 'Vercel & Netlify' },
 		{ value: 'node', label: 'Node & Bun' },
-		{ value: 'mobile', label: 'Mobile & Public APIs' }
+		{ value: 'mobile', label: 'Mobile & Public APIs' },
+		{ value: 'primitives', label: 'Policies, Forms & Idempotency' },
+		{ value: 'ops', label: 'CLI, Health & Cron' }
 	];
 
 	const cfWorkerCode = `// src/hooks.server.ts
@@ -115,6 +117,58 @@ export const POST = yaxaEndpoint({
 	schema: { body: z.object({ title: z.string().min(1) }) },
 	handle: ({ body, user }) => ({ createdBy: user.id, title: body.title })
 });`;
+
+	const primitivesCode = `// Resource policy, idempotency, auto-invalidation & progressive form actions
+import { z } from 'zod';
+import {
+	definePolicy,
+	requireCan,
+	yaxaEndpoint,
+	yaxaFormAction,
+	parseCursorQuery,
+	createCursorResponse
+} from 'yaxa-svelte/server';
+
+const projectPolicy = definePolicy<{ id: string; role: string }, { ownerId: string }>({
+	update: (user, proj) => proj.ownerId === user.id || user.role === 'admin'
+});
+
+export const PATCH = yaxaEndpoint({
+	guards: [requireCan(projectPolicy, 'update', (e) => ({ ownerId: e.locals.user?.id }))],
+	idempotency: { ttlSeconds: 300 }, // Replays duplicate Idempotency-Key safely
+	invalidate: ['projects'], // Emits X-Yaxa-Invalidate -> createApiClient auto-invalidates QueryClient
+	handle: async ({ body }) => ({ updated: true, body })
+});
+
+export const actions = {
+	default: yaxaFormAction({
+		schema: z.object({ title: z.string().min(3) }),
+		handle: async ({ data }) => ({ saved: true, title: data.title })
+	})
+};`;
+
+	const opsCode = `// Health probe, Cron trigger, & Custom Project CLI Command
+import { createHealthHandler, createCronHandler, defineCommand } from 'yaxa-svelte/server';
+
+// src/routes/api/health/+server.ts
+export const GET_HEALTH = createHealthHandler({
+	version: '1.0.0',
+	checks: { db: async () => true }
+});
+
+// src/routes/api/cron/+server.ts
+export const GET_CRON = createCronHandler({
+	tasks: { cleanup: async () => ({ purged: 12 }) }
+});
+
+// src/lib/server/commands/seed-demo.command.ts (run with: npx yaxa run seed-demo)
+export default defineCommand({
+	name: 'seed-demo',
+	description: 'Seed local development data',
+	async run(ctx) {
+		ctx.log(\`Seeding in \${ctx.cwd}\`);
+	}
+});`;
 </script>
 
 <div class="space-y-10">
@@ -166,11 +220,23 @@ export const POST = yaxaEndpoint({
 			/>
 		{:else if activeAdapter === 'node'}
 			<CodeBlock filename="src/lib/server/worker.ts" language="typescript" code={nodeBunCode} />
-		{:else}
+		{:else if activeAdapter === 'mobile'}
 			<CodeBlock
 				filename="src/routes/api/v1/items/+server.ts"
 				language="typescript"
 				code={mobileApiCode}
+			/>
+		{:else if activeAdapter === 'primitives'}
+			<CodeBlock
+				filename="src/routes/projects/[id]/+page.server.ts"
+				language="typescript"
+				code={primitivesCode}
+			/>
+		{:else}
+			<CodeBlock
+				filename="src/lib/server/commands/seed-demo.command.ts"
+				language="typescript"
+				code={opsCode}
 			/>
 		{/if}
 	</section>
@@ -199,25 +265,36 @@ export const POST = yaxaEndpoint({
 					<code class="font-mono text-xs">rateLimit(&#123; trustProxy: false &#125;)</code>
 					prevents <code class="font-mono text-xs">X-Forwarded-For</code> spoofing by default.
 				</li>
+				<li>
+					<code class="font-mono text-xs">definePolicy</code> /
+					<code class="font-mono text-xs">requireCan</code>,
+					<code class="font-mono text-xs">yaxaFormAction</code>, and
+					<code class="font-mono text-xs">idempotency</code> for safe mutations.
+				</li>
 			</ul>
 		</Card>
 
 		<Card class="p-5">
 			<h2 class="text-base font-semibold text-neutral-900 dark:text-white">
-				Distributed Stores &amp; Testing
+				Distributed Stores, CLI &amp; Testing
 			</h2>
 			<ul class="mt-3 space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
 				<li>
-					<code class="font-mono text-xs">createUpstashRateLimitStore()</code> &amp;
-					<code class="font-mono text-xs">createCloudflareKvRateLimitStore(kv)</code>.
+					<code class="font-mono text-xs">createUpstashRateLimitStore()</code>,
+					<code class="font-mono text-xs">createCloudflareKvRateLimitStore(kv)</code>, &amp;
+					<code class="font-mono text-xs">createUpstashBroadcaster()</code>.
 				</li>
 				<li>
-					<code class="font-mono text-xs">createUpstashBroadcaster()</code> for multi-instance
-					<code class="font-mono text-xs">yaxaSSE</code> fan-out over HTTP.
+					<code class="font-mono text-xs">X-Yaxa-Invalidate</code> auto-invalidates
+					<code class="font-mono text-xs">QueryClient</code>, plus
+					<code class="font-mono text-xs">parseCursorQuery()</code> &amp;
+					<code class="font-mono text-xs">createHealthHandler()</code>.
 				</li>
 				<li>
-					<code class="font-mono text-xs">testEndpoint(handler, opts)</code> in
-					<code class="font-mono text-xs">yaxa-svelte/testing</code> for zero-server route tests.
+					<code class="font-mono text-xs">npx yaxa init</code>,
+					<code class="font-mono text-xs">yaxa make:*</code>,
+					<code class="font-mono text-xs">defineCommand()</code>, and
+					<code class="font-mono text-xs">testEndpoint()</code>.
 				</li>
 			</ul>
 		</Card>
