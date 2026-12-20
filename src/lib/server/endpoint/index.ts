@@ -6,6 +6,7 @@ import { resolveTraceContext } from '../observability/trace.js';
 import { createServerTiming } from '../observability/timing.js';
 import { createRequestLogger } from '../observability/logger.js';
 import { waitUntil } from './wait-until.js';
+import { createIdempotencyInterceptor } from './idempotency.js';
 import type { YaxaEndpointConfig, YaxaEndpointContext, InferValidatorOutput } from './types.js';
 
 /**
@@ -107,6 +108,10 @@ export function yaxaEndpoint<
 >(
 	config: YaxaEndpointConfig<TBodySchema, TQuerySchema, TParamsSchema, THeadersSchema, TResult>
 ): RequestHandler & { _yaxaConfig: typeof config } {
+	const idempotencyInterceptor = config.idempotency
+		? createIdempotencyInterceptor(config.idempotency)
+		: null;
+
 	const handler: RequestHandler = async (event: RequestEvent) => {
 		const { request, url, locals, params } = event;
 
@@ -123,9 +128,14 @@ export function yaxaEndpoint<
 			(locals as any).traceId = trace.traceId;
 		}
 
-		const finalizeResponse = (res: Response): Response => {
+		const finalizeResponse = (res: Response, invalidateTags?: string[]): Response => {
 			stopTotal();
 			const serverTimingHeader = timing.toHeader();
+			const uniqueTags =
+				res.ok && invalidateTags && invalidateTags.length > 0
+					? Array.from(new Set(invalidateTags.map((t) => t.trim()).filter(Boolean)))
+					: [];
+
 			try {
 				if (!res.headers.has('x-request-id')) {
 					res.headers.set('x-request-id', trace.requestId);
@@ -140,6 +150,15 @@ export function yaxaEndpoint<
 						existing ? `${existing}, ${serverTimingHeader}` : serverTimingHeader
 					);
 				}
+				if (uniqueTags.length > 0) {
+					const existing = res.headers.get('x-yaxa-invalidate');
+					const merged = existing
+						? Array.from(
+								new Set([...existing.split(',').map((t) => t.trim()), ...uniqueTags])
+							).filter(Boolean)
+						: uniqueTags;
+					res.headers.set('x-yaxa-invalidate', merged.join(', '));
+				}
 				return res;
 			} catch {
 				// Fallback if headers are immutable
@@ -152,6 +171,15 @@ export function yaxaEndpoint<
 						'server-timing',
 						existing ? `${existing}, ${serverTimingHeader}` : serverTimingHeader
 					);
+				}
+				if (uniqueTags.length > 0) {
+					const existing = headers.get('x-yaxa-invalidate');
+					const merged = existing
+						? Array.from(
+								new Set([...existing.split(',').map((t) => t.trim()), ...uniqueTags])
+							).filter(Boolean)
+						: uniqueTags;
+					headers.set('x-yaxa-invalidate', merged.join(', '));
 				}
 				return new Response(res.body, {
 					status: res.status,
@@ -298,6 +326,7 @@ export function yaxaEndpoint<
 		};
 
 		// 5. Execute Handler wrapped in Interceptors & Error Boundary
+		let handlerResult: any;
 		const runHandler = async (): Promise<Response> => {
 			const defaultStatus = config.status || 200;
 			const stopHandler = timing.start('handler', 'Business Handler');
@@ -305,6 +334,7 @@ export function yaxaEndpoint<
 			let result: any;
 			try {
 				result = await config.handle(context);
+				handlerResult = result;
 				stopHandler();
 			} catch (err: any) {
 				stopHandler();
@@ -348,18 +378,30 @@ export function yaxaEndpoint<
 			return Response.json(result, { status: defaultStatus });
 		};
 
-		// 7. Apply Interceptors (if any)
-		if (config.interceptors && config.interceptors.length > 0) {
-			const pipeline = config.interceptors.reduceRight<() => Promise<Response>>(
+		// 7. Apply Interceptors (including optional idempotency)
+		const interceptors = [
+			...(idempotencyInterceptor ? [idempotencyInterceptor] : []),
+			...(config.interceptors ?? [])
+		];
+
+		const resolveInvalidateTags = (res: Response): string[] | undefined => {
+			if (!res.ok || !config.invalidate) return undefined;
+			return typeof config.invalidate === 'function'
+				? config.invalidate(context, handlerResult)
+				: config.invalidate;
+		};
+
+		if (interceptors.length > 0) {
+			const pipeline = interceptors.reduceRight<() => Promise<Response>>(
 				(next, interceptor) => () => interceptor(context, next),
 				runHandler
 			);
 			const interceptedRes = await pipeline();
-			return finalizeResponse(interceptedRes);
+			return finalizeResponse(interceptedRes, resolveInvalidateTags(interceptedRes));
 		}
 
 		const finalRes = await runHandler();
-		return finalizeResponse(finalRes);
+		return finalizeResponse(finalRes, resolveInvalidateTags(finalRes));
 	};
 
 	// Attach configuration metadata for runtime reflection and OpenAPI generation (Milestone 3)
@@ -378,3 +420,9 @@ export * from './guards.js';
 export * from './ratelimit-stores.js';
 export * from './wait-until.js';
 export * from './validate.js';
+export * from './policy.js';
+export * from './idempotency.js';
+export * from './health.js';
+export * from './cron.js';
+export * from './form-action.js';
+export * from './command.js';

@@ -5,6 +5,7 @@ import type {
 	ClientResponse,
 	ProblemDetails
 } from './types';
+import { getQueryClient } from './query-cache.svelte.js';
 
 /**
  * Serializes a query object into a URL search string.
@@ -166,6 +167,19 @@ async function executeRequest<TData = any>(
 	}
 
 	if (response.ok) {
+		if (config.autoInvalidate !== false) {
+			const invalidateHeader = response.headers.get('x-yaxa-invalidate');
+			if (invalidateHeader) {
+				const tags = invalidateHeader
+					.split(',')
+					.map((t) => t.trim())
+					.filter(Boolean);
+				if (tags.length > 0) {
+					const qc = getQueryClient();
+					await Promise.all(tags.map((tag) => qc.invalidateQueries(tag)));
+				}
+			}
+		}
 		if (config.onResponse) {
 			await config.onResponse({ response, data: parsedData, error: null });
 		}

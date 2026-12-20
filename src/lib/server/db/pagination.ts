@@ -83,3 +83,72 @@ export function createDataTableResponse<T>(
 		pageCount: Math.max(1, Math.ceil(total / Math.max(1, query.pageSize)))
 	};
 }
+
+export interface CursorQueryParams {
+	cursor?: string;
+	limit: number;
+	direction: 'forward' | 'backward';
+}
+
+export interface CursorQueryOptions {
+	defaultLimit?: number;
+	maxLimit?: number;
+}
+
+export interface CursorResponse<T = any> {
+	data: T[];
+	nextCursor: string | null;
+	hasMore: boolean;
+	limit: number;
+}
+
+/**
+ * Parses URL search parameters for cursor-based pagination (ideal for mobile feeds & infinite scroll).
+ */
+export function parseCursorQuery(
+	url: URL | { searchParams: URLSearchParams },
+	options: CursorQueryOptions = {}
+): CursorQueryParams {
+	const params = 'searchParams' in url ? url.searchParams : new URLSearchParams();
+	const defaultLimit = options.defaultLimit ?? 20;
+	const maxLimit = options.maxLimit ?? 100;
+
+	const rawLimit = parseInt(
+		params.get('limit') || params.get('pageSize') || String(defaultLimit),
+		10
+	);
+	const limit = isNaN(rawLimit) || rawLimit < 1 ? defaultLimit : Math.min(rawLimit, maxLimit);
+
+	const before = params.get('before')?.trim();
+	const after = params.get('after')?.trim();
+	const rawCursor = params.get('cursor')?.trim() || after || before || undefined;
+	const rawDir = params.get('direction')?.trim();
+	const direction: 'forward' | 'backward' =
+		before || rawDir === 'backward' ? 'backward' : 'forward';
+
+	return {
+		cursor: rawCursor || undefined,
+		limit,
+		direction
+	};
+}
+
+/**
+ * Builds a standardized cursor-paginated response from `limit + 1` fetched rows.
+ */
+export function createCursorResponse<T>(
+	items: T[],
+	options: { limit: number; getCursor: (item: T) => string }
+): CursorResponse<T> {
+	const limit = Math.max(1, options.limit);
+	const hasMore = items.length > limit;
+	const data = hasMore ? items.slice(0, limit) : items;
+	const nextCursor = hasMore && data.length > 0 ? options.getCursor(data[data.length - 1]) : null;
+
+	return {
+		data,
+		nextCursor,
+		hasMore,
+		limit
+	};
+}

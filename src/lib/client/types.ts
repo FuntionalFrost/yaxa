@@ -198,6 +198,12 @@ export interface ApiClientConfig {
 	onRequest?: (context: { url: string; options: RequestInit }) => void | Promise<void>;
 
 	/**
+	 * Automatically invalidates matching `QueryClient` entries when a 2xx response
+	 * includes an `X-Yaxa-Invalidate` header (default: `true`).
+	 */
+	autoInvalidate?: boolean;
+
+	/**
 	 * Interceptor hook called on every response.
 	 */
 	onResponse?: (context: {

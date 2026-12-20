@@ -46,6 +46,11 @@ function createTarballFallback(stageDir, tgzOut) {
 	};
 	copyFilteredDist(distSrc, distDest);
 
+	const binSrc = path.join(repoRoot, 'bin');
+	if (fs.existsSync(binSrc)) {
+		copyFilteredDist(binSrc, path.join(stagePkg, 'bin'));
+	}
+
 	for (const metaFile of ['package.json', 'README.md', 'LICENSE']) {
 		const src = path.join(repoRoot, metaFile);
 		if (fs.existsSync(src)) fs.copyFileSync(src, path.join(stagePkg, metaFile));
@@ -163,6 +168,15 @@ console.log('ESM_SUBPATHS_OK');
 	const probeOut = runCmd(process.execPath, [probePath], consumerDir);
 	if (!probeOut.includes('ESM_SUBPATHS_OK')) {
 		throw new Error(`ESM subpath probe failed:\n${probeOut}`);
+	}
+
+	const cliPath = path.join(consumerModules, 'yaxa-svelte', 'bin', 'yaxa.mjs');
+	if (!fs.existsSync(cliPath)) {
+		throw new Error('Missing bin/yaxa.mjs in extracted tarball.');
+	}
+	const cliHelpOut = runCmd(process.execPath, [cliPath, '--help'], consumerDir);
+	if (!cliHelpOut.includes('yaxa init') || !cliHelpOut.includes('yaxa make:endpoint')) {
+		throw new Error(`CLI --help output unexpected:\n${cliHelpOut}`);
 	}
 
 	console.log('[5/5] Building consumer Svelte 5 + Tailwind v4 SSR & client bundles...');

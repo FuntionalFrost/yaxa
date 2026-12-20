@@ -128,9 +128,20 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 
 	it('exports all zero-dependency server primitives cleanly', () => {
 		expect(typeof serverExports.yaxaEndpoint).toBe('function');
+		expect(typeof serverExports.yaxaFormAction).toBe('function');
 		expect(typeof serverExports.requireAuth).toBe('function');
 		expect(typeof serverExports.requireRole).toBe('function');
 		expect(typeof serverExports.requireBearer).toBe('function');
+		expect(typeof serverExports.definePolicy).toBe('function');
+		expect(typeof serverExports.authorize).toBe('function');
+		expect(typeof serverExports.requireCan).toBe('function');
+		expect(typeof serverExports.createIdempotencyInterceptor).toBe('function');
+		expect(typeof serverExports.MemoryIdempotencyStore).toBe('function');
+		expect(typeof serverExports.createUpstashIdempotencyStore).toBe('function');
+		expect(typeof serverExports.createCloudflareKvIdempotencyStore).toBe('function');
+		expect(typeof serverExports.createHealthHandler).toBe('function');
+		expect(typeof serverExports.createCronHandler).toBe('function');
+		expect(typeof serverExports.defineCommand).toBe('function');
 		expect(typeof serverExports.rateLimit).toBe('function');
 		expect(typeof serverExports.MemoryRateLimitStore).toBe('function');
 		expect(typeof serverExports.createUpstashRateLimitStore).toBe('function');
@@ -150,6 +161,8 @@ describe('Server Entry Point Purity (yaxa-svelte/server)', () => {
 		expect(typeof serverExports.resolveTraceContext).toBe('function');
 		expect(typeof serverExports.parseTraceparent).toBe('function');
 		expect(typeof serverExports.parseDataTableQuery).toBe('function');
+		expect(typeof serverExports.parseCursorQuery).toBe('function');
+		expect(typeof serverExports.createCursorResponse).toBe('function');
 		expect(typeof serverExports.createYaxaHook).toBe('function');
 		expect(typeof serverExports.createYaxaAuthHook).toBe('function');
 		expect(typeof serverExports.csrfGuard).toBe('function');

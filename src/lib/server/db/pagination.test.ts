@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { parseDataTableQuery, createDataTableResponse } from './pagination.js';
+import {
+	parseDataTableQuery,
+	createDataTableResponse,
+	parseCursorQuery,
+	createCursorResponse
+} from './pagination.js';
 
 describe('DataTable Server Pagination Helpers', () => {
 	it('parses default query parameters when none are supplied', () => {
@@ -47,5 +52,35 @@ describe('DataTable Server Pagination Helpers', () => {
 		expect(response.page).toBe(2);
 		expect(response.pageSize).toBe(10);
 		expect(response.pageCount).toBe(10);
+	});
+
+	it('parses cursor query params and builds cursor-paginated responses', () => {
+		const url = new URL('https://example.com/api/feed?after=cur_10&limit=500');
+		const query = parseCursorQuery(url, { maxLimit: 50 });
+		expect(query).toEqual({ cursor: 'cur_10', limit: 50, direction: 'forward' });
+
+		const backUrl = new URL('https://example.com/api/feed?before=cur_20&limit=2');
+		expect(parseCursorQuery(backUrl)).toEqual({
+			cursor: 'cur_20',
+			limit: 2,
+			direction: 'backward'
+		});
+
+		const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+		const page1 = createCursorResponse(rows, { limit: 2, getCursor: (r) => r.id });
+		expect(page1).toEqual({
+			data: [{ id: 'a' }, { id: 'b' }],
+			nextCursor: 'b',
+			hasMore: true,
+			limit: 2
+		});
+
+		const lastPage = createCursorResponse([{ id: 'c' }], { limit: 2, getCursor: (r) => r.id });
+		expect(lastPage).toEqual({
+			data: [{ id: 'c' }],
+			nextCursor: null,
+			hasMore: false,
+			limit: 2
+		});
 	});
 });

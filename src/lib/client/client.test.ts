@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createApiClient, serializeQueryParams, interpolatePath } from './client';
+import { QueryClient, setQueryClient } from './query-cache.svelte.js';
 import type { ProblemDetails } from './types';
 
 describe('serializeQueryParams', () => {
@@ -284,5 +285,32 @@ describe('createApiClient', () => {
 		expect(status).toBe(201);
 		expect(data?.name).toBe('Apollo SaaS');
 		expect(data?.id).toBe('proj_abc');
+	});
+
+	it('auto-invalidates QueryClient entries on X-Yaxa-Invalidate headers unless disabled', async () => {
+		const qc = new QueryClient();
+		setQueryClient(qc);
+		const spy = vi.spyOn(qc, 'invalidateQueries');
+
+		const mockFetch = vi.fn().mockImplementation(
+			async () =>
+				new Response(JSON.stringify({ ok: true }), {
+					status: 200,
+					headers: {
+						'content-type': 'application/json',
+						'x-yaxa-invalidate': 'projects, project:1'
+					}
+				})
+		);
+
+		const api = createApiClient({ fetch: mockFetch });
+		await api.post('/api/projects');
+		expect(spy).toHaveBeenCalledWith('projects');
+		expect(spy).toHaveBeenCalledWith('project:1');
+
+		spy.mockClear();
+		const apiNoInvalidate = createApiClient({ fetch: mockFetch, autoInvalidate: false });
+		await apiNoInvalidate.post('/api/projects');
+		expect(spy).not.toHaveBeenCalled();
 	});
 });

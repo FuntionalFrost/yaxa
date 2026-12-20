@@ -1,5 +1,6 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import type { YaxaLogger, YaxaLoggerOptions, ServerTimingTracker } from '../observability/types.js';
+import type { IdempotencyOptions } from './idempotency.js';
 
 /**
  * Standard RFC 7807 Problem Details representation.
@@ -155,6 +156,27 @@ export interface YaxaEndpointConfig<
 	 * Optional response interceptors (e.g. audit logging, timing headers).
 	 */
 	interceptors?: YaxaInterceptor[];
+
+	/**
+	 * Optional Idempotency-Key caching configuration for safe mobile/webhook retries.
+	 */
+	idempotency?: IdempotencyOptions;
+
+	/**
+	 * Query cache invalidation tags emitted as `X-Yaxa-Invalidate` on 2xx responses
+	 * (consumed automatically by `createApiClient` + `QueryClient`).
+	 */
+	invalidate?:
+		| string[]
+		| ((
+				context: YaxaEndpointContext<
+					InferValidatorOutput<TBodySchema>,
+					InferValidatorOutput<TQuerySchema>,
+					InferValidatorOutput<TParamsSchema>,
+					InferValidatorOutput<THeadersSchema>
+				>,
+				result: TResult
+		  ) => string[]);
 
 	/**
 	 * Optional structured logger configuration for this endpoint.

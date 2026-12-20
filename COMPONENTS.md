@@ -338,8 +338,11 @@ All zero-dependency server utilities live under the isolated **`yaxa-svelte/serv
 
 Type-safe SvelteKit `RequestHandler` builder with:
 
-- Standard Schema v1 validation (`params`, `query`, `body`, `output`) compatible with Zod, Valibot, and ArkType.
-- Composable middleware `guards` (`requireAuth`, `requireRole`, `requireBearer`, `rateLimit` with `trustProxy` & pluggable `RateLimitStore` adapters `createUpstashRateLimitStore` / `createCloudflareKvRateLimitStore`, `csrfGuard({ allowBearer })`).
+- Standard Schema v1 validation (`params`, `query`, `body`, `output`) compatible with Zod, Valibot, and ArkType, plus `yaxaFormAction` for progressive-enhancement `+page.server.ts` form actions.
+- Composable middleware `guards` (`requireAuth`, `requireRole`, `requireBearer`, `definePolicy`/`requireCan`/`authorize`, `rateLimit` with `trustProxy` & pluggable `RateLimitStore` adapters `createUpstashRateLimitStore` / `createCloudflareKvRateLimitStore`, `csrfGuard({ allowBearer })`).
+- **Idempotency & Auto Query Invalidation**: `idempotency` (`createIdempotencyInterceptor`, `MemoryIdempotencyStore`, `createUpstashIdempotencyStore`, `createCloudflareKvIdempotencyStore`) and `invalidate` (`X-Yaxa-Invalidate` header auto-consumed by `createApiClient` -> `QueryClient`).
+- **Health, Cron & Cursor Pagination**: `createHealthHandler`, `createCronHandler`, `parseCursorQuery`, and `createCursorResponse`.
+- **Zero-Glue `yaxa` CLI (`npx yaxa`) & `defineCommand`**: Project bootstrapping (`yaxa init`, `yaxa add <feature>`), Ace-style generators (`make:endpoint`, `make:action`, `make:policy`, `make:worker`, `make:command`), and auto-discovered project CLI commands (`yaxa run <name>` / `yaxa list`).
 - **CORS (`createCorsHook`, `buildCorsHeaders`)**: Origin allowlists, wildcard/callback matching, credentials, exposed headers, and automatic `OPTIONS` preflight handling for mobile & external API clients.
 - **Platform `waitUntil` (`waitUntil`, `ctx.waitUntil`)**: Delegates background work cleanly to Cloudflare (`platform.ctx.waitUntil`) and Vercel/Netlify (`platform.context.waitUntil`).
 - **HTTP Security Headers (`createSecurityHeadersHook`, `buildSecurityHeaders`)**: Attaches HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and structured `Content-Security-Policy` headers.

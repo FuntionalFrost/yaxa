@@ -7,11 +7,19 @@ import type { DbDriver } from './types.js';
 
 export * from './types.js';
 export { schemaPg, schemaSqlite };
-export { parseDataTableQuery, createDataTableResponse } from './pagination.js';
+export {
+	parseDataTableQuery,
+	createDataTableResponse,
+	parseCursorQuery,
+	createCursorResponse
+} from './pagination.js';
 export type {
 	DataTableQueryParams,
 	DataTableQueryOptions,
-	DataTableResponse
+	DataTableResponse,
+	CursorQueryParams,
+	CursorQueryOptions,
+	CursorResponse
 } from './pagination.js';
 
 export interface DbConfig {

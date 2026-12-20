@@ -17,12 +17,20 @@ export type { LlmsTxtOptions, LlmsSection, LlmsLink } from '../site/llms.js';
 export { createSkillHandler, generateSkillMd } from '../site/skill.js';
 export type { SkillOptions, SkillAction } from '../site/skill.js';
 
-// Server DataTable Pagination & Pure SaaS Domain Types
-export { parseDataTableQuery, createDataTableResponse } from './db/pagination.js';
+// Server DataTable & Cursor Pagination + Pure SaaS Domain Types
+export {
+	parseDataTableQuery,
+	createDataTableResponse,
+	parseCursorQuery,
+	createCursorResponse
+} from './db/pagination.js';
 export type {
 	DataTableQueryParams,
 	DataTableQueryOptions,
-	DataTableResponse
+	DataTableResponse,
+	CursorQueryParams,
+	CursorQueryOptions,
+	CursorResponse
 } from './db/pagination.js';
 export type {
 	DbDriver,
@@ -44,12 +52,23 @@ export type { YaxaAuthHookOptions } from './auth/hook.js';
 // Endpoint Pipeline, Guards & RFC 7807 Validation (Milestone 1)
 export {
 	yaxaEndpoint,
+	yaxaFormAction,
 	createProblemDetails,
 	problemResponse,
 	isProblemDetails,
 	requireAuth,
 	requireRole,
 	requireBearer,
+	definePolicy,
+	authorize,
+	requireCan,
+	createIdempotencyInterceptor,
+	MemoryIdempotencyStore,
+	createUpstashIdempotencyStore,
+	createCloudflareKvIdempotencyStore,
+	createHealthHandler,
+	createCronHandler,
+	defineCommand,
 	rateLimit,
 	MemoryRateLimitStore,
 	createUpstashRateLimitStore,
@@ -64,6 +83,8 @@ export type {
 	YaxaEndpointContext,
 	YaxaEndpointSchemaConfig,
 	YaxaInterceptor,
+	YaxaFormActionConfig,
+	YaxaFormActionContext,
 	Guard,
 	GuardResult,
 	ProblemDetails,
@@ -71,6 +92,20 @@ export type {
 	RequireAuthOptions,
 	RequireRoleOptions,
 	RequireBearerOptions,
+	PolicyRule,
+	PolicyRules,
+	YaxaPolicy,
+	IdempotencyRecord,
+	IdempotencyStore,
+	UpstashIdempotencyStoreOptions,
+	IdempotencyOptions,
+	HealthCheckResult,
+	HealthCheckFn,
+	HealthHandlerOptions,
+	CronTaskFn,
+	CronHandlerOptions,
+	YaxaCommandContext,
+	YaxaCommandDefinition,
 	RateLimitOptions,
 	RateLimitResult,
 	RateLimitStore,
