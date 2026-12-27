@@ -15,16 +15,7 @@ export default defineConfig({
 		}),
 		yaxa()
 	],
-	resolve: {
-		dedupe: ['svelte', 'svelte/internal', 'svelte/internal/client', 'svelte/internal/server'],
-		conditions: ['browser', 'svelte']
-	},
-	optimizeDeps: {
-		exclude: ['bits-ui', 'svelte']
-	},
-	ssr: {
-		noExternal: ['bits-ui', 'yaxa-svelte']
-	},
+	resolve: process.env.VITEST ? { conditions: ['browser', 'svelte'] } : undefined,
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}'],
 		environment: 'jsdom',

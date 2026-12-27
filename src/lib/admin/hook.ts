@@ -1,15 +1,7 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { DrizzleAdminService } from './handler.js';
+import { importRelativeModule } from '../utils/optional-peer.js';
 import type { YaxaAdminHookOptions } from './types.js';
-
-async function loadInternalModule<T>(relJsPath: string): Promise<T> {
-	try {
-		return (await import(/* @vite-ignore */ new URL(relJsPath, import.meta.url).href)) as T;
-	} catch {
-		const tsPath = relJsPath.replace(/\.js$/, '.ts');
-		return (await import(/* @vite-ignore */ new URL(tsPath, import.meta.url).href)) as T;
-	}
-}
 
 /**
  * Creates a SvelteKit Handle hook for zero-file route interception and automatic Drizzle admin dashboard.
@@ -108,9 +100,9 @@ export function createYaxaAdminHook(options: YaxaAdminHookOptions): Handle {
 			// 6. API: Test Email Sandbox
 			if (pathname === `${apiPrefix}/test-email` && event.request.method === 'POST') {
 				try {
-					const { sendWelcomeEmail, sendMagicLinkEmail } = await loadInternalModule<
+					const { sendWelcomeEmail, sendMagicLinkEmail } = await importRelativeModule<
 						typeof import('../server/email/index.js')
-					>('../server/email/index.js');
+					>('../server/email/index.js', import.meta.url);
 					const body = await event.request.json();
 					const { to, template } = body;
 					if (template === 'welcome') {
@@ -140,9 +132,9 @@ export function createYaxaAdminHook(options: YaxaAdminHookOptions): Handle {
 			// 7. API: Test Upload Sandbox
 			if (pathname === `${apiPrefix}/test-upload` && event.request.method === 'POST') {
 				try {
-					const { createPresignedUploadUrl } = await loadInternalModule<
+					const { createPresignedUploadUrl } = await importRelativeModule<
 						typeof import('../server/storage/index.js')
-					>('../server/storage/index.js');
+					>('../server/storage/index.js', import.meta.url);
 					const body = await event.request.json();
 					const res = await createPresignedUploadUrl({
 						filename: body.filename || 'sandbox-upload.dat',
@@ -287,7 +279,7 @@ function renderAdminHtml(data: any, title: string, adminPath: string): string {
                   ${data.columns
 										.map(
 											(c: any) =>
-												`<td class="px-4 py-3 font-mono truncate max-w-[200px]">${row[c.name] !== undefined && row[c.name] !== null ? escapeHtml(String(row[c.name])) : '—'}</td>`
+												`<td class="px-4 py-3 font-mono truncate max-w-50">${row[c.name] !== undefined && row[c.name] !== null ? escapeHtml(String(row[c.name])) : '—'}</td>`
 										)
 										.join('')}
                 </tr>

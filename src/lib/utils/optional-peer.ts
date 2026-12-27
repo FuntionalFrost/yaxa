@@ -23,3 +23,19 @@ export async function importOptionalPeer<T = Record<string, any>>(
 		);
 	}
 }
+
+/**
+ * Runtime-opaque relative internal module loader (for lazy server helpers/schemas)
+ * with a `.js` -> `.ts` fallback when running directly against source files in Vitest.
+ */
+export async function importRelativeModule<T = Record<string, any>>(
+	relJsPath: string,
+	baseUrl: string
+): Promise<T> {
+	try {
+		return (await import(/* @vite-ignore */ new URL(relJsPath, baseUrl).href)) as T;
+	} catch {
+		const tsPath = relJsPath.replace(/\.js$/, '.ts');
+		return (await import(/* @vite-ignore */ new URL(tsPath, baseUrl).href)) as T;
+	}
+}

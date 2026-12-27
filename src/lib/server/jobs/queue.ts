@@ -1,4 +1,5 @@
 import type { EnqueueJobOptions, JobDelay, JobRecord } from './types.js';
+import { importRelativeModule } from '../../utils/optional-peer.js';
 
 /**
  * Parses delay specifier ('5m', '30s', '2h', number ms, Date) into an absolute Date.
@@ -55,15 +56,8 @@ export async function resolveJobTable(
 	const isSqlite =
 		driver === 'turso' || driver === 'sqlite' || driver === 'd1' || dialectName.includes('sqlite');
 	const relPath = isSqlite ? '../db/schema-sqlite.js' : '../db/schema-pg.js';
-
-	try {
-		const mod = await import(/* @vite-ignore */ new URL(relPath, import.meta.url).href);
-		return mod.job;
-	} catch {
-		const tsFallback = relPath.replace(/\.js$/, '.ts');
-		const mod = await import(/* @vite-ignore */ new URL(tsFallback, import.meta.url).href);
-		return mod.job;
-	}
+	const mod = await importRelativeModule<{ job: any }>(relPath, import.meta.url);
+	return mod.job;
 }
 
 /**
