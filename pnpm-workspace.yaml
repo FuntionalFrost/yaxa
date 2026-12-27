@@ -1,5 +1,2 @@
 allowBuilds:
   esbuild: true
-embedReadme: true
-minimumReleaseAgeExclude:
-  - tailwind-variants@4.0.1
