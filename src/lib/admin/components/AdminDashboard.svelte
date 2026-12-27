@@ -255,7 +255,7 @@
 					<h2 class="text-lg font-bold text-neutral-900 dark:text-neutral-100">
 						Developer Sandbox & Introspection
 					</h2>
-					<p class="text-xs text-neutral-500">
+					<p class="text-xs text-neutral-600 dark:text-neutral-400">
 						Live testing suite for transactional email templates and S3/R2 direct uploads.
 					</p>
 				</div>
@@ -266,7 +266,9 @@
 				<!-- Left Sidebar: Tables List -->
 				<aside class="space-y-4 md:col-span-3">
 					<div class="flex items-center justify-between">
-						<span class="text-xs font-bold tracking-wider text-neutral-400 uppercase">
+						<span
+							class="text-xs font-bold tracking-wider text-neutral-600 uppercase dark:text-neutral-400"
+						>
 							Schemas & Models
 						</span>
 						<Badge size="xs" variant="outline" color="neutral">{data.tables.length} Tables</Badge>
@@ -274,7 +276,7 @@
 
 					<div class="space-y-1">
 						{#each data.tables as table (table)}
-							{@const isActive = table === currentTable}
+							{const isActive = $derived(table === currentTable)}
 							<button
 								type="button"
 								class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-colors {isActive
@@ -392,7 +394,7 @@
 						</div>
 
 						{#if data.records.length === 0}
-							<div class="p-12 text-center text-xs text-neutral-500">
+							<div class="p-12 text-center text-xs text-neutral-600 dark:text-neutral-400">
 								No records found in table <strong>{currentTable}</strong>.
 							</div>
 						{/if}
@@ -402,7 +404,7 @@
 							<div
 								class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 dark:border-neutral-800"
 							>
-								<span class="text-xs text-neutral-500">
+								<span class="text-xs text-neutral-600 dark:text-neutral-400">
 									Showing {(data.page - 1) * data.pageSize + 1} to {Math.min(
 										data.page * data.pageSize,
 										data.total

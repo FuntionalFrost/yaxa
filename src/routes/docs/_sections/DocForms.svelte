@@ -19,7 +19,13 @@
 	import Combobox, { type ComboboxOption } from '#lib/components/forms/Combobox.svelte';
 	import MultiSelect, { type MultiSelectOption } from '#lib/components/forms/MultiSelect.svelte';
 	import NumberInput from '#lib/components/forms/NumberInput.svelte';
+	import InputTags from '#lib/components/forms/InputTags.svelte';
 	import Badge from '#lib/components/elements/Badge.svelte';
+
+	let sampleTags = $state<string[]>(['svelte', 'yaxa', 'tailwind']);
+	const tagsCode = `<FormField label="Project Tags" name="project-tags" hint="Press Enter or comma to add a tag (max 6).">
+  <InputTags bind:value={tags} name="project-tags" placeholder="Add a tag..." maxTags={6} />
+</FormField>`;
 
 	let sampleEmail = $state('user@yaxa.dev');
 	let sampleRole = $state('developer');
@@ -431,6 +437,29 @@ ${'<'}/script>
 		</div>
 	</DocSandbox>
 
+	<!-- InputTags Sandbox -->
+	<DocSandbox title="Tag Input (<InputTags />)" code={tagsCode}>
+		<div class="w-full max-w-lg space-y-3">
+			<FormField
+				label="Project Tags"
+				name="project-tags"
+				hint="Press Enter or comma to add a tag (max 6)."
+			>
+				<InputTags
+					id="project-tags"
+					name="project-tags"
+					bind:value={sampleTags}
+					placeholder="Add a tag..."
+					maxTags={6}
+				/>
+			</FormField>
+			<div class="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
+				<span>Active tags: <span class="font-mono">{sampleTags.join(', ') || 'none'}</span></span>
+				<Badge size="xs" variant="soft" color="neutral">{sampleTags.length} / 6 tags</Badge>
+			</div>
+		</div>
+	</DocSandbox>
+
 	<!-- Props Table -->
 	<DocPropsTable
 		items={[
@@ -516,6 +545,13 @@ ${'<'}/script>
 				default: 'false',
 				description:
 					'Bindable boolean state paired with optional label, description, and disabled props.'
+			},
+			{
+				name: 'InputTags.value / delimiters / maxTags',
+				type: 'string[] / string[] / number',
+				default: "[] / ['Enter', ','] / undefined",
+				description:
+					'Bindable tag list with delimiter keys, optional max tag cap, and hidden FormData inputs.'
 			}
 		]}
 	/>

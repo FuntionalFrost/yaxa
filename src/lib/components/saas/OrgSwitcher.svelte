@@ -132,7 +132,7 @@
 
 				<div data-slot="list" class={cn('space-y-0.5', ui?.list)}>
 					{#each organizations as org (org.id)}
-						{@const isSelected = org.id === currentOrg?.id}
+						{const isSelected = $derived(org.id === currentOrg?.id)}
 
 						<button
 							type="button"

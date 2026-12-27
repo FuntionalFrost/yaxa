@@ -76,7 +76,7 @@
 	aria-required={effectiveRequired || undefined}
 >
 	{#each options as opt, i (`${i}-${opt.value}`)}
-		{@const isSelected = value === opt.value}
+		{const isSelected = $derived(value === opt.value)}
 		<label
 			data-slot="item"
 			class={cn(

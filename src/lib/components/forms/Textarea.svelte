@@ -51,6 +51,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { autosize as autosizeAction } from '#lib/actions/autosize.js';
 	import { getFormFieldContext } from './form-context';
 	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
@@ -99,7 +100,7 @@
 			data-slot="base"
 			aria-invalid={ariaInvalid || undefined}
 			aria-describedby={ariaDescribedBy}
-			use:autosizeAction={{ maxHeight }}
+			{@attach fromAction(autosizeAction, () => ({ maxHeight }))}
 			class={cn(
 				textareaVariants({
 					size,

@@ -166,8 +166,8 @@
 	)}
 >
 	{#each normalizedItems as item, i (`${i}-${item.value}`)}
-		{@const selected = isSelected(item.value)}
-		{@const itemDisabled = disabled || item.disabled}
+		{const selected = $derived(isSelected(item.value))}
+		{const itemDisabled = $derived(disabled || item.disabled)}
 		<button
 			type="button"
 			data-slot="item"

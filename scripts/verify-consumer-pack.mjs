@@ -38,7 +38,7 @@ function createTarballFallback(stageDir, tgzOut) {
 			const d = path.join(dest, entry.name);
 			if (entry.isDirectory()) {
 				copyFilteredDist(s, d);
-			} else if (!/\.(test|spec)\.[jt]s$|\.test\.svelte$/.test(entry.name)) {
+			} else if (!/\.(test|spec)\.(?:d\.)?(?:[jt]s|svelte(?:\.ts)?)$/.test(entry.name)) {
 				fs.mkdirSync(path.dirname(d), { recursive: true });
 				fs.copyFileSync(s, d);
 			}
@@ -65,7 +65,7 @@ const tempRoot = fs.mkdtempSync(path.join(smokeBase, 'run-'));
 
 try {
 	console.log('[1/5] Packing yaxa-svelte tarball...');
-	if (!fs.existsSync(path.join(repoRoot, 'dist/index.js'))) {
+	if (!fs.existsSync(path.join(repoRoot, pkgJson.main || 'dist/src/index.js'))) {
 		runCmd('svelte-package', [], repoRoot, process.platform === 'win32');
 	}
 
@@ -121,7 +121,7 @@ try {
 				throw new Error(`Missing CSS/static export target for "${subpath}": ${target}`);
 			}
 		} else {
-			for (const cond of ['types', 'svelte', 'default']) {
+			for (const cond of ['types', 'browser', 'svelte', 'default']) {
 				if (target[cond] && !fs.existsSync(path.join(unpackedPkg, target[cond]))) {
 					throw new Error(`Missing "${cond}" export target for "${subpath}": ${target[cond]}`);
 				}
@@ -205,8 +205,8 @@ console.log('ESM_SUBPATHS_OK');
 		`<script lang="ts">
   import { YaxaApp, Button, Card, CopyButton, defineYaxaUi } from 'yaxa-svelte';
   import { Seo, defineSiteConfig } from 'yaxa-svelte/seo';
-  import { AuthCard } from 'yaxa-svelte/auth';
-  import { AdminDashboard } from 'yaxa-svelte/admin';
+  import { AuthCard, SignInCard, useAuth } from 'yaxa-svelte/auth';
+  import { AdminDashboard, ImpersonationBanner } from 'yaxa-svelte/admin';
 
   const config = defineSiteConfig({
     name: 'Consumer Smoke',
@@ -244,6 +244,8 @@ console.log('ESM_SUBPATHS_OK');
     <CopyButton value="pnpm add yaxa-svelte" />
   </Card>
   <AuthCard />
+  <SignInCard />
+  <ImpersonationBanner active={true} impersonatedUserEmail="demo@example.com" />
   <AdminDashboard data={adminData} />
 </YaxaApp>
 `
@@ -256,7 +258,7 @@ console.log('ESM_SUBPATHS_OK');
 
 	fs.writeFileSync(
 		path.join(consumerDir, 'entry-server.js'),
-		`import { render } from 'svelte/server';\nimport ConsumerApp from './ConsumerApp.svelte';\nexport function renderSmoke() { return render(ConsumerApp); }\n`
+		`import { render } from 'svelte/server';\nimport ConsumerApp from './ConsumerApp.svelte';\nexport { yaxaEndpoint } from 'yaxa-svelte/server';\nexport { getDb } from 'yaxa-svelte/db';\nexport function renderSmoke() { return render(ConsumerApp); }\n`
 	);
 
 	const consumerViteScript = `
@@ -269,10 +271,43 @@ import tailwindcss from '@tailwindcss/vite';
 import { yaxa } from 'yaxa-svelte/vite';
 
 const root = ${JSON.stringify(consumerDir)};
+const OPTIONAL_PEERS = [
+  'drizzle-orm',
+  '@libsql/client',
+  '@neondatabase/serverless',
+  'resend',
+  '@aws-sdk/',
+  '@polar-sh/sdk'
+];
+
+function isServerBetterAuth(id) {
+  return id === 'better-auth' || id.startsWith('better-auth/adapters') || id.startsWith('better-auth/plugins');
+}
+
+function createPeerGuardPlugin(mode) {
+  return {
+    name: 'yaxa-optional-peer-guard',
+    resolveId(id) {
+      const isOptionalPeer = isServerBetterAuth(id) || OPTIONAL_PEERS.some((p) => id === p || id.startsWith(p + '/') || (p.endsWith('/') && id.startsWith(p)));
+      if (!isOptionalPeer) return null;
+      if (mode === 'client') {
+        throw new Error(\`Client bundle unexpectedly resolved optional backend peer: \${id}\`);
+      }
+      // Simulate an app that does not install optional peers (like @libsql/client or drizzle-orm/libsql)
+      return '\\0virtual-empty-optional-peer:' + id;
+    },
+    load(id) {
+      if (id.startsWith('\\0virtual-empty-optional-peer:')) {
+        return 'export default {};';
+      }
+      return null;
+    }
+  };
+}
+
 const sharedConfig = {
   root,
   logLevel: 'silent',
-  plugins: [tailwindcss(), svelte(), yaxa()],
   resolve: {
     alias: {
       '$app/env': path.join(root, 'stubs/app-env.js'),
@@ -286,6 +321,7 @@ const sharedConfig = {
 
 await build({
   ...sharedConfig,
+  plugins: [tailwindcss(), svelte(), yaxa(), createPeerGuardPlugin('client')],
   build: {
     outDir: path.join(root, 'out-client'),
     lib: {
@@ -298,6 +334,7 @@ await build({
 
 await build({
   ...sharedConfig,
+  plugins: [tailwindcss(), svelte(), yaxa(), createPeerGuardPlugin('ssr')],
   resolve: {
     ...sharedConfig.resolve,
     conditions: ['svelte', 'node', 'import', 'default']

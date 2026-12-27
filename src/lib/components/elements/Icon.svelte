@@ -275,7 +275,7 @@
 		{@render children()}
 	</span>
 {:else if IconComponent}
-	{@const RenderIcon = IconComponent}
+	{const RenderIcon = $derived(IconComponent)}
 	<RenderIcon data-slot="root" class={classes} {...restProps} />
 {:else if resolvedIconName && builtInIcons[resolvedIconName]}
 	<svg

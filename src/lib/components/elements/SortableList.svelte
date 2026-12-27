@@ -93,9 +93,11 @@
 
 <div data-slot="root" role="list" class={cn('w-full space-y-2', className, ui?.root)}>
 	{#each sortable.items as item, index (getItemKey(item, index))}
-		{@const isItemDragging = sortable.draggingIndex === index}
-		{@const isItemDragOver = sortable.dragOverIndex === index && sortable.draggingIndex !== index}
-		{@const controls = {
+		{const isItemDragging = $derived(sortable.draggingIndex === index)}
+		{const isItemDragOver = $derived(
+			sortable.dragOverIndex === index && sortable.draggingIndex !== index
+		)}
+		{const controls = $derived({
 			isDragging: isItemDragging,
 			moveUp: () => {
 				sortable.moveUp(index);
@@ -105,7 +107,7 @@
 				sortable.moveDown(index);
 				items = sortable.items;
 			}
-		}}
+		})}
 
 		<div
 			data-slot="item"

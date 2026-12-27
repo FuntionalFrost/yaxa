@@ -4,6 +4,7 @@ import type { drizzle as drizzleD1 } from 'drizzle-orm/d1';
 import * as schemaPg from './schema-pg.js';
 import * as schemaSqlite from './schema-sqlite.js';
 import type { DbDriver } from './types.js';
+import { importOptionalPeer } from '../../utils/optional-peer.js';
 
 export * from './types.js';
 export { schemaPg, schemaSqlite };
@@ -126,7 +127,10 @@ export async function createDb(config?: DbConfig): Promise<AnyDb> {
 				"[yaxa-svelte/db] Cloudflare D1 binding is not configured. Pass { driver: 'd1', d1: event.platform.env.DB } to createDb()."
 			);
 		}
-		const { drizzle } = await import('drizzle-orm/d1');
+		const { drizzle } = await importOptionalPeer<typeof import('drizzle-orm/d1')>(
+			'drizzle-orm/d1',
+			'Cloudflare D1 database driver'
+		);
 		return drizzle(config.d1, { schema: schemaSqlite });
 	}
 
@@ -138,8 +142,14 @@ export async function createDb(config?: DbConfig): Promise<AnyDb> {
 
 	if (driver === 'turso' || driver === 'sqlite') {
 		const [{ createClient }, { drizzle }] = await Promise.all([
-			import('@libsql/client'),
-			import('drizzle-orm/libsql')
+			importOptionalPeer<typeof import('@libsql/client')>(
+				'@libsql/client',
+				'Turso / LibSQL database driver'
+			),
+			importOptionalPeer<typeof import('drizzle-orm/libsql')>(
+				'drizzle-orm/libsql',
+				'Turso / LibSQL database driver'
+			)
 		]);
 		const client = createClient({ url, authToken });
 		const db = drizzle(client, { schema: schemaSqlite });
@@ -149,8 +159,14 @@ export async function createDb(config?: DbConfig): Promise<AnyDb> {
 
 	// Default to Neon Serverless Postgres
 	const [{ neon }, { drizzle }] = await Promise.all([
-		import('@neondatabase/serverless'),
-		import('drizzle-orm/neon-http')
+		importOptionalPeer<typeof import('@neondatabase/serverless')>(
+			'@neondatabase/serverless',
+			'Neon Serverless Postgres driver'
+		),
+		importOptionalPeer<typeof import('drizzle-orm/neon-http')>(
+			'drizzle-orm/neon-http',
+			'Neon Serverless Postgres driver'
+		)
 	]);
 	const sql = neon(url);
 	const db = drizzle(sql, { schema: schemaPg });

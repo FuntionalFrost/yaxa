@@ -160,8 +160,8 @@
 				<!-- Category Dropdown Links -->
 				<div class="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
 					{#each DOC_NAV_GROUPS as group (group.category)}
-						{@const isGroupActive = group.items.some((i) => i.href === currentPath)}
-						{@const isOpen = openCategory === group.category}
+						{const isGroupActive = $derived(group.items.some((i) => i.href === currentPath))}
+						{const isOpen = $derived(openCategory === group.category)}
 						<div class="relative shrink-0">
 							<button
 								type="button"
@@ -184,7 +184,7 @@
 								>
 									<div class="space-y-1">
 										{#each group.items as item (item.href)}
-											{@const active = currentPath === item.href}
+											{const active = $derived(currentPath === item.href)}
 											<a
 												href={item.href}
 												onclick={() => (openCategory = null)}
@@ -208,13 +208,13 @@
 				</div>
 
 				{#if openCategory}
-					{@const activeGroup = DOC_NAV_GROUPS.find((g) => g.category === openCategory)}
+					{const activeGroup = $derived(DOC_NAV_GROUPS.find((g) => g.category === openCategory))}
 					{#if activeGroup}
 						<div
 							class="mt-2 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg sm:hidden dark:border-zinc-800 dark:bg-zinc-900"
 						>
 							{#each activeGroup.items as item (item.href)}
-								{@const active = currentPath === item.href}
+								{const active = $derived(currentPath === item.href)}
 								<a
 									href={item.href}
 									onclick={() => (openCategory = null)}
@@ -242,7 +242,7 @@
 		{#if navMode === 'sidebar'}
 			<div class="mt-3 flex gap-2 overflow-x-auto pb-1 lg:hidden">
 				{#each ALL_DOC_ITEMS as item (item.href)}
-					{@const active = currentPath === item.href}
+					{const active = $derived(currentPath === item.href)}
 					<a
 						href={item.href}
 						class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all {active
@@ -286,7 +286,7 @@
 						</h3>
 						<nav class="space-y-0.5">
 							{#each group.items as item (item.href)}
-								{@const active = currentPath === item.href}
+								{const active = $derived(currentPath === item.href)}
 								<a
 									href={item.href}
 									class="group flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition-all {active

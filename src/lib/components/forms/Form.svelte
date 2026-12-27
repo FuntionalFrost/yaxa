@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import Alert from '../overlays/Alert.svelte';
 	import { cn } from '#lib/utils/cn.js';
 	import { useComponentUi, mergeUi } from '#lib/theme/ui-config.js';
@@ -197,7 +198,7 @@
 
 <form
 	data-slot="root"
-	use:enhanceAction
+	{@attach fromAction(enhanceAction)}
 	onsubmit={handleSubmit}
 	aria-busy={isBusy}
 	class={cn('space-y-4', isBusy ? 'pointer-events-none opacity-80' : '', ui?.root, className)}

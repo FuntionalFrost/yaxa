@@ -263,8 +263,8 @@
 						</div>
 					{:else}
 						{#each filteredOptions as option, index (option.value)}
-							{@const isSelected = option.value === value}
-							{@const isHighlighted = index === highlightedIndex}
+							{const isSelected = $derived(option.value === value)}
+							{const isHighlighted = $derived(index === highlightedIndex)}
 
 							<button
 								type="button"

@@ -291,7 +291,7 @@ export const siteConfig = defineSiteConfig({
 					</div>
 					<div class="flex flex-wrap gap-2.5">
 						{#each accentList as item (item.id)}
-							{@const active = theme.accent === item.id}
+							{const active = $derived(theme.accent === item.id)}
 							<button
 								type="button"
 								onclick={() => theme.setAccent(item.id)}
@@ -325,8 +325,8 @@ export const siteConfig = defineSiteConfig({
 					</div>
 					<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
 						{#each neutralList as item (item.id)}
-							{@const active = theme.neutral === item.id}
-							{@const pal = NEUTRAL_PALETTES[item.id]}
+							{const active = $derived(theme.neutral === item.id)}
+							{const pal = $derived(NEUTRAL_PALETTES[item.id])}
 							<button
 								type="button"
 								onclick={() => theme.setNeutral(item.id)}
@@ -369,7 +369,7 @@ export const siteConfig = defineSiteConfig({
 					</div>
 					<div class="grid grid-cols-3 gap-2">
 						{#each fontOptions as item (item.id)}
-							{@const active = theme.fontFamily === item.id}
+							{const active = $derived(theme.fontFamily === item.id)}
 							<button
 								type="button"
 								onclick={() => theme.setFontFamily(item.id)}
@@ -397,7 +397,7 @@ export const siteConfig = defineSiteConfig({
 						</span>
 						<div class="flex flex-wrap gap-1.5">
 							{#each radiusOptions as item (item.id)}
-								{@const active = theme.radius === item.id}
+								{const active = $derived(theme.radius === item.id)}
 								<button
 									type="button"
 									onclick={() => theme.setRadius(item.id)}
@@ -420,7 +420,7 @@ export const siteConfig = defineSiteConfig({
 						</span>
 						<div class="flex flex-wrap gap-1.5">
 							{#each sizeOptions as item (item.id)}
-								{@const active = theme.fontSize === item.id}
+								{const active = $derived(theme.fontSize === item.id)}
 								<button
 									type="button"
 									onclick={() => theme.setFontSize(item.id)}

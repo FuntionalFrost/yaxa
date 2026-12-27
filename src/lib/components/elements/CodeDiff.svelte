@@ -264,9 +264,9 @@
 </script>
 
 {#snippet renderDiffTokens(text: string)}
-	{@const tokenized = tokenizeCode(text || ' ', language)[0]}
+	{const tokenized = $derived(tokenizeCode(text || ' ', language)[0])}
 	{#each tokenized as token, tIdx (tIdx)}
-		{@const cls = getTokenClass(token.type, isAdaptive)}
+		{const cls = $derived(getTokenClass(token.type, isAdaptive))}
 		{#if cls}<span class={cls}>{token.text}</span>{:else}<span>{token.text}</span>{/if}
 	{/each}
 {/snippet}

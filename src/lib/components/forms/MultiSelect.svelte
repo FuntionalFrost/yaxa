@@ -264,8 +264,8 @@
 					</div>
 				{:else}
 					{#each filteredOptions as option (option.value)}
-						{@const isSelected = values.includes(option.value)}
-						{@const isMaxReached = Boolean(max && values.length >= max && !isSelected)}
+						{const isSelected = $derived(values.includes(option.value))}
+						{const isMaxReached = $derived(Boolean(max && values.length >= max && !isSelected))}
 
 						<button
 							type="button"

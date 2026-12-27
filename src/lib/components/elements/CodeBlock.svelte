@@ -922,8 +922,9 @@
 			wrap ? 'whitespace-pre-wrap' : 'whitespace-pre',
 			ui?.pre
 		)}><code data-slot="code" class={cn(`language-${language}`, ui?.code)}
-			>{#each tokenizedLines as lineTokens, lineIdx (lineIdx)}{@const lineNum =
-					lineIdx + 1}{@const isHighlighted = highlightLines.includes(lineNum)}<div
+			>{#each tokenizedLines as lineTokens, lineIdx (lineIdx)}{const lineNum = $derived(
+					lineIdx + 1
+				)}{const isHighlighted = $derived(highlightLines.includes(lineNum))}<div
 					data-slot="line"
 					class={cn(
 						'table-row',
@@ -937,9 +938,8 @@
 								ui?.lineNumber
 							)}>{lineNum}</span
 						>{/if}<span class="table-cell"
-						>{#each lineTokens as token, tokenIdx (tokenIdx)}{@const cls = getTokenClass(
-								token.type,
-								isAdaptive
+						>{#each lineTokens as token, tokenIdx (tokenIdx)}{const cls = $derived(
+								getTokenClass(token.type, isAdaptive)
 							)}{#if cls}<span class={cls}>{token.text}</span>{:else}<span>{token.text}</span
 								>{/if}{/each}</span
 					></div>{/each}</code

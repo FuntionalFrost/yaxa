@@ -49,7 +49,7 @@
 		)}
 	>
 		{#each items as item, index (item.href ?? item.label ?? index)}
-			{@const isLast = index === items.length - 1}
+			{const isLast = $derived(index === items.length - 1)}
 			<li data-slot="item" class={cn('inline-flex items-center', ui?.item)}>
 				{#if index > 0}
 					<Icon name={separator} size="xs" class={cn('mx-1 text-neutral-400', ui?.separator)} />

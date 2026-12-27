@@ -280,7 +280,7 @@
 				</div>
 				<div class="grid grid-cols-2 gap-2">
 					{#each Object.entries(NEUTRAL_PALETTES) as [key, pal] (key)}
-						{@const active = theme.neutral === key}
+						{const active = $derived(theme.neutral === key)}
 						<button
 							type="button"
 							onclick={() => theme.setNeutral(key as NeutralName)}
@@ -332,7 +332,7 @@
 				</div>
 				<div class="grid grid-cols-5 gap-1">
 					{#each Object.entries(RADIUS_PRESETS) as [key, r] (key)}
-						{@const active = theme.radius === key}
+						{const active = $derived(theme.radius === key)}
 						<button
 							type="button"
 							onclick={() => theme.setRadius(key as RadiusPreset)}
@@ -354,7 +354,7 @@
 				</div>
 				<div class="grid grid-cols-3 gap-1">
 					{#each Object.entries(FONT_PRESETS) as [key, font] (key)}
-						{@const active = theme.fontFamily === key}
+						{const active = $derived(theme.fontFamily === key)}
 						<button
 							type="button"
 							onclick={() => theme.setFontFamily(key as FontFamily)}

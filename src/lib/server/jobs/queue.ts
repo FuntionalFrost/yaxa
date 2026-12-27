@@ -54,13 +54,16 @@ export async function resolveJobTable(
 	const dialectName = String(c?.dialect?.constructor?.name ?? '').toLowerCase();
 	const isSqlite =
 		driver === 'turso' || driver === 'sqlite' || driver === 'd1' || dialectName.includes('sqlite');
-	if (isSqlite) {
-		const { job } = await import('../db/schema-sqlite.js');
-		return job;
-	}
+	const relPath = isSqlite ? '../db/schema-sqlite.js' : '../db/schema-pg.js';
 
-	const { job } = await import('../db/schema-pg.js');
-	return job;
+	try {
+		const mod = await import(/* @vite-ignore */ new URL(relPath, import.meta.url).href);
+		return mod.job;
+	} catch {
+		const tsFallback = relPath.replace(/\.js$/, '.ts');
+		const mod = await import(/* @vite-ignore */ new URL(tsFallback, import.meta.url).href);
+		return mod.job;
+	}
 }
 
 /**

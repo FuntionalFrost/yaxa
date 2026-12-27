@@ -10,6 +10,9 @@ const AUDIT_ROUTES = [
 	'/docs/comp-buttons',
 	'/docs/comp-forms',
 	'/docs/comp-overlays',
+	'/docs/install',
+	'/docs/server-adapters',
+	'/admin',
 	'/theme',
 	'/saas'
 ];

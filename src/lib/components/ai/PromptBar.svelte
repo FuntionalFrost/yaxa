@@ -36,6 +36,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { autosize } from '../../actions';
 	import Button from '../elements/Button.svelte';
 	import Icon from '../elements/Icon.svelte';
@@ -246,7 +247,7 @@
 			{disabled}
 			rows={1}
 			onkeydown={handleKeydown}
-			use:autosize={{ maxHeight }}
+			{@attach fromAction(autosize, () => ({ maxHeight }))}
 			class={cn(
 				'w-full resize-none bg-transparent px-2 py-1.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white',
 				ui?.input

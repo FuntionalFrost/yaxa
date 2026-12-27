@@ -145,7 +145,7 @@
 
 		<nav class="space-y-1">
 			{#each headings as heading (heading.id)}
-				{@const active = activeId === heading.id}
+				{const active = $derived(activeId === heading.id)}
 				<button
 					type="button"
 					onclick={() => scrollToHeading(heading.id)}

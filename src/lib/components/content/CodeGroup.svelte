@@ -173,8 +173,8 @@
 			class={cn('flex items-center gap-1 overflow-x-auto', ui?.tabList)}
 		>
 			{#each items as item (item.value ?? item.label)}
-				{@const val = getItemValue(item)}
-				{@const isActive = resolvedTab === val}
+				{const val = $derived(getItemValue(item))}
+				{const isActive = $derived(resolvedTab === val)}
 				<button
 					type="button"
 					role="tab"

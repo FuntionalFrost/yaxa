@@ -206,7 +206,7 @@
 {:else if lines > 1}
 	<div data-slot="root" class={cn('space-y-2', className, ui?.root)} aria-hidden="true">
 		{#each { length: lines }, i (i)}
-			{@const widthClass = lineWidths[i % lineWidths.length]}
+			{const widthClass = $derived(lineWidths[i % lineWidths.length])}
 			<div
 				data-slot="line"
 				class={cn(skeletonVariants({ variant, shape: 'text' }), widthClass, ui?.line)}

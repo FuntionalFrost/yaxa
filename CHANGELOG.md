@@ -5,6 +5,39 @@ All notable changes to `yaxa-svelte` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.18.1] - 2026-12-27
+
+### Fixed
+
+- **Optional-Peer & Client Barrel Isolation (Vite 8 / Rolldown)**:
+  - Replaced bare string-literal dynamic imports for optional database/ORM peers (`@libsql/client`, `drizzle-orm/libsql`, `drizzle-orm/d1`, `@neondatabase/serverless`, `drizzle-orm/neon-http`, `drizzle-orm`) with `importOptionalPeer()` (`src/lib/utils/optional-peer.ts`), eliminating `[MISSING_EXPORT]` build failures on `__vite-optional-peer-dep:*` stubs when only one DB driver is installed.
+  - Added pure UI-only `"browser"` export barrels (`src/lib/admin/client.ts`, `src/lib/auth/client.ts`) for `yaxa-svelte/admin` and `yaxa-svelte/auth`, and lazy-loaded `email`/`storage` helpers inside `createYaxaAdminHook`, so client bundles never pull in server handlers or backend SDKs; enforced by `src/lib/root-purity.test.ts` and `scripts/verify-consumer-pack.mjs`.
+- **Svelte 5.63+ & `svelte-check` 4.8+ Compatibility**: Fixed TypeScript narrowing in `<PricingCard>`, migrated remaining `use:` action directives (`<PromptBar>`, `<FeatureGrid>`, `<Testimonials>`, `<Form>`, `<Textarea>`, `<CommandPalette>`, and docs) to Svelte 5 `{@attach fromAction(...)}`, and cleaned up component runes/keying diagnostics (`0 errors, 0 warnings`).
+- **Admin WCAG 2 AA Contrast (`yaxa-svelte/admin`)**: Updated muted label and pagination footer text classes in `<AdminDashboard>` to `text-neutral-600 dark:text-neutral-400` so `/admin` passes WCAG 2 AA contrast in both light and dark modes.
+
+### Changed
+
+- **Interactive Docs & E2E Coverage**: Added live `<InputTags>` and `<NavigationMenu>` sandboxes to `/docs/comp-forms` and `/docs/comp-overlays`, and expanded `e2e/a11y-contrast.spec.ts` to cover `/docs/install`, `/docs/server-adapters`, and `/admin` (13 routes / 26 tests).
+- **Dependency Updates**: Updated runtime and dev dependencies (`bits-ui`, `tailwind-variants`, `svelte`, `@sveltejs/kit`, `@sveltejs/package` v4 with `dist/src` + `dist/types` export paths, `@lucide/svelte`, `better-auth`, etc.).
+
+## [2.18.0] - 2026-12-20
+
+### Added
+
+- **Project Scaffolding & Custom CLI (`yaxa`)**: Added `bin/yaxa.mjs`, `bin/cli-core.mjs`, and `defineCommand()` supporting `init`, `add`, `make:endpoint`, `make:action`, `make:policy`, `make:worker`, `make:command`, `list`, and `run`.
+- **Server Primitives (`yaxa-svelte/server`)**:
+  - Added `yaxaFormAction` for typed SvelteKit form actions with Zod validation, auth/role guards, and structured error mapping.
+  - Added declarative RBAC/ABAC policy engine (`definePolicy`, `authorize`, `requireCan`).
+  - Added idempotency support (`createIdempotencyInterceptor`, `MemoryIdempotencyStore`, `createUpstashIdempotencyStore`, `createCloudflareKvIdempotencyStore`, and `yaxaEndpoint({ idempotency })`).
+  - Added `createHealthHandler` and `createCronHandler` for standardized readiness/health probes and authenticated scheduled jobs.
+- **Automatic Query Invalidation**: Added `yaxaEndpoint({ invalidate })` emitting `X-Yaxa-Invalidate` response headers automatically consumed by `createApiClient` and wired into `QueryClient`.
+- **Cursor Pagination (`yaxa-svelte/server`, `yaxa-svelte/db`)**: Added `parseCursorQuery` and `createCursorResponse` for keyset/cursor-based pagination.
+- **New UI Primitives (`yaxa-svelte`)**: Added `<NavigationMenu>` (animated accessible mega-menu navigation) and `<InputTags>` (tag-pill input with delimiters, validation, `maxTags`, and hidden `FormData` inputs), registered in `YaxaUiConfig` (114 visual components total).
+
+### Changed
+
+- **Docs & Metadata Sync**: Updated documentation pages, `COMPONENTS.md`, `static/SKILL.md`, and `llms.txt` to reflect 2.18.0 APIs and components.
+
 ## [2.17.0] - 2026-12-12
 
 ### Added

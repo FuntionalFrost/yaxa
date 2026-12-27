@@ -167,9 +167,8 @@
 			</span>
 			<ul data-slot="featureList" class={cn('space-y-2.5 text-sm', ui?.featureList)}>
 				{#each features as feat, idx (typeof feat === 'object' ? feat.name : feat || idx)}
-					{@const isObj = typeof feat === 'object'}
-					{@const featName = isObj ? feat.name : feat}
-					{@const included = isObj ? feat.included !== false : true}
+					{const featName = $derived(typeof feat === 'object' ? feat.name : feat)}
+					{const included = $derived(typeof feat === 'object' ? feat.included !== false : true)}
 					<li
 						data-slot="featureItem"
 						class={cn(

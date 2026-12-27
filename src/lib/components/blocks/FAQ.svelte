@@ -159,7 +159,7 @@
 		)}
 	>
 		{#each filteredItems as item (item.id)}
-			{@const isOpen = openIds.includes(item.id)}
+			{const isOpen = $derived(openIds.includes(item.id))}
 
 			<div data-slot="item" class={cn('overflow-hidden', ui?.item)}>
 				<button

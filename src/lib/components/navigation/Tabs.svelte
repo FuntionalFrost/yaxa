@@ -105,7 +105,7 @@
 		{/if}
 
 		{#each items as tab (tab.value)}
-			{@const isSelected = value === tab.value}
+			{const isSelected = $derived(value === tab.value)}
 			<button
 				type="button"
 				role="tab"

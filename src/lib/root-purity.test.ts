@@ -147,7 +147,10 @@ describe('Root Entry Point Purity (yaxa-svelte)', () => {
 
 describe('Package Exports & Svelte Condition Integrity (package.json)', () => {
 	const pkg = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf-8')) as {
-		exports: Record<string, string | { types?: string; svelte?: string; default?: string }>;
+		exports: Record<
+			string,
+			string | { types?: string; browser?: string; svelte?: string; default?: string }
+		>;
 	};
 
 	function resolveLocalModule(fromFile: string, specifier: string): string | null {
@@ -211,7 +214,7 @@ describe('Package Exports & Svelte Condition Integrity (package.json)', () => {
 		for (const [subpath, target] of Object.entries(pkg.exports)) {
 			if (typeof target === 'string') {
 				// CSS exports (./yaxa.css, ./theme.css)
-				const srcCss = target.replace(/^\.\/dist\//, 'src/lib/');
+				const srcCss = target.replace(/^\.\/dist\/(?:src\/)?/, 'src/lib/');
 				expect(
 					fs.existsSync(path.resolve(srcCss)),
 					`CSS export '${subpath}' points to missing source file '${srcCss}'`
@@ -223,7 +226,7 @@ describe('Package Exports & Svelte Condition Integrity (package.json)', () => {
 			expect(target.types, `Export '${subpath}' is missing "types" condition`).toBeDefined();
 
 			const srcEntry = path.resolve(
-				target.default!.replace(/^\.\/dist\//, 'src/lib/').replace(/\.js$/, '.ts')
+				target.default!.replace(/^\.\/dist\/(?:src\/)?/, 'src/lib/').replace(/\.js$/, '.ts')
 			);
 			expect(
 				fs.existsSync(srcEntry),
@@ -242,6 +245,129 @@ describe('Package Exports & Svelte Condition Integrity (package.json)', () => {
 					`Subpath '${subpath}' (${path.relative(process.cwd(), srcEntry)}) is pure .ts and should NOT include a "svelte" condition in package.json#exports`
 				).toBeUndefined();
 			}
+
+			if (target.browser) {
+				const browserSrcEntry = path.resolve(
+					target.browser.replace(/^\.\/dist\/(?:src\/)?/, 'src/lib/').replace(/\.js$/, '.ts')
+				);
+				expect(
+					fs.existsSync(browserSrcEntry),
+					`Browser export '${subpath}' points to missing source entry '${browserSrcEntry}'`
+				).toBe(true);
+				expect(
+					graphContainsSvelteModules(browserSrcEntry),
+					`Browser export '${subpath}' must point to a Svelte UI entry`
+				).toBe(true);
+			}
 		}
+	});
+
+	it('client & browser barrels must NOT pull in server handlers or optional backend SDKs', () => {
+		const clientEntries = [
+			'src/lib/index.ts',
+			'src/lib/site/index.ts',
+			'src/lib/admin/client.ts',
+			'src/lib/auth/client.ts'
+		];
+		const forbiddenSpecifiers = [
+			'drizzle-orm',
+			'@libsql/client',
+			'@neondatabase/serverless',
+			'resend',
+			'@aws-sdk/',
+			'@polar-sh/sdk'
+		];
+		const isForbiddenBetterAuthServer = (specifier: string) =>
+			specifier === 'better-auth' ||
+			specifier.startsWith('better-auth/adapters') ||
+			specifier.startsWith('better-auth/plugins');
+
+		for (const entryRel of clientEntries) {
+			const entryAbs = path.resolve(entryRel);
+			const visited = new Set<string>();
+
+			const walk = (filePath: string) => {
+				if (visited.has(filePath)) return;
+				visited.add(filePath);
+
+				const raw = fs.readFileSync(filePath, 'utf-8');
+				const code = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+				const importRegex =
+					/(?:^|\n)\s*(?:import|export)\s+(?!type\b)(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g;
+
+				let match: RegExpExecArray | null;
+				while ((match = importRegex.exec(code)) !== null) {
+					const specifier = match[1];
+					for (const forbidden of forbiddenSpecifiers) {
+						expect(
+							specifier.startsWith(forbidden) || specifier.includes(forbidden),
+							`Client barrel '${entryRel}' transitively imports backend SDK '${specifier}' in ${path.relative(process.cwd(), filePath)}`
+						).toBe(false);
+					}
+					expect(
+						isForbiddenBetterAuthServer(specifier),
+						`Client barrel '${entryRel}' transitively imports server Better-Auth SDK '${specifier}' in ${path.relative(process.cwd(), filePath)}`
+					).toBe(false);
+					const resolved = resolveLocalModule(filePath, specifier);
+					if (resolved) {
+						expect(
+							resolved.replace(/\\/g, '/').includes('/src/lib/server/'),
+							`Client barrel '${entryRel}' transitively imports server module '${path.relative(process.cwd(), resolved)}' from ${path.relative(process.cwd(), filePath)}`
+						).toBe(false);
+						walk(resolved);
+					}
+				}
+			};
+
+			walk(entryAbs);
+		}
+	});
+
+	it('optional peer dependencies must use importOptionalPeer() instead of bare string-literal dynamic import()', () => {
+		const optionalPeers = [
+			'@libsql/client',
+			'@neondatabase/serverless',
+			'drizzle-orm',
+			'better-auth',
+			'resend',
+			'@aws-sdk/',
+			'@polar-sh/sdk'
+		];
+		// Ignore TypeScript type-only `typeof import('...')` annotations
+		const bareDynamicImportRegex = /(?<!\btypeof\s+)\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+
+		const collectSourceFiles = (dir: string, out: string[] = []): string[] => {
+			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+				const full = path.join(dir, entry.name);
+				if (entry.isDirectory()) {
+					collectSourceFiles(full, out);
+				} else if (
+					(entry.name.endsWith('.ts') || entry.name.endsWith('.svelte')) &&
+					!/\.(test|spec)\.(?:ts|svelte)$/.test(entry.name)
+				) {
+					out.push(full);
+				}
+			}
+			return out;
+		};
+
+		for (const file of collectSourceFiles(path.resolve('src/lib'))) {
+			const content = fs.readFileSync(file, 'utf-8');
+			let match: RegExpExecArray | null;
+			while ((match = bareDynamicImportRegex.exec(content)) !== null) {
+				const specifier = match[1];
+				const hitsPeer = optionalPeers.some(
+					(peer) =>
+						specifier === peer || specifier.startsWith(`${peer}/`) || specifier.startsWith(peer)
+				);
+				expect(
+					hitsPeer,
+					`Bare dynamic import('${specifier}') in ${path.relative(process.cwd(), file)} would cause Vite/Rolldown __vite-optional-peer-dep stub errors; use importOptionalPeer() instead.`
+				).toBe(false);
+			}
+		}
+
+		const adminHookSrc = fs.readFileSync(path.resolve('src/lib/admin/hook.ts'), 'utf-8');
+		expect(adminHookSrc).not.toMatch(/from\s+['"]\.\.\/server\/(?:email|storage)/);
 	});
 });

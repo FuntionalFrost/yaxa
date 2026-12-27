@@ -69,7 +69,7 @@
 <div data-slot="root" role="list" class={cn(stepsVariants({ size, class: className }), ui?.root)}>
 	{#if items.length > 0}
 		{#each items as item, index (item.title + '-' + index)}
-			{@const isLast = index === items.length - 1}
+			{const isLast = $derived(index === items.length - 1)}
 			<div data-slot="item" role="listitem" class={cn('relative flex gap-4', ui?.item)}>
 				<!-- Vertical Connector Line -->
 				{#if !isLast}

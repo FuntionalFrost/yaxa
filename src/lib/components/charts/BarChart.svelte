@@ -119,7 +119,7 @@
 		{#if showGrid}
 			<g class="stroke-neutral-200/70 dark:stroke-neutral-800/70" stroke-dasharray="3 3">
 				{#each yTicks as tick, i (i)}
-					{@const y = getY(tick)}
+					{const y = $derived(getY(tick))}
 					<line x1={padding.left} y1={y} x2={width - padding.right} y2={y} />
 				{/each}
 			</g>
@@ -128,7 +128,7 @@
 		<!-- Y-Axis Labels -->
 		<g class="fill-neutral-400 text-[10px] select-none dark:fill-neutral-500">
 			{#each yTicks as tick, i (i)}
-				{@const y = getY(tick)}
+				{const y = $derived(getY(tick))}
 				<text x={padding.left - 8} y={y + 3} text-anchor="end">
 					{yAxisFormat(tick)}
 				</text>
@@ -139,7 +139,7 @@
 		<g class="fill-neutral-400 text-[10px] select-none dark:fill-neutral-500">
 			{#each data as d, i (i)}
 				{#if data.length <= 8 || i % Math.ceil(data.length / 6) === 0 || i === data.length - 1}
-					{@const x = padding.left + i * groupWidth + groupWidth / 2}
+					{const x = $derived(padding.left + i * groupWidth + groupWidth / 2)}
 					<text {x} y={height - 8} text-anchor="middle">
 						{xAxisFormat(d.label)}
 					</text>
@@ -149,11 +149,13 @@
 
 		<!-- Bar Groups -->
 		{#each data as d, dIdx (dIdx)}
-			{@const groupX = padding.left + dIdx * groupWidth}
-			{@const paddingFactor = 0.25}
-			{@const availableWidth = groupWidth * (1 - paddingFactor)}
-			{@const barWidth = isStacked ? availableWidth : availableWidth / (series.length || 1)}
-			{@const startOffset = (groupWidth - availableWidth) / 2}
+			{const groupX = $derived(padding.left + dIdx * groupWidth)}
+			{const paddingFactor = $derived(0.25)}
+			{const availableWidth = $derived(groupWidth * (1 - paddingFactor))}
+			{const barWidth = $derived(
+				isStacked ? availableWidth : availableWidth / (series.length || 1)
+			)}
+			{const startOffset = $derived((groupWidth - availableWidth) / 2)}
 
 			<!-- svelte-ignore a11y_click_events_have_key_events -->
 			<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -180,11 +182,11 @@
 				{#if isStacked}
 					<!-- Stacked Bars -->
 					{#each series as s, sIdx (`${s.key}-${sIdx}`)}
-						{@const val = Number(d[s.key] ?? 0)}
-						{@const offsetVal = getStackedOffset(d, sIdx)}
-						{@const barHeight = (val / (yMax || 1)) * innerHeight}
-						{@const y = getY(offsetVal + val)}
-						{@const color = s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length]}
+						{const val = $derived(Number(d[s.key] ?? 0))}
+						{const offsetVal = $derived(getStackedOffset(d, sIdx))}
+						{const barHeight = $derived((val / (yMax || 1)) * innerHeight)}
+						{const y = $derived(getY(offsetVal + val))}
+						{const color = $derived(s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length])}
 						<rect
 							x={groupX + startOffset}
 							{y}
@@ -200,11 +202,11 @@
 				{:else}
 					<!-- Grouped / Side-by-Side Bars -->
 					{#each series as s, sIdx (`${s.key}-${sIdx}`)}
-						{@const val = Number(d[s.key] ?? 0)}
-						{@const barHeight = (val / (yMax || 1)) * innerHeight}
-						{@const y = padding.top + innerHeight - barHeight}
-						{@const x = groupX + startOffset + sIdx * barWidth}
-						{@const color = s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length]}
+						{const val = $derived(Number(d[s.key] ?? 0))}
+						{const barHeight = $derived((val / (yMax || 1)) * innerHeight)}
+						{const y = $derived(padding.top + innerHeight - barHeight)}
+						{const x = $derived(groupX + startOffset + sIdx * barWidth)}
+						{const color = $derived(s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length])}
 						<rect
 							{x}
 							{y}
@@ -224,8 +226,8 @@
 
 	<!-- Hover Tooltip -->
 	{#if hoveredIdx !== null && showTooltip && data[hoveredIdx]}
-		{@const activeItem = data[hoveredIdx]}
-		{@const activeX = padding.left + hoveredIdx * groupWidth + groupWidth / 2}
+		{const activeItem = $derived(data[hoveredIdx])}
+		{const activeX = $derived(padding.left + hoveredIdx * groupWidth + groupWidth / 2)}
 		<div
 			data-slot="tooltip"
 			class={cn(
@@ -239,8 +241,8 @@
 				{xAxisFormat(activeItem.label)}
 			</div>
 			{#each series as s, sIdx (`${s.key}-${sIdx}`)}
-				{@const val = Number(activeItem[s.key] ?? 0)}
-				{@const color = s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length]}
+				{const val = $derived(Number(activeItem[s.key] ?? 0))}
+				{const color = $derived(s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length])}
 				<div class="flex items-center justify-between gap-3 text-[11px]">
 					<div class="flex items-center gap-1.5">
 						<span class="h-2 w-2 rounded-full" style="background-color: {color}"></span>
@@ -266,7 +268,7 @@
 			)}
 		>
 			{#each series as s, sIdx (`${s.key}-${sIdx}`)}
-				{@const color = s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length]}
+				{const color = $derived(s.color || DEFAULT_COLORS[sIdx % DEFAULT_COLORS.length])}
 				<div class="flex items-center gap-1.5">
 					<span class="h-2.5 w-2.5 rounded-full" style="background-color: {color}"></span>
 					<span>{s.label || s.key}</span>

@@ -77,8 +77,8 @@
 
 <div data-slot="root" class={cn(stepperVariants({ orientation, class: className }), ui?.root)}>
 	{#each steps as step, index (step.id ?? index)}
-		{@const status = getStatus(index, step)}
-		{@const isLast = index === steps.length - 1}
+		{const status = $derived(getStatus(index, step))}
+		{const isLast = $derived(index === steps.length - 1)}
 
 		<div
 			data-slot="step"

@@ -40,6 +40,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import Icon from '../elements/Icon.svelte';
 	import Card from '../layout/Card.svelte';
 	import Badge from '../elements/Badge.svelte';
@@ -113,7 +114,7 @@
 			<div
 				data-slot="item"
 				in:staggerFly={{ index: idx, y: 20, duration: 300 }}
-				use:springTilt={{ disabled: !interactive, max: 6, scale: 1.01 }}
+				{@attach fromAction(springTilt, () => ({ disabled: !interactive, max: 6, scale: 1.01 }))}
 				class={cn('h-full', ui?.item)}
 			>
 				<Card

@@ -133,7 +133,7 @@
 			)}
 		>
 			{#if showTooltip && hoveredIdx !== null && segments[hoveredIdx]}
-				{@const active = segments[hoveredIdx]}
+				{const active = $derived(segments[hoveredIdx])}
 				<span class="text-xs text-neutral-500 dark:text-neutral-400">
 					{active.item.label}
 				</span>

@@ -107,9 +107,9 @@
 		)}
 	>
 		{#each nodes as node (node.id)}
-			{@const hasChildren = Boolean(node.children && node.children.length > 0)}
-			{@const expanded = isExpanded(node.id)}
-			{@const selected = isSelected(node.id)}
+			{const hasChildren = $derived(Boolean(node.children && node.children.length > 0))}
+			{const expanded = $derived(isExpanded(node.id))}
+			{const selected = $derived(isSelected(node.id))}
 
 			<li
 				data-slot="item"

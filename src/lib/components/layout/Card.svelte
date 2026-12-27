@@ -87,8 +87,9 @@
 	{/if}
 
 	{#if children}
-		{@const paddingClass =
-			padding === 'none' ? '' : padding === 'sm' ? 'p-4' : padding === 'lg' ? 'p-8' : 'p-6'}
+		{const paddingClass = $derived(
+			padding === 'none' ? '' : padding === 'sm' ? 'p-4' : padding === 'lg' ? 'p-8' : 'p-6'
+		)}
 		<div data-slot="body" class={cn(paddingClass, bodyClass, ui?.body)}>
 			{@render children()}
 		</div>

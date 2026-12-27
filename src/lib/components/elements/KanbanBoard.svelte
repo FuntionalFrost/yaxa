@@ -200,7 +200,7 @@
 	{...restProps}
 >
 	{#each columns as col, colIdx (col.id)}
-		{@const isOverLimit = Boolean(col.limit && col.items.length > col.limit)}
+		{const isOverLimit = $derived(Boolean(col.limit && col.items.length > col.limit))}
 		<div
 			data-slot="column"
 			data-column-id={col.id}

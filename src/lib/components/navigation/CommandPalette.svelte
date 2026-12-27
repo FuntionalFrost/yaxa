@@ -33,6 +33,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { browser } from '$app/env';
 	import Icon from '../elements/Icon.svelte';
 	import Kbd from '../elements/Kbd.svelte';
@@ -167,7 +168,7 @@
 						'h-12 w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-white',
 						ui?.input
 					)}
-					use:focusOnMount
+					{@attach fromAction(focusOnMount)}
 				/>
 				<Kbd value="esc" size="xs" />
 			</div>
@@ -191,7 +192,7 @@
 								{groupName}
 							</div>
 							{#each groupList as item (item.id)}
-								{@const isHighlighted = filteredItems.indexOf(item) === selectedIndex}
+								{const isHighlighted = $derived(filteredItems.indexOf(item) === selectedIndex)}
 								<button
 									type="button"
 									data-slot="item"

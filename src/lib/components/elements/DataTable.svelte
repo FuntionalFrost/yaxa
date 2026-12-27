@@ -373,8 +373,8 @@
 								Toggle Columns
 							</div>
 							{#each columns as col, i (`${String(col.key)}-${i}`)}
-								{@const colKey = String(col.key)}
-								{@const isVisible = !hiddenKeys.includes(colKey)}
+								{const colKey = $derived(String(col.key))}
+								{const isVisible = $derived(!hiddenKeys.includes(colKey))}
 								<label
 									class="flex cursor-pointer items-center gap-2 rounded px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800"
 								>
@@ -460,11 +460,13 @@
 							</th>
 						{/if}
 						{#each visibleColumns as column, i (`${String(column.key)}-${i}`)}
-							{@const colKey = String(column.key)}
-							{@const isSorted = sortKey === colKey}
-							{@const widthStyle = effectiveWidths[colKey]
-								? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
-								: ''}
+							{const colKey = $derived(String(column.key))}
+							{const isSorted = $derived(sortKey === colKey)}
+							{const widthStyle = $derived(
+								effectiveWidths[colKey]
+									? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
+									: ''
+							)}
 							<th
 								data-slot="th"
 								class={cn(
@@ -556,7 +558,7 @@
 						</tr>
 					{:else}
 						{#each paginatedData as item, idx (idx)}
-							{@const isSelected = selected.includes(item)}
+							{const isSelected = $derived(selected.includes(item))}
 							<tr
 								data-slot="tr"
 								class={cn(
@@ -575,10 +577,12 @@
 									</td>
 								{/if}
 								{#each visibleColumns as column, i (`${String(column.key)}-${i}`)}
-									{@const colKey = String(column.key)}
-									{@const widthStyle = effectiveWidths[colKey]
-										? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
-										: ''}
+									{const colKey = $derived(String(column.key))}
+									{const widthStyle = $derived(
+										effectiveWidths[colKey]
+											? `width: ${effectiveWidths[colKey]}px; min-width: ${effectiveWidths[colKey]}px;`
+											: ''
+									)}
 									<td
 										data-slot="td"
 										class={cn('px-4 py-3.5', getPinClass(column.pinned), column.class, ui?.td)}

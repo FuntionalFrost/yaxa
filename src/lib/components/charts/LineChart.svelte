@@ -232,7 +232,7 @@
 		{#if showGrid}
 			<g class="stroke-neutral-200/70 dark:stroke-neutral-800/70" stroke-dasharray="3 3">
 				{#each yTicks as tick, i (i)}
-					{@const y = getY(tick)}
+					{const y = $derived(getY(tick))}
 					<line x1={padding.left} y1={y} x2={width - padding.right} y2={y} />
 				{/each}
 			</g>
@@ -241,7 +241,7 @@
 		<!-- Y-Axis Labels -->
 		<g class="fill-neutral-400 text-[10px] select-none dark:fill-neutral-500">
 			{#each yTicks as tick, i (i)}
-				{@const y = getY(tick)}
+				{const y = $derived(getY(tick))}
 				<text x={padding.left - 8} y={y + 3} text-anchor="end">
 					{yAxisFormat(tick)}
 				</text>
@@ -252,7 +252,7 @@
 		<g class="fill-neutral-400 text-[10px] select-none dark:fill-neutral-500">
 			{#each data as d, i (i)}
 				{#if data.length <= 8 || i % Math.ceil(data.length / 6) === 0 || i === data.length - 1}
-					{@const x = getX(i)}
+					{const x = $derived(getX(i))}
 					<text {x} y={height - 8} text-anchor="middle">
 						{xAxisFormat(d.label)}
 					</text>
@@ -299,7 +299,7 @@
 
 		<!-- Active Hover Crosshair Line -->
 		{#if hoveredIdx !== null && showTooltip}
-			{@const hX = getX(hoveredIdx)}
+			{const hX = $derived(getX(hoveredIdx))}
 			<line
 				x1={hX}
 				y1={padding.top}
@@ -310,7 +310,7 @@
 				stroke-dasharray="2 2"
 			/>
 			{#each seriesPaths as sp, idx (`${sp.series.key}-${idx}`)}
-				{@const pt = sp.points[hoveredIdx]}
+				{const pt = $derived(sp.points[hoveredIdx])}
 				{#if pt}
 					<circle cx={pt.x} cy={pt.y} r="5" fill={sp.color} stroke="white" stroke-width="2" />
 				{/if}
@@ -320,7 +320,7 @@
 
 	<!-- Floating Tooltip Box -->
 	{#if hoveredIdx !== null && showTooltip && data[hoveredIdx]}
-		{@const activeItem = data[hoveredIdx]}
+		{const activeItem = $derived(data[hoveredIdx])}
 		<div
 			data-slot="tooltip"
 			class={cn(
@@ -334,7 +334,7 @@
 				{xAxisFormat(activeItem.label)}
 			</div>
 			{#each seriesPaths as sp, idx (`${sp.series.key}-${idx}`)}
-				{@const val = Number(activeItem[sp.series.key] ?? 0)}
+				{const val = $derived(Number(activeItem[sp.series.key] ?? 0))}
 				<div class="flex items-center justify-between gap-3 text-[11px]">
 					<div class="flex items-center gap-1.5">
 						<span class="h-2 w-2 rounded-full" style="background-color: {sp.color}"></span>

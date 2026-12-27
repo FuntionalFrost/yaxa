@@ -1,8 +1,15 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { DrizzleAdminService } from './handler.js';
-import { sendMagicLinkEmail, sendWelcomeEmail } from '../server/email/index.js';
-import { createPresignedUploadUrl } from '../server/storage/index.js';
 import type { YaxaAdminHookOptions } from './types.js';
+
+async function loadInternalModule<T>(relJsPath: string): Promise<T> {
+	try {
+		return (await import(/* @vite-ignore */ new URL(relJsPath, import.meta.url).href)) as T;
+	} catch {
+		const tsPath = relJsPath.replace(/\.js$/, '.ts');
+		return (await import(/* @vite-ignore */ new URL(tsPath, import.meta.url).href)) as T;
+	}
+}
 
 /**
  * Creates a SvelteKit Handle hook for zero-file route interception and automatic Drizzle admin dashboard.
@@ -101,6 +108,9 @@ export function createYaxaAdminHook(options: YaxaAdminHookOptions): Handle {
 			// 6. API: Test Email Sandbox
 			if (pathname === `${apiPrefix}/test-email` && event.request.method === 'POST') {
 				try {
+					const { sendWelcomeEmail, sendMagicLinkEmail } = await loadInternalModule<
+						typeof import('../server/email/index.js')
+					>('../server/email/index.js');
 					const body = await event.request.json();
 					const { to, template } = body;
 					if (template === 'welcome') {
@@ -130,6 +140,9 @@ export function createYaxaAdminHook(options: YaxaAdminHookOptions): Handle {
 			// 7. API: Test Upload Sandbox
 			if (pathname === `${apiPrefix}/test-upload` && event.request.method === 'POST') {
 				try {
+					const { createPresignedUploadUrl } = await loadInternalModule<
+						typeof import('../server/storage/index.js')
+					>('../server/storage/index.js');
 					const body = await event.request.json();
 					const res = await createPresignedUploadUrl({
 						filename: body.filename || 'sandbox-upload.dat',

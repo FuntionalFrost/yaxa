@@ -7,6 +7,7 @@ import type {
 	WorkerHandler
 } from './types.js';
 import { memoryJobStore, resolveJobTable } from './queue.js';
+import { importOptionalPeer } from '../../utils/optional-peer.js';
 
 function parseJobPayload(raw: unknown): unknown {
 	if (typeof raw !== 'string') return raw;
@@ -104,7 +105,9 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 		if (options.db) {
 			const db = options.db as any;
 			const table = await resolveJobTable(db, options.driver);
-			const { and, asc, desc, eq, lte, or } = await import('drizzle-orm');
+			const { and, asc, desc, eq, lte, or } = await importOptionalPeer<
+				typeof import('drizzle-orm')
+			>('drizzle-orm', 'database-backed job runner');
 
 			const candidates: Record<string, any>[] = await db
 				.select()
@@ -212,7 +215,10 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
 		if (options.db) {
 			const db = options.db as any;
 			const table = await resolveJobTable(db, options.driver);
-			const { eq } = await import('drizzle-orm');
+			const { eq } = await importOptionalPeer<typeof import('drizzle-orm')>(
+				'drizzle-orm',
+				'database-backed job runner'
+			);
 			await db.update(table).set(fields).where(eq(table.id, job.id));
 		}
 	};

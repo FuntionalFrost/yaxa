@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import DocHeader from '../_components/DocHeader.svelte';
 	import DocSandbox from '../_components/DocSandbox.svelte';
 	import DocPropsTable from '../_components/DocPropsTable.svelte';
@@ -26,8 +27,66 @@
 	} from '#lib/components/navigation/Breadcrumb.svelte';
 	import Pagination from '#lib/components/navigation/Pagination.svelte';
 	import Tabs from '#lib/components/navigation/Tabs.svelte';
+	import NavigationMenu, {
+		type NavigationMenuItem
+	} from '#lib/components/navigation/NavigationMenu.svelte';
 	import { useLocale, useRtl } from '#lib/composables/useLocale.svelte.js';
 	import { useInfiniteScroll } from '#lib/composables/useInfiniteScroll.svelte.js';
+
+	const navMenuItems: NavigationMenuItem[] = [
+		{
+			id: 'components',
+			label: 'Components',
+			icon: 'layers',
+			children: [
+				{
+					label: 'Buttons & Elements',
+					href: '/docs/comp-buttons',
+					description: 'Buttons, badges, avatars, and core visual primitives.',
+					icon: 'sparkles'
+				},
+				{
+					label: 'Forms & Inputs',
+					href: '/docs/comp-forms',
+					description: 'Accessible inputs, selects, date pickers, and tag inputs.',
+					icon: 'sliders-horizontal',
+					badge: 'Updated'
+				},
+				{
+					label: 'Overlays & Navigation',
+					href: '/docs/comp-overlays',
+					description: 'Modals, drawers, context menus, and mega-menus.',
+					icon: 'panel-top'
+				}
+			]
+		},
+		{
+			id: 'themes',
+			label: 'Themes',
+			href: '/theme',
+			icon: 'palette'
+		},
+		{
+			id: 'docs',
+			label: 'Docs',
+			href: '/docs/intro',
+			icon: 'book-open'
+		}
+	];
+
+	const navMenuCode = `<NavigationMenu
+  ariaLabel="Component demo navigation"
+  items={[
+    {
+      label: 'Components',
+      children: [
+        { label: 'Buttons & Elements', href: '/docs/comp-buttons', description: 'Core primitives.' },
+        { label: 'Forms & Inputs', href: '/docs/comp-forms', description: 'Accessible form controls.' }
+      ]
+    },
+    { label: 'Themes', href: '/theme' }
+  ]}
+/>`;
 
 	let modalOpen = $state(false);
 	let slideoverOpen = $state(false);
@@ -593,7 +652,7 @@
 			</p>
 
 			<div
-				use:infiniteScroll
+				{@attach fromAction(infiniteScroll, () => undefined)}
 				class="h-48 space-y-2 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900/50"
 			>
 				{#each feedItems as item, i (`${i}-${item}`)}
@@ -830,6 +889,12 @@
 			</ActionBar>
 		</div>
 	</div>
+
+	<DocSandbox title="Mega-Menu Navigation (<NavigationMenu />)" code={navMenuCode}>
+		<div class="flex min-h-[12rem] w-full items-start justify-center overflow-visible pt-2">
+			<NavigationMenu items={navMenuItems} ariaLabel="Component demo navigation" />
+		</div>
+	</DocSandbox>
 
 	<DocPropsTable
 		title="Overlay, Banner, Tour & ActionBar Props Reference"

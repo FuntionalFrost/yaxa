@@ -384,7 +384,7 @@
 				{:else}
 					<div class="space-y-1">
 						{#each filteredResults as item, index (item.href)}
-							{@const isSelected = index === selectedIndex}
+							{const isSelected = $derived(index === selectedIndex)}
 							<button
 								type="button"
 								onclick={() => navigateTo(item.href)}
