@@ -5,6 +5,14 @@ All notable changes to `yaxa-svelte` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.19.0] - 2026-12-31
+
+### Added
+
+- **Expanded `<CodeBlock>` Syntax Highlighting**: Added zero-dependency highlighting for PowerShell (`powershell`, `pwsh`, `ps1`), `markup` (HTML/XML/SVG alias), C23 & C++23 (`c`, `c23`, `h`, `cpp`, `c++`, `cxx`, `cc`, `hpp`, `hxx`, `hh`, `cpp23`), Java 21/25 (`java`), C# 12/13 (`csharp`, `cs`, `c#`, `dotnet`), Kotlin 2.x (`kotlin`, `kt`, `kts`), Mermaid (`mermaid`, `mmd`), Jinja/Jinja2 (`jinja`, `jinja2`, `j2`), Obsidian `.canvas` (JSON alias), JSDoc/Javadoc/KDoc (`/** ... */` `@tag` + `{Type}`), TypeScript 7.1 (`import source`), Python 3.14/3.15 (`lazy import`/`lazy from`, `t"..."` t-strings, `Template`/`Interpolation`), and Svelte 5 `{@attach}`.
+- **Expanded `<CodeGroup>` Language Inference**: Auto-detects `.ps1`/`.psm1`/`.psd1`, `.c`/`.h`, `.cpp`/`.cc`/`.cxx`/`.hpp`/`.hxx`, `.rs`, `.go`, `.java`, `.cs`, `.kt`/`.kts`, `.mmd`/`.mermaid`, `.j2`/`.jinja`/`.jinja2`, `.canvas`, `.toml`, and `.html`/`.xml`/`.svg`.
+- **Enhanced `<Markdown>` Rendering**: Added XSS-safe `![alt](src)` image rendering (`https://`, `http://`, `/`, `./`, `../` allowlist), `__bold__` and `_italic_` underscore emphasis (preserving `snake_case` identifiers), and `~~~` tilde-fenced code blocks.
+
 ## [2.18.1] - 2026-12-27
 
 ### Fixed
