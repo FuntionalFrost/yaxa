@@ -57,22 +57,55 @@
 		const isTs = ['typescript', 'ts', 'tsx'].includes(lang);
 		const isJs = ['javascript', 'js', 'jsx', 'mjs', 'cjs'].includes(lang);
 		const isSvelte = ['svelte', 'svelte5', 'sv'].includes(lang);
-		const isHtml = ['html', 'xml', 'svg'].includes(lang);
+		const isHtml = ['html', 'xml', 'svg', 'markup'].includes(lang);
 		const isPython = ['python', 'py'].includes(lang);
 		const isRust = ['rust', 'rs'].includes(lang);
 		const isGo = ['go', 'golang'].includes(lang);
 		const isSql = ['sql', 'pgsql', 'postgres', 'postgresql', 'mysql', 'sqlite'].includes(lang);
 		const isGraphQL = ['graphql', 'gql'].includes(lang);
 		const isBash = ['bash', 'sh', 'zsh', 'shell'].includes(lang);
-		const isJson = ['json', 'jsonc', 'json5'].includes(lang);
+		const isPowerShell = ['powershell', 'pwsh', 'ps1'].includes(lang);
+		const isC = ['c', 'c23', 'h'].includes(lang);
+		const isCpp = ['cpp', 'c++', 'cxx', 'cc', 'hpp', 'hxx', 'hh', 'cpp23'].includes(lang);
+		const isCLike = isC || isCpp;
+		const isJava = lang === 'java';
+		const isCSharp = ['csharp', 'cs', 'c#', 'dotnet'].includes(lang);
+		const isKotlin = ['kotlin', 'kt', 'kts'].includes(lang);
+		const isMermaid = ['mermaid', 'mmd'].includes(lang);
+		const isJinja = ['jinja', 'jinja2', 'j2'].includes(lang);
+		const isJson = ['json', 'jsonc', 'json5', 'canvas'].includes(lang);
 		const isCss = ['css', 'scss', 'postcss', 'tailwind', 'tailwindcss'].includes(lang);
 		const isYaml = ['yaml', 'yml'].includes(lang);
 		const isToml = ['toml', 'cargo'].includes(lang);
 
 		let multilineState:
 			| null
-			| { type: 'comment'; delimiter: '/*' | '<!--' }
+			| { type: 'comment'; delimiter: '/*' | '/**' | '<!--' | '<#' | '{#' }
 			| { type: 'string'; delimiter: '"""' | "'''" | '`' } = null;
+
+		const tokenizeJsDocSegment = (segment: string): Token[] => {
+			const out: Token[] = [];
+			const tagRegex = /(@[a-zA-Z][\w-]*)(\s+)(\{[^}]+\})|(@[a-zA-Z][\w-]*)/g;
+			let lastIndex = 0;
+			let match: RegExpExecArray | null;
+			while ((match = tagRegex.exec(segment)) !== null) {
+				if (match.index > lastIndex) {
+					out.push({ text: segment.slice(lastIndex, match.index), type: 'comment' });
+				}
+				if (match[1]) {
+					out.push({ text: match[1], type: 'decorator' });
+					out.push({ text: match[2], type: 'comment' });
+					out.push({ text: match[3], type: 'macro' });
+				} else if (match[4]) {
+					out.push({ text: match[4], type: 'decorator' });
+				}
+				lastIndex = tagRegex.lastIndex;
+			}
+			if (lastIndex < segment.length) {
+				out.push({ text: segment.slice(lastIndex), type: 'comment' });
+			}
+			return out;
+		};
 
 		return lines.map((line) => {
 			if (!line) {
@@ -88,15 +121,30 @@
 			// Handle multi-line comment or string continuation from previous line
 			if (multilineState !== null) {
 				if (multilineState.type === 'comment') {
-					const closeDelim = multilineState.delimiter === '/*' ? '*/' : '-->';
+					const isJsDoc = multilineState.delimiter === '/**';
+					const closeDelim =
+						multilineState.delimiter === '/*' || isJsDoc
+							? '*/'
+							: multilineState.delimiter === '<!--'
+								? '-->'
+								: multilineState.delimiter === '<#'
+									? '#>'
+									: '#}';
 					const closeIdx = remaining.indexOf(closeDelim);
 					if (closeIdx !== -1) {
 						const endIdx = closeIdx + closeDelim.length;
-						tokens.push({ text: remaining.slice(0, endIdx), type: 'comment' });
+						const seg = remaining.slice(0, endIdx);
+						tokens.push(
+							...(isJsDoc ? tokenizeJsDocSegment(seg) : [{ text: seg, type: 'comment' as const }])
+						);
 						remaining = remaining.slice(endIdx);
 						multilineState = null;
 					} else {
-						tokens.push({ text: remaining, type: 'comment' });
+						tokens.push(
+							...(isJsDoc
+								? tokenizeJsDocSegment(remaining)
+								: [{ text: remaining, type: 'comment' as const }])
+						);
 						return tokens;
 					}
 				} else if (multilineState.type === 'string') {
@@ -166,17 +214,28 @@
 			}
 
 			while (remaining.length > 0) {
-				// 1. Comments
+				// 1. Comments (including JSDoc /** ... */)
 				if (!isLatex && remaining.startsWith('/*')) {
-					const closeIdx = remaining.indexOf('*/', 2);
+					const isJsDoc =
+						(isJs || isTs || isSvelte || isVue || isJava || isKotlin) &&
+						remaining.startsWith('/**') &&
+						!remaining.startsWith('/***');
+					const closeIdx = remaining.indexOf('*/', isJsDoc ? 3 : 2);
 					if (closeIdx !== -1) {
 						const endIdx = closeIdx + 2;
-						tokens.push({ text: remaining.slice(0, endIdx), type: 'comment' });
+						const seg = remaining.slice(0, endIdx);
+						tokens.push(
+							...(isJsDoc ? tokenizeJsDocSegment(seg) : [{ text: seg, type: 'comment' as const }])
+						);
 						remaining = remaining.slice(endIdx);
 						continue;
 					} else {
-						tokens.push({ text: remaining, type: 'comment' });
-						multilineState = { type: 'comment', delimiter: '/*' };
+						tokens.push(
+							...(isJsDoc
+								? tokenizeJsDocSegment(remaining)
+								: [{ text: remaining, type: 'comment' as const }])
+						);
+						multilineState = { type: 'comment', delimiter: isJsDoc ? '/**' : '/*' };
 						break;
 					}
 				}
@@ -195,10 +254,45 @@
 					}
 				}
 
+				if (isPowerShell && remaining.startsWith('<#')) {
+					const closeIdx = remaining.indexOf('#>', 2);
+					if (closeIdx !== -1) {
+						const endIdx = closeIdx + 2;
+						tokens.push({ text: remaining.slice(0, endIdx), type: 'comment' });
+						remaining = remaining.slice(endIdx);
+						continue;
+					} else {
+						tokens.push({ text: remaining, type: 'comment' });
+						multilineState = { type: 'comment', delimiter: '<#' };
+						break;
+					}
+				}
+
+				if (isJinja && remaining.startsWith('{#')) {
+					const closeIdx = remaining.indexOf('#}', 2);
+					if (closeIdx !== -1) {
+						const endIdx = closeIdx + 2;
+						tokens.push({ text: remaining.slice(0, endIdx), type: 'comment' });
+						remaining = remaining.slice(endIdx);
+						continue;
+					} else {
+						tokens.push({ text: remaining, type: 'comment' });
+						multilineState = { type: 'comment', delimiter: '{#' };
+						break;
+					}
+				}
+
 				if (
-					(!isLatex && remaining.startsWith('//')) ||
-					((isPython || isBash || lang === 'env' || isYaml || isToml || isGraphQL) &&
+					(!isLatex && !isPowerShell && !isMermaid && remaining.startsWith('//')) ||
+					((isPython ||
+						isBash ||
+						isPowerShell ||
+						lang === 'env' ||
+						isYaml ||
+						isToml ||
+						isGraphQL) &&
 						remaining.startsWith('#')) ||
+					(isMermaid && remaining.startsWith('%%')) ||
 					(isLatex && remaining.startsWith('%')) ||
 					(isSql && remaining.startsWith('--'))
 				) {
@@ -206,8 +300,11 @@
 					break;
 				}
 
-				// 2. Python & TOML Triple-Quoted Strings (Docstrings / Multiline)
-				if ((isPython || isToml) && (remaining.startsWith('"""') || remaining.startsWith("'''"))) {
+				// 2. Python, TOML, Java, Kotlin & C# Triple-Quoted Strings (Docstrings / Text Blocks / Multiline)
+				if (
+					(isPython || isToml || isJava || isKotlin || isCSharp) &&
+					(remaining.startsWith('"""') || ((isPython || isToml) && remaining.startsWith("'''")))
+				) {
 					const delim = remaining.startsWith('"""') ? '"""' : "'''";
 					const closeIdx = remaining.indexOf(delim, 3);
 					if (closeIdx !== -1) {
@@ -428,7 +525,7 @@
 					}
 				}
 
-				// 8. Python Decorators (@decorator)
+				// 8. Python Decorators (@decorator) & 3.14/3.15 Prefixed Strings / Lazy Imports
 				if (isPython) {
 					const decMatch = remaining.match(/^(@\w+)/);
 					if (decMatch) {
@@ -436,12 +533,26 @@
 						remaining = remaining.slice(decMatch[0].length);
 						continue;
 					}
+					const pyLazyMatch = remaining.match(/^lazy(?=\s+(?:import|from)\b)/);
+					if (pyLazyMatch) {
+						tokens.push({ text: pyLazyMatch[0], type: 'keyword' });
+						remaining = remaining.slice(pyLazyMatch[0].length);
+						continue;
+					}
+					const pyPrefixedStrMatch = remaining.match(
+						/^([fFrRbBuUtT]{1,2}(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))/
+					);
+					if (pyPrefixedStrMatch) {
+						tokens.push({ text: pyPrefixedStrMatch[0], type: 'string' });
+						remaining = remaining.slice(pyPrefixedStrMatch[0].length);
+						continue;
+					}
 				}
 
-				// 9. Python Built-in Types & Modern Typing Constructs (Python 3.0 to 3.13+)
+				// 9. Python Built-in Types & Modern Typing Constructs (Python 3.0 to 3.15+)
 				if (isPython) {
 					const pyTypeMatch = remaining.match(
-						/^(str|int|float|bool|dict|list|tuple|set|bytes|Any|Optional|Union|Callable|Literal|TypeIs|TypeGuard|Self)\b/
+						/^(str|int|float|bool|dict|list|tuple|set|bytes|Any|Optional|Union|Callable|Literal|TypeIs|TypeGuard|Self|Template|Interpolation)\b/
 					);
 					if (pyTypeMatch) {
 						tokens.push({ text: pyTypeMatch[0], type: 'macro' });
@@ -450,8 +561,16 @@
 					}
 				}
 
-				// 10. TypeScript / JavaScript Primitive Types & Type Operators (TS 5.x / TS 6 & ES2026)
+				// 10. TypeScript / JavaScript Primitive Types & Type Operators (TS 5.x / TS 7.1 & ES2026)
 				if (isTs || isJs) {
+					const importPhaseMatch = remaining.match(/^(import)(\s+)(source|defer)\b/);
+					if (importPhaseMatch) {
+						tokens.push({ text: importPhaseMatch[1], type: 'keyword' });
+						tokens.push({ text: importPhaseMatch[2], type: 'plain' });
+						tokens.push({ text: importPhaseMatch[3], type: 'keyword' });
+						remaining = remaining.slice(importPhaseMatch[0].length);
+						continue;
+					}
 					const tsTypeMatch = remaining.match(
 						/^(string|number|boolean|unknown|never|any|void|readonly|satisfies|keyof|infer|Promise|Record|Array|Partial|Omit|Pick|Awaited|ReturnType|Parameters|ConstructorParameters|InstanceType|Extract|Exclude|NonNullable|Uppercase|Lowercase|Capitalize|Uncapitalize|Disposable|AsyncDisposable|BigInt|Symbol)\b/
 					);
@@ -598,6 +717,244 @@
 					}
 				}
 
+				// 11b. PowerShell Variables, Type Accelerators, Cmdlets, Parameters & Operators
+				if (isPowerShell) {
+					const psLiteralMatch = remaining.match(/^(\$true|\$false|\$null)\b/i);
+					if (psLiteralMatch) {
+						tokens.push({ text: psLiteralMatch[0], type: 'keyword' });
+						remaining = remaining.slice(psLiteralMatch[0].length);
+						continue;
+					}
+					const psVarMatch = remaining.match(/^(\$\{?[\w:?*!@#$-]+\}?)/);
+					if (psVarMatch) {
+						tokens.push({ text: psVarMatch[0], type: 'macro' });
+						remaining = remaining.slice(psVarMatch[0].length);
+						continue;
+					}
+					const psTypeMatch = remaining.match(/^(\[[A-Za-z_][\w.]*(?:\[\])?\])/);
+					if (psTypeMatch) {
+						tokens.push({ text: psTypeMatch[0], type: 'macro' });
+						remaining = remaining.slice(psTypeMatch[0].length);
+						continue;
+					}
+					const psOpMatch = remaining.match(
+						/^(-(eq|ne|gt|ge|lt|le|like|notlike|match|notmatch|contains|notcontains|in|notin|replace|split|join|and|or|not|xor|is|isnot|as|band|bor|bxor|shl|shr))\b/i
+					);
+					if (psOpMatch) {
+						tokens.push({ text: psOpMatch[0], type: 'keyword' });
+						remaining = remaining.slice(psOpMatch[0].length);
+						continue;
+					}
+					const psParamMatch = remaining.match(/^(-[A-Za-z][\w-]*)/);
+					if (psParamMatch) {
+						tokens.push({ text: psParamMatch[0], type: 'attr' });
+						remaining = remaining.slice(psParamMatch[0].length);
+						continue;
+					}
+					const psCmdletMatch = remaining.match(/^([A-Z][a-z]+-[A-Z][A-Za-z0-9]+)/);
+					if (psCmdletMatch) {
+						tokens.push({ text: psCmdletMatch[0], type: 'function' });
+						remaining = remaining.slice(psCmdletMatch[0].length);
+						continue;
+					}
+					const psKwMatch = remaining.match(
+						/^(param|begin|process|end|function|filter|workflow|foreach|elseif|switch|until|trap|exit|using|class|enum|return|if|else|for|while|do|try|catch|finally|throw|break|continue|in|data|dynamicparam)\b/i
+					);
+					if (psKwMatch) {
+						tokens.push({ text: psKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(psKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11c. C23 & C++23 Preprocessor Directives, Attributes, Types & Keywords
+				if (isCLike) {
+					const cIncludeMatch = remaining.match(/^(#(?:include|embed)\b)(\s*)(<[^>]+>)/);
+					if (cIncludeMatch) {
+						tokens.push({ text: cIncludeMatch[1], type: 'directive' });
+						if (cIncludeMatch[2]) tokens.push({ text: cIncludeMatch[2], type: 'plain' });
+						tokens.push({ text: cIncludeMatch[3], type: 'string' });
+						remaining = remaining.slice(cIncludeMatch[0].length);
+						continue;
+					}
+					const cPrepMatch = remaining.match(
+						/^(#(?:include|embed|define|undef|ifdef|ifndef|elifdef|elifndef|if|elif|else|endif|pragma|error|warning|line))\b/
+					);
+					if (cPrepMatch) {
+						tokens.push({ text: cPrepMatch[0], type: 'directive' });
+						remaining = remaining.slice(cPrepMatch[0].length);
+						continue;
+					}
+					const cAttrMatch = remaining.match(/^(\[\[[^\]]+\]\])/);
+					if (cAttrMatch) {
+						tokens.push({ text: cAttrMatch[0], type: 'decorator' });
+						remaining = remaining.slice(cAttrMatch[0].length);
+						continue;
+					}
+					const cTypeMatch = remaining.match(
+						/^(std|size_t|ssize_t|ptrdiff_t|u?int(?:8|16|32|64|ptr|max)_t|char(?:8|16|32)_t|wchar_t|nullptr_t|FILE|string|string_view|vector|span|mdspan|expected|optional|variant|unique_ptr|shared_ptr|weak_ptr|array|map|unordered_map|flat_map|flat_set|tuple|pair|generator|_BitInt|_Decimal(?:32|64|128))\b/
+					);
+					if (cTypeMatch) {
+						tokens.push({ text: cTypeMatch[0], type: 'macro' });
+						remaining = remaining.slice(cTypeMatch[0].length);
+						continue;
+					}
+					const cKwMatch = remaining.match(
+						/^(auto|break|case|char|const|constexpr|consteval|constinit|continue|default|do|double|else|enum|extern|false|float|for|goto|if|inline|int|long|nullptr|register|restrict|return|short|signed|sizeof|static|static_assert|struct|switch|thread_local|true|typedef|typeof|typeof_unqual|union|unsigned|void|volatile|while|alignas|alignof|bool|_Atomic|_Generic|_Noreturn|_Static_assert|_Thread_local|class|concept|co_await|co_return|co_yield|decltype|delete|explicit|export|friend|import|module|mutable|namespace|new|noexcept|operator|private|protected|public|requires|template|this|throw|try|catch|typeid|typename|using|virtual|override|final|const_cast|dynamic_cast|reinterpret_cast|static_cast)\b/
+					);
+					if (cKwMatch) {
+						tokens.push({ text: cKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(cKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11d. Mermaid Diagrams
+				if (isMermaid) {
+					const mermaidArrowMatch = remaining.match(
+						/^(<-->|-->|==>|-.->|---|===|-.-|-->>|--x|--\)|<<--|<--)/
+					);
+					if (mermaidArrowMatch) {
+						tokens.push({ text: mermaidArrowMatch[0], type: 'punctuation' });
+						remaining = remaining.slice(mermaidArrowMatch[0].length);
+						continue;
+					}
+					const mermaidLabelMatch = remaining.match(/^(\|[^|]+\|)/);
+					if (mermaidLabelMatch) {
+						tokens.push({ text: mermaidLabelMatch[0], type: 'string' });
+						remaining = remaining.slice(mermaidLabelMatch[0].length);
+						continue;
+					}
+					const mermaidKwMatch = remaining.match(
+						/^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|gitGraph|journey|mindmap|timeline|quadrantChart|requirementDiagram|xychart-beta|subgraph|end|participant|actor|activate|deactivate|note|over|loop|alt|else|opt|par|and|critical|break|rect|classDef|class|style|linkStyle|click|direction|state|section|title|TB|TD|BT|RL|LR)\b/
+					);
+					if (mermaidKwMatch) {
+						tokens.push({ text: mermaidKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(mermaidKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11e. Jinja / Jinja2 Templates
+				if (isJinja) {
+					const jinjaDelimMatch = remaining.match(/^(\{\{-?|-?\}\}|\{%-?|-?%\})/);
+					if (jinjaDelimMatch) {
+						tokens.push({ text: jinjaDelimMatch[0], type: 'directive' });
+						remaining = remaining.slice(jinjaDelimMatch[0].length);
+						continue;
+					}
+					const jinjaFilterMatch = remaining.match(/^(\|)(\s*)([a-zA-Z_]\w*)/);
+					if (jinjaFilterMatch) {
+						tokens.push({ text: jinjaFilterMatch[1], type: 'punctuation' });
+						if (jinjaFilterMatch[2]) tokens.push({ text: jinjaFilterMatch[2], type: 'plain' });
+						tokens.push({ text: jinjaFilterMatch[3], type: 'function' });
+						remaining = remaining.slice(jinjaFilterMatch[0].length);
+						continue;
+					}
+					const jinjaKwMatch = remaining.match(
+						/^(if|elif|else|endif|for|endfor|in|not|and|or|is|block|endblock|extends|include|import|from|as|macro|endmacro|call|endcall|filter|endfilter|set|endset|with|endwith|raw|endraw|autoescape|endautoescape|do|true|false|none|loop|super|self)\b/
+					);
+					if (jinjaKwMatch) {
+						tokens.push({ text: jinjaKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(jinjaKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11f. Java (21/25)
+				if (isJava) {
+					const javaAnnMatch = remaining.match(/^(@[A-Z]\w*)/);
+					if (javaAnnMatch) {
+						tokens.push({ text: javaAnnMatch[0], type: 'decorator' });
+						remaining = remaining.slice(javaAnnMatch[0].length);
+						continue;
+					}
+					const javaTypeMatch = remaining.match(
+						/^(String|Object|Integer|Long|Double|Float|Boolean|Character|Byte|Short|List|Map|Set|Optional|Stream|Record|CompletableFuture|BigDecimal|UUID|Instant|LocalDate|LocalDateTime|Throwable|Exception|RuntimeException)\b/
+					);
+					if (javaTypeMatch) {
+						tokens.push({ text: javaTypeMatch[0], type: 'macro' });
+						remaining = remaining.slice(javaTypeMatch[0].length);
+						continue;
+					}
+					const javaKwMatch = remaining.match(
+						/^(abstract|assert|boolean|break|byte|case|catch|char|class|const|continue|default|do|double|else|enum|extends|final|finally|float|for|goto|if|implements|import|instanceof|int|interface|long|native|new|non-sealed|package|permits|private|protected|public|record|return|sealed|short|static|strictfp|super|switch|synchronized|this|throw|throws|transient|try|var|void|volatile|while|yield|true|false|null)\b/
+					);
+					if (javaKwMatch) {
+						tokens.push({ text: javaKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(javaKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11g. C# (12/13)
+				if (isCSharp) {
+					const csPrepMatch = remaining.match(
+						/^(#(?:region|endregion|if|elif|else|endif|define|undef|nullable|pragma|warning|error))\b/
+					);
+					if (csPrepMatch) {
+						tokens.push({ text: csPrepMatch[0], type: 'directive' });
+						remaining = remaining.slice(csPrepMatch[0].length);
+						continue;
+					}
+					const csAttrMatch = remaining.match(/^(\[[A-Z][\w.]*(?:\([^)]*\))?\])/);
+					if (csAttrMatch) {
+						tokens.push({ text: csAttrMatch[0], type: 'decorator' });
+						remaining = remaining.slice(csAttrMatch[0].length);
+						continue;
+					}
+					const csStrMatch = remaining.match(/^((?:\$@|@\$|\$|@)"(?:[^"\\]|\\.|"")*")/);
+					if (csStrMatch) {
+						tokens.push({ text: csStrMatch[0], type: 'string' });
+						remaining = remaining.slice(csStrMatch[0].length);
+						continue;
+					}
+					const csTypeMatch = remaining.match(
+						/^(string|int|long|short|byte|sbyte|uint|ulong|ushort|float|double|decimal|bool|char|object|dynamic|nint|nuint|Task|ValueTask|List|Dictionary|IEnumerable|IQueryable|Span|ReadOnlySpan|Memory|Action|Func|Guid|DateTime|DateOnly|TimeOnly|CancellationToken|Exception)\b/
+					);
+					if (csTypeMatch) {
+						tokens.push({ text: csTypeMatch[0], type: 'macro' });
+						remaining = remaining.slice(csTypeMatch[0].length);
+						continue;
+					}
+					const csKwMatch = remaining.match(
+						/^(abstract|as|async|await|base|break|case|catch|checked|class|const|continue|default|delegate|do|else|enum|event|explicit|extern|false|field|file|finally|fixed|for|foreach|goto|if|implicit|in|init|interface|internal|is|lock|namespace|new|not|null|operator|or|out|override|params|partial|private|protected|public|readonly|record|ref|required|return|scoped|sealed|sizeof|stackalloc|static|struct|switch|this|throw|true|try|typeof|unchecked|unsafe|using|var|virtual|void|volatile|when|where|while|with|yield)\b/
+					);
+					if (csKwMatch) {
+						tokens.push({ text: csKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(csKwMatch[0].length);
+						continue;
+					}
+				}
+
+				// 11h. Kotlin (2.x)
+				if (isKotlin) {
+					const ktAnnMatch = remaining.match(
+						/^(@(?:(?:file|field|get|set|param|property|receiver|delegate):)?[A-Z]\w*)/
+					);
+					if (ktAnnMatch) {
+						tokens.push({ text: ktAnnMatch[0], type: 'decorator' });
+						remaining = remaining.slice(ktAnnMatch[0].length);
+						continue;
+					}
+					const ktTypeMatch = remaining.match(
+						/^(String|Int|Long|Short|Byte|UInt|ULong|Float|Double|Boolean|Char|Any|Unit|Nothing|List|MutableList|Map|MutableMap|Set|MutableSet|Array|Sequence|Flow|StateFlow|SharedFlow|Pair|Triple|Result|Throwable|Exception)\b/
+					);
+					if (ktTypeMatch) {
+						tokens.push({ text: ktTypeMatch[0], type: 'macro' });
+						remaining = remaining.slice(ktTypeMatch[0].length);
+						continue;
+					}
+					const ktKwMatch = remaining.match(
+						/^(abstract|actual|annotation|as|break|by|catch|class|companion|const|constructor|continue|crossinline|data|do|else|enum|expect|external|false|final|finally|for|fun|get|if|import|in|infix|init|inline|inner|interface|internal|is|lateinit|noinline|null|object|open|operator|out|override|package|private|protected|public|reified|return|sealed|set|super|suspend|tailrec|this|throw|true|try|typealias|val|var|vararg|when|where|while)\b/
+					);
+					if (ktKwMatch) {
+						tokens.push({ text: ktKwMatch[0], type: 'keyword' });
+						remaining = remaining.slice(ktKwMatch[0].length);
+						continue;
+					}
+				}
+
 				// 12. Svelte 5 Native Runes & Template Logic Blocks
 				if (isSvelte) {
 					// Svelte 5 Runes ($state, $derived, $props, $effect, etc.)
@@ -610,9 +967,9 @@
 						continue;
 					}
 
-					// Svelte Control Flow & Snippets ({#if}, {#each}, {#snippet}, {@render}, {@html}, etc.)
+					// Svelte Control Flow & Snippets ({#if}, {#each}, {#snippet}, {@render}, {@attach}, etc.)
 					const svelteBlockMatch = remaining.match(
-						/^(\{(?:#(?:if|each|await|snippet|key)|:(?:else\s+if|else|then|catch)|\/(?:if|each|await|snippet|key)|@(?:render|html|const|debug)))\b/
+						/^(\{(?:#(?:if|each|await|snippet|key)|:(?:else\s+if|else|then|catch)|\/(?:if|each|await|snippet|key)|@(?:render|html|const|debug|attach)))\b/
 					);
 					if (svelteBlockMatch) {
 						tokens.push({ text: svelteBlockMatch[0], type: 'directive' });
@@ -621,8 +978,8 @@
 					}
 				}
 
-				// 13. HTML / Vue / Svelte / JSX Tags & Attributes
-				if (isVue || isSvelte || isHtml || isJsx) {
+				// 13. HTML / Vue / Svelte / JSX / Jinja Tags & Attributes
+				if (isVue || isSvelte || isHtml || isJsx || isJinja) {
 					const tagMatch = remaining.match(/^(<\/?[\w.:-]+|\/>|>)/);
 					if (tagMatch) {
 						tokens.push({ text: tagMatch[0], type: 'tag' });
@@ -694,7 +1051,7 @@
 				}
 
 				// 19. Punctuation & Math Operators
-				const punctMatch = remaining.match(/^([{}()[\].,;:?!=<>+\-*/%&|^~_^\\]+)/);
+				const punctMatch = remaining.match(/^([{}()[\]]|[.,;:?!=<>+\-*/%&|^~_^\\]+)/);
 				if (punctMatch) {
 					tokens.push({ text: punctMatch[0], type: 'punctuation' });
 					remaining = remaining.slice(punctMatch[0].length);

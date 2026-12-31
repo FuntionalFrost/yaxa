@@ -87,13 +87,61 @@
 		if (['pnpm', 'npm', 'bun', 'yarn', 'npx', 'bash', 'sh', 'terminal', 'shell'].includes(lower)) {
 			return 'bash';
 		}
+		if (
+			['powershell', 'pwsh', 'ps1'].includes(lower) ||
+			lower.endsWith('.ps1') ||
+			lower.endsWith('.psm1') ||
+			lower.endsWith('.psd1')
+		) {
+			return 'powershell';
+		}
 		if (lower.endsWith('.svelte')) return 'svelte';
 		if (lower.endsWith('.ts') || lower.endsWith('.mts')) return 'typescript';
 		if (lower.endsWith('.js') || lower.endsWith('.mjs')) return 'javascript';
-		if (lower.endsWith('.json')) return 'json';
+		if (lower.endsWith('.json') || lower.endsWith('.canvas')) return 'json';
+		if (
+			['mermaid', 'mmd'].includes(lower) ||
+			lower.endsWith('.mmd') ||
+			lower.endsWith('.mermaid')
+		) {
+			return 'mermaid';
+		}
+		if (
+			['jinja', 'jinja2', 'j2'].includes(lower) ||
+			lower.endsWith('.j2') ||
+			lower.endsWith('.jinja') ||
+			lower.endsWith('.jinja2')
+		) {
+			return 'jinja';
+		}
 		if (lower.endsWith('.css')) return 'css';
 		if (lower.endsWith('.yml') || lower.endsWith('.yaml')) return 'yaml';
+		if (lower.endsWith('.toml')) return 'toml';
 		if (lower.endsWith('.md') || lower.endsWith('.svx')) return 'markdown';
+		if (lower.endsWith('.html') || lower.endsWith('.xml') || lower.endsWith('.svg')) {
+			return 'html';
+		}
+		if (lower.endsWith('.c') || lower.endsWith('.h')) return 'c';
+		if (
+			lower.endsWith('.cpp') ||
+			lower.endsWith('.cc') ||
+			lower.endsWith('.cxx') ||
+			lower.endsWith('.hpp') ||
+			lower.endsWith('.hxx')
+		) {
+			return 'cpp';
+		}
+		if (lower.endsWith('.rs')) return 'rust';
+		if (lower.endsWith('.go')) return 'go';
+		if (lower.endsWith('.java')) return 'java';
+		if (['csharp', 'cs', 'c#'].includes(lower) || lower.endsWith('.cs')) return 'csharp';
+		if (
+			['kotlin', 'kt', 'kts'].includes(lower) ||
+			lower.endsWith('.kt') ||
+			lower.endsWith('.kts')
+		) {
+			return 'kotlin';
+		}
 		if (lower.endsWith('.sql')) return 'sql';
 		return 'typescript';
 	}

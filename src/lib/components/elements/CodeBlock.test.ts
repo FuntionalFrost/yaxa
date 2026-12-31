@@ -456,4 +456,201 @@ SELECT id, email FROM users WHERE id IS NOT NULL ORDER BY created_at DESC LIMIT 
 		const line4 = tokens[4].map((t) => ({ text: t.text, type: t.type }));
 		expect(line4).toContainEqual({ text: '@include', type: 'decorator' });
 	});
+
+	it('tokenizes markup alias as HTML/XML tags and attributes', () => {
+		const markupCode = `<svg viewBox="0 0 24 24"><path d="M0 0" /></svg>`;
+		const tokens = tokenizeCode(markupCode, 'markup');
+		const line0 = tokens[0].map((t) => ({ text: t.text, type: t.type }));
+		expect(line0).toContainEqual({ text: '<svg', type: 'tag' });
+		expect(line0).toContainEqual({ text: 'viewBox', type: 'attr' });
+		expect(line0).toContainEqual({ text: '</svg', type: 'tag' });
+	});
+
+	it('tokenizes PowerShell comments, variables, type accelerators, cmdlets, parameters, and operators', () => {
+		const psCode = `<#
+Multiline block comment
+#>
+# Single line comment
+param([string]$Path = $env:PATH)
+$items = Get-ChildItem -Path $Path -Recurse
+if ($items -ne $null -and $true) { Write-Output $items }`;
+
+		const tokens = tokenizeCode(psCode, 'powershell');
+		expect(tokens[0][0].type).toBe('comment');
+		expect(tokens[1][0].type).toBe('comment');
+		expect(tokens[2][0].type).toBe('comment');
+		expect(tokens[3][0].type).toBe('comment');
+
+		const line4 = tokens[4].map((t) => ({ text: t.text, type: t.type }));
+		expect(line4).toContainEqual({ text: 'param', type: 'keyword' });
+		expect(line4).toContainEqual({ text: '[string]', type: 'macro' });
+		expect(line4).toContainEqual({ text: '$Path', type: 'macro' });
+		expect(line4).toContainEqual({ text: '$env:PATH', type: 'macro' });
+
+		const line5 = tokens[5].map((t) => ({ text: t.text, type: t.type }));
+		expect(line5).toContainEqual({ text: 'Get-ChildItem', type: 'function' });
+		expect(line5).toContainEqual({ text: '-Path', type: 'attr' });
+		expect(line5).toContainEqual({ text: '-Recurse', type: 'attr' });
+
+		const line6 = tokens[6].map((t) => ({ text: t.text, type: t.type }));
+		expect(line6).toContainEqual({ text: '-ne', type: 'keyword' });
+		expect(line6).toContainEqual({ text: '$null', type: 'keyword' });
+		expect(line6).toContainEqual({ text: '-and', type: 'keyword' });
+		expect(line6).toContainEqual({ text: '$true', type: 'keyword' });
+	});
+
+	it('tokenizes C23 and C++23 preprocessor directives, attributes, types, and keywords', () => {
+		const c23Code = `#include <stdio.h>
+#elifdef __STDC_VERSION__
+[[nodiscard]] constexpr uint32_t add_one(typeof_unqual(1) x) {
+  return x == 0 ? 0 : nullptr;
+}`;
+		const cTokens = tokenizeCode(c23Code, 'c23');
+		expect(cTokens[0]).toContainEqual({ text: '#include', type: 'directive' });
+		expect(cTokens[0]).toContainEqual({ text: '<stdio.h>', type: 'string' });
+		expect(cTokens[1]).toContainEqual({ text: '#elifdef', type: 'directive' });
+		expect(cTokens[2]).toContainEqual({ text: '[[nodiscard]]', type: 'decorator' });
+		expect(cTokens[2]).toContainEqual({ text: 'constexpr', type: 'keyword' });
+		expect(cTokens[2]).toContainEqual({ text: 'uint32_t', type: 'macro' });
+		expect(cTokens[2]).toContainEqual({ text: 'typeof_unqual', type: 'keyword' });
+		expect(cTokens[3]).toContainEqual({ text: 'nullptr', type: 'keyword' });
+
+		const cpp23Code = `#include <print>
+template <typename T>
+concept Printable = requires(T t) { t; };
+[[likely]] consteval auto make() -> std::expected<int, int> { co_yield 1; }`;
+		const cppTokens = tokenizeCode(cpp23Code, 'cpp23');
+		expect(cppTokens[0]).toContainEqual({ text: '#include', type: 'directive' });
+		expect(cppTokens[0]).toContainEqual({ text: '<print>', type: 'string' });
+		expect(cppTokens[2]).toContainEqual({ text: 'concept', type: 'keyword' });
+		expect(cppTokens[2]).toContainEqual({ text: 'requires', type: 'keyword' });
+		expect(cppTokens[3]).toContainEqual({ text: '[[likely]]', type: 'decorator' });
+		expect(cppTokens[3]).toContainEqual({ text: 'consteval', type: 'keyword' });
+		expect(cppTokens[3]).toContainEqual({ text: 'std', type: 'macro' });
+		expect(cppTokens[3]).toContainEqual({ text: 'expected', type: 'macro' });
+		expect(cppTokens[3]).toContainEqual({ text: 'co_yield', type: 'keyword' });
+	});
+
+	it('tokenizes Mermaid diagrams, Jinja2 templates, and Obsidian .canvas JSON', () => {
+		const mermaidCode = `%% Flow diagram
+flowchart TD
+  subgraph Core
+    A[Start] -->|Yes| B[Done]
+  end`;
+		const mTokens = tokenizeCode(mermaidCode, 'mermaid');
+		expect(mTokens[0][0]).toEqual({ text: '%% Flow diagram', type: 'comment' });
+		expect(mTokens[1]).toContainEqual({ text: 'flowchart', type: 'keyword' });
+		expect(mTokens[1]).toContainEqual({ text: 'TD', type: 'keyword' });
+		expect(mTokens[2]).toContainEqual({ text: 'subgraph', type: 'keyword' });
+		expect(mTokens[3]).toContainEqual({ text: '-->', type: 'punctuation' });
+		expect(mTokens[3]).toContainEqual({ text: '|Yes|', type: 'string' });
+		expect(mTokens[4]).toContainEqual({ text: 'end', type: 'keyword' });
+
+		const jinjaCode = `{#
+Multiline template comment
+#}
+{% for item in items %}
+  <div>{{ item.name | upper }}</div>
+{% endfor %}`;
+		const jTokens = tokenizeCode(jinjaCode, 'jinja2');
+		expect(jTokens[0][0].type).toBe('comment');
+		expect(jTokens[1][0].type).toBe('comment');
+		expect(jTokens[2][0].type).toBe('comment');
+		expect(jTokens[3]).toContainEqual({ text: '{%', type: 'directive' });
+		expect(jTokens[3]).toContainEqual({ text: 'for', type: 'keyword' });
+		expect(jTokens[3]).toContainEqual({ text: 'in', type: 'keyword' });
+		expect(jTokens[3]).toContainEqual({ text: '%}', type: 'directive' });
+		expect(jTokens[4]).toContainEqual({ text: '<div', type: 'tag' });
+		expect(jTokens[4]).toContainEqual({ text: '{{', type: 'directive' });
+		expect(jTokens[4]).toContainEqual({ text: 'upper', type: 'function' });
+		expect(jTokens[4]).toContainEqual({ text: '}}', type: 'directive' });
+		expect(jTokens[5]).toContainEqual({ text: 'endfor', type: 'keyword' });
+
+		const canvasCode = `{"nodes": [{"id": "n1", "type": "text"}]}`;
+		const canvasTokens = tokenizeCode(canvasCode, 'canvas');
+		expect(canvasTokens[0]).toContainEqual({ text: '"nodes"', type: 'attr' });
+		expect(canvasTokens[0]).toContainEqual({ text: '"n1"', type: 'string' });
+	});
+
+	it('tokenizes TypeScript 7.1 import source, Python 3.14/3.15 lazy imports & t-strings, and Svelte 5 {@attach}', () => {
+		const ts71Code = `import source wasmMod from './mod.wasm';
+declare module "*" with { type: "text" }`;
+		const tsTokens = tokenizeCode(ts71Code, 'typescript');
+		expect(tsTokens[0]).toContainEqual({ text: 'import', type: 'keyword' });
+		expect(tsTokens[0]).toContainEqual({ text: 'source', type: 'keyword' });
+		expect(tsTokens[1]).toContainEqual({ text: 'declare', type: 'keyword' });
+
+		const py315Code = `lazy import pandas as pd
+lazy from pathlib import Path
+msg: Template = t"Hello {name}"`;
+		const pyTokens = tokenizeCode(py315Code, 'python');
+		expect(pyTokens[0]).toContainEqual({ text: 'lazy', type: 'keyword' });
+		expect(pyTokens[0]).toContainEqual({ text: 'import', type: 'keyword' });
+		expect(pyTokens[1]).toContainEqual({ text: 'lazy', type: 'keyword' });
+		expect(pyTokens[1]).toContainEqual({ text: 'from', type: 'keyword' });
+		expect(pyTokens[2]).toContainEqual({ text: 'Template', type: 'macro' });
+		expect(pyTokens[2]).toContainEqual({ text: 't"Hello {name}"', type: 'string' });
+
+		const svelteCode = `<div {@attach fromAction(tooltip)}>Hi</div>`;
+		const svelteTokens = tokenizeCode(svelteCode, 'svelte');
+		expect(svelteTokens[0]).toContainEqual({ text: '{@attach', type: 'directive' });
+	});
+
+	it('tokenizes JSDoc @tags and {Type} annotations inside /** ... */ while keeping /* ... */ plain', () => {
+		const jsdocCode = `/* plain @param {string} comment */
+/**
+ * Fetches a user by id.
+ * @param {string} id - User identifier
+ * @returns {Promise<number>} Status code
+ * @deprecated Use getUserV2 instead
+ */`;
+		const tokens = tokenizeCode(jsdocCode, 'typescript');
+		expect(tokens[0]).toEqual([{ text: '/* plain @param {string} comment */', type: 'comment' }]);
+		expect(tokens[3]).toContainEqual({ text: '@param', type: 'decorator' });
+		expect(tokens[3]).toContainEqual({ text: '{string}', type: 'macro' });
+		expect(tokens[4]).toContainEqual({ text: '@returns', type: 'decorator' });
+		expect(tokens[4]).toContainEqual({ text: '{Promise<number>}', type: 'macro' });
+		expect(tokens[5]).toContainEqual({ text: '@deprecated', type: 'decorator' });
+	});
+
+	it('tokenizes Java, C#, and Kotlin annotations, types, strings, and keywords', () => {
+		const javaCode = `/** @param id User id */
+public sealed record User(String id) permits Admin {
+  @Override
+  public Optional<String> label() { return Optional.empty(); }
+}`;
+		const jTokens = tokenizeCode(javaCode, 'java');
+		expect(jTokens[0]).toContainEqual({ text: '@param', type: 'decorator' });
+		expect(jTokens[1]).toContainEqual({ text: 'sealed', type: 'keyword' });
+		expect(jTokens[1]).toContainEqual({ text: 'record', type: 'keyword' });
+		expect(jTokens[1]).toContainEqual({ text: 'String', type: 'macro' });
+		expect(jTokens[1]).toContainEqual({ text: 'permits', type: 'keyword' });
+		expect(jTokens[2]).toContainEqual({ text: '@Override', type: 'decorator' });
+		expect(jTokens[3]).toContainEqual({ text: 'Optional', type: 'macro' });
+
+		const csCode = `#nullable enable
+[HttpGet]
+public async Task<string> GetAsync(CancellationToken ct) => $"ok";`;
+		const csTokens = tokenizeCode(csCode, 'csharp');
+		expect(csTokens[0]).toContainEqual({ text: '#nullable', type: 'directive' });
+		expect(csTokens[1]).toContainEqual({ text: '[HttpGet]', type: 'decorator' });
+		expect(csTokens[2]).toContainEqual({ text: 'async', type: 'keyword' });
+		expect(csTokens[2]).toContainEqual({ text: 'Task', type: 'macro' });
+		expect(csTokens[2]).toContainEqual({ text: 'string', type: 'macro' });
+		expect(csTokens[2]).toContainEqual({ text: 'CancellationToken', type: 'macro' });
+		expect(csTokens[2]).toContainEqual({ text: '$"ok"', type: 'string' });
+
+		const ktCode = `@Composable
+suspend fun load(items: Flow<String>): Unit {
+  data class Item(val name: String)
+}`;
+		const ktTokens = tokenizeCode(ktCode, 'kotlin');
+		expect(ktTokens[0]).toContainEqual({ text: '@Composable', type: 'decorator' });
+		expect(ktTokens[1]).toContainEqual({ text: 'suspend', type: 'keyword' });
+		expect(ktTokens[1]).toContainEqual({ text: 'fun', type: 'keyword' });
+		expect(ktTokens[1]).toContainEqual({ text: 'Flow', type: 'macro' });
+		expect(ktTokens[1]).toContainEqual({ text: 'Unit', type: 'macro' });
+		expect(ktTokens[2]).toContainEqual({ text: 'data', type: 'keyword' });
+		expect(ktTokens[2]).toContainEqual({ text: 'val', type: 'keyword' });
+	});
 });
