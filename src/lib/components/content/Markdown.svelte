@@ -55,6 +55,7 @@
 		| { type: 'bold'; text: string }
 		| { type: 'italic'; text: string }
 		| { type: 'strike'; text: string }
+		| { type: 'image'; alt: string; src: string }
 		| { type: 'link'; text: string; href: string; external: boolean };
 
 	export type MarkdownBlock =
@@ -109,13 +110,14 @@
 	}
 
 	/**
-	 * Tokenizes inline Markdown (`code`, **bold**, *italic*, ~~strike~~, [link](href))
+	 * Tokenizes inline Markdown (`code`, **bold**, __bold__, *italic*, _italic_, ~~strike~~, ![img](src), [link](href))
 	 * into safe AST tokens rendered via native Svelte DOM nodes (zero `{@html}` / XSS-proof).
 	 */
 	export function tokenizeInlineMarkdown(raw: string): InlineToken[] {
 		if (!raw) return [];
 		const tokens: InlineToken[] = [];
-		const pattern = /`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|\*([^*\n]+)\*/g;
+		const pattern =
+			/`([^`]+)`|!\[([^\]]*)\]\(([^)]+)\)|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|__([^_\n]+)__|~~([^~]+)~~|\*([^*\n]+)\*|(?<!\w)_([^_\n]+)_(?!\w)/g;
 
 		let lastIndex = 0;
 		let match: RegExpExecArray | null;
@@ -128,8 +130,17 @@
 			if (match[1] !== undefined) {
 				tokens.push({ type: 'code', text: match[1] });
 			} else if (match[2] !== undefined && match[3] !== undefined) {
-				const label = match[2];
-				const href = match[3].trim();
+				const alt = match[2];
+				const src = match[3].trim();
+				const isSafeImg = /^(?:https?:\/\/|\/|\.\.?\/)/i.test(src);
+				if (isSafeImg) {
+					tokens.push({ type: 'image', alt, src });
+				} else {
+					tokens.push({ type: 'text', text: alt });
+				}
+			} else if (match[4] !== undefined && match[5] !== undefined) {
+				const label = match[4];
+				const href = match[5].trim();
 				const isSafe = /^(?:https?:\/\/|mailto:|\/|#|\.\.?\/)/i.test(href);
 				if (isSafe) {
 					tokens.push({
@@ -141,12 +152,16 @@
 				} else {
 					tokens.push({ type: 'text', text: label });
 				}
-			} else if (match[4] !== undefined) {
-				tokens.push({ type: 'bold', text: match[4] });
-			} else if (match[5] !== undefined) {
-				tokens.push({ type: 'strike', text: match[5] });
 			} else if (match[6] !== undefined) {
-				tokens.push({ type: 'italic', text: match[6] });
+				tokens.push({ type: 'bold', text: match[6] });
+			} else if (match[7] !== undefined) {
+				tokens.push({ type: 'bold', text: match[7] });
+			} else if (match[8] !== undefined) {
+				tokens.push({ type: 'strike', text: match[8] });
+			} else if (match[9] !== undefined) {
+				tokens.push({ type: 'italic', text: match[9] });
+			} else if (match[10] !== undefined) {
+				tokens.push({ type: 'italic', text: match[10] });
 			}
 
 			lastIndex = pattern.lastIndex;
@@ -178,15 +193,16 @@
 				continue;
 			}
 
-			// 1. Fenced Code Block: ```lang filename
-			const fenceMatch = trimmed.match(/^```(\S*)?(?:\s+(.+))?$/);
+			// 1. Fenced Code Block: ```lang filename or ~~~lang filename
+			const fenceMatch = trimmed.match(/^(```|~~~)(\S*)?(?:\s+(.+))?$/);
 			if (fenceMatch) {
-				const language = fenceMatch[1] || 'text';
-				const meta = fenceMatch[2]?.trim();
+				const fenceChar = fenceMatch[1];
+				const language = fenceMatch[2] || 'text';
+				const meta = fenceMatch[3]?.trim();
 				const filename = meta?.replace(/^filename=/, '').replace(/^['"]|['"]$/g, '');
 				i++;
 				const codeLines: string[] = [];
-				while (i < lines.length && !lines[i].trim().startsWith('```')) {
+				while (i < lines.length && !lines[i].trim().startsWith(fenceChar)) {
 					codeLines.push(lines[i]);
 					i++;
 				}
@@ -386,6 +402,13 @@
 			<em class="italic">{token.text}</em>
 		{:else if token.type === 'strike'}
 			<del class="line-through opacity-75">{token.text}</del>
+		{:else if token.type === 'image'}
+			<img
+				src={token.src}
+				alt={token.alt}
+				loading="lazy"
+				class="my-2 max-w-full rounded-lg border border-neutral-200 dark:border-neutral-800"
+			/>
 		{:else if token.type === 'link'}
 			<a
 				href={token.href}

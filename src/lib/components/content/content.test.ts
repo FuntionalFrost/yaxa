@@ -229,5 +229,25 @@ const x = 42;
 			expect(trigger?.getAttribute('aria-expanded')).toBe('true');
 			cleanup();
 		});
+
+		it('renders safe images, __bold__, _italic_ (preserving snake_case), and ~~~ tilde code fences', () => {
+			const md = `Look at ![Yaxa Logo](/logo.svg) and ![Bad](javascript:alert(1))
+
+This has __bold__, _italic_, and snake_case_var.
+
+~~~python
+print("tilde fence")
+~~~`;
+			const { target, cleanup } = renderComponent(Markdown, { content: md });
+			const imgs = target.querySelectorAll('img');
+			expect(imgs.length).toBe(1);
+			expect(imgs[0]?.getAttribute('src')).toBe('/logo.svg');
+			expect(imgs[0]?.getAttribute('alt')).toBe('Yaxa Logo');
+			expect(target.querySelector('strong')?.textContent).toBe('bold');
+			expect(target.querySelector('em')?.textContent).toBe('italic');
+			expect(target.textContent).toContain('snake_case_var');
+			expect(target.textContent).toContain('tilde fence');
+			cleanup();
+		});
 	});
 });
